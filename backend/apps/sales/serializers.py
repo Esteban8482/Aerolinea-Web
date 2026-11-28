@@ -151,6 +151,11 @@ class TiqueteSerializer(serializers.ModelSerializer):
 
 
 class CompraDetailSerializer(serializers.ModelSerializer):
+    pending_resolutions = serializers.SerializerMethodField()
+
+    def get_pending_resolutions(self, obj) -> list[int]:
+        return list(obj.cancellations.filter(status="PENDING").values_list("pk", flat=True))
+
     currency = serializers.CharField(default="COP", read_only=True)
     tiquetes = TiqueteSerializer(many=True, read_only=True)
 
@@ -160,6 +165,7 @@ class CompraDetailSerializer(serializers.ModelSerializer):
             "id",
             "localizador",
             "disrupted",
+            "pending_resolutions",
             "valor_pagado",
             "currency",
             "tipo_trayecto",

@@ -155,6 +155,11 @@ class CancellationResolution(models.Model):
     flight = models.ForeignKey(
         Vuelo, on_delete=models.PROTECT, related_name="cancellation_resolutions"
     )
+    cause = models.CharField(
+        max_length=12,
+        choices=[("CANCELLATION", "Cancelación"), ("RESCHEDULING", "Reprogramación")],
+        default="CANCELLATION",
+    )
     status = models.CharField(max_length=12, choices=Status.choices, default=Status.PENDING)
     destination = models.ForeignKey(
         Vuelo, null=True, on_delete=models.PROTECT, related_name="resolved_cancellations"
@@ -165,7 +170,9 @@ class CancellationResolution(models.Model):
     class Meta:
         constraints = [
             models.UniqueConstraint(
-                fields=["purchase", "flight"], name="cancellation_purchase_flight"
+                fields=["purchase", "flight"],
+                condition=models.Q(status="PENDING"),
+                name="pending_resolution_purchase_flight",
             )
         ]
 
@@ -173,6 +180,13 @@ class CancellationResolution(models.Model):
 class Tiquete(models.Model):
     cancellation_resolution = models.ForeignKey(
         CancellationResolution, null=True, on_delete=models.PROTECT, related_name="tickets"
+    )
+    refund_resolution = models.ForeignKey(
+        CancellationResolution,
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="credited_tickets",
     )
     refund = models.OneToOneField(
         "wallets.MovimientoBilletera",

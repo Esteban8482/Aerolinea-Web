@@ -8,6 +8,7 @@ import { useConfirmedPurchase } from '../operations'
 import type { Compra, PerfilUsuario, Reserva, Silla } from '../types/flight'
 
 interface ProfilePageProps {
+  section?: "profile" | "trips" | "wallet"
   onPasswordChanged: () => void
   session: {
     authenticated: boolean
@@ -16,7 +17,7 @@ interface ProfilePageProps {
   }
 }
 
-export default function ProfilePage({ session, onPasswordChanged }: ProfilePageProps) {
+export default function ProfilePage({ session, onPasswordChanged, section = "profile" }: ProfilePageProps) {
   const navigate = useNavigate()
   const [profile, setProfile] = useState<PerfilUsuario | null>(null)
   const [compras, setCompras] = useState<Compra[]>([])
@@ -106,7 +107,7 @@ export default function ProfilePage({ session, onPasswordChanged }: ProfilePageP
     try {
       const profData = await api.get('/auth/profile/')
       setProfile(profData)
-      if (session.role === 'CLIENTE' && session.is_email_verified) {
+      if (section === 'trips' && session.role === 'CLIENTE' && session.is_email_verified) {
         const [comprasData, reservasData] = await Promise.all([api.get('/sales/purchases/'), api.get('/sales/reservations/')])
         setCompras(comprasData); setReservas(reservasData)
       } else { setCompras([]); setReservas([]) }
@@ -119,7 +120,7 @@ export default function ProfilePage({ session, onPasswordChanged }: ProfilePageP
     } finally {
       setLoading(false)
     }
-  }, [session.authenticated, session.role, session.is_email_verified])
+  }, [section, session.authenticated, session.role, session.is_email_verified])
 
   useEffect(() => {
     loadData()
@@ -206,14 +207,17 @@ export default function ProfilePage({ session, onPasswordChanged }: ProfilePageP
         <div className="form-container">
           <h1 className="form-title">Sesión requerida</h1>
           <p className="form-subtitle">Debe iniciar sesión para poder visualizar los datos de su perfil.</p>
-          <Link to="/login?next=/perfil" className="btn btn--primary btn--full">Iniciar sesión</Link>
+          <Link to={`/login?next=${section === 'profile' ? '/perfil' : section === 'wallet' ? '/billetera' : '/mis-viajes'}`} className="btn btn--primary btn--full">Iniciar sesión</Link>
         </div>
       </div>
     )
   }
 
+  if (section !== 'profile' && (session.role !== 'CLIENTE' || !session.is_email_verified)) {
+    return <main className="commercial-wrap"><h1>Acceso para clientes verificados</h1><Link to="/perfil">Mi cuenta</Link></main>
+  }
   return (
-    <div className="page" style={{ maxWidth: '1000px', margin: '0 auto', padding: '2rem 1rem' }}>
+    <main className="commercial-wrap">
       {notification && (
         <div className={`alert alert--${notification.type}`} style={{ marginBottom: '1.5rem' }}>
           <span className="alert__body">{notification.message}</span>
@@ -264,12 +268,12 @@ export default function ProfilePage({ session, onPasswordChanged }: ProfilePageP
 
       <div className="page-head">
         <div>
-          <h1>Mi perfil</h1>
-          <p>Consulta tu información personal y accede a tus servicios.</p>
+          <h1>{section === 'trips' ? 'Mis viajes' : section === 'wallet' ? 'Billetera' : 'Mi cuenta'}</h1>
+          <p>{section === 'trips' ? 'Consulta tus vuelos y gestiona tus reservas.' : section === 'wallet' ? 'Administra tu saldo y tus métodos de pago.' : 'Consulta tu información personal.'}</p>
         </div>
       </div>
 
-      {profile && (
+      {section === 'profile' && profile && (
         <section className="card" style={{ marginBottom: '1.5rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1.25rem' }}>
             <div className="tile-icon" aria-hidden="true"><UserRound size={22} /></div>
@@ -305,12 +309,12 @@ export default function ProfilePage({ session, onPasswordChanged }: ProfilePageP
         </section>
       )}
 
-      {session.role === 'CLIENTE' && session.is_email_verified && (
+      {section === 'wallet' && session.role === 'CLIENTE' && session.is_email_verified && (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem', marginBottom: '2rem' }}>
           <WalletPanel />
         </div>
       )}
-      {session.role === 'ROOT' && (
+      {section === 'profile' && session.role === 'ROOT' && (
         <section className="form-container" style={{ maxWidth: '680px', margin: '2rem 0' }}>
           <h2 className="form-title" style={{ fontSize: '1.4rem' }}>Cambiar mi contraseña</h2>
           <p className="form-subtitle">
@@ -378,8 +382,8 @@ export default function ProfilePage({ session, onPasswordChanged }: ProfilePageP
           </form>
         </section>
       )}
-      {session.role === 'CLIENTE' && <>
-        <Link className="btn btn--secondary" to="/cancelaciones">Gestionar vuelos cancelados por la aerolínea</Link>
+      {section === 'trips' && session.role === 'CLIENTE' && session.is_email_verified && <>
+        <Link className="btn btn--secondary" to="/cancelaciones">Gestionar cambios y cancelaciones</Link>
       {/* SECCIÓN MIS COMPRAS */}
       <section style={{ marginBottom: '3rem' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', flexWrap: 'wrap', marginBottom: '1rem' }}>
@@ -419,7 +423,7 @@ export default function ProfilePage({ session, onPasswordChanged }: ProfilePageP
                     )}
                     {compra.tiquetes.some(t => t.estado === 'PENDIENTE_RESOLUCION') && (
                       <span role="status" className="form-hint">
-                        Hay una cancelación pendiente. Resuélvela en la gestión de cancelaciones antes de cancelar esta compra.
+                        Requiere atención. {compra.pending_resolutions.map(id => <Link key={id} to={`/cancelaciones/${id}`}>Gestionar cambio de itinerario</Link>)}
                       </span>
                     )}
                   </div>
@@ -571,6 +575,6 @@ export default function ProfilePage({ session, onPasswordChanged }: ProfilePageP
         </div>
       )}
       </>}
-    </div>
+    </main>
   )
 }

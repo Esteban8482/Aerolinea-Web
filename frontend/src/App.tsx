@@ -132,6 +132,8 @@ export default function App() {
         <Route path="/cancelaciones" element={<CancellationsPage session={session} />} />
         <Route path="/cancelaciones/:id" element={<CancellationsPage session={session} />} />
         <Route path="/check-in" element={<CheckInPage session={session} />} />
+        <Route path="/mis-viajes" element={<ProfilePage section="trips" session={session} onPasswordChanged={clearSessionAfterPasswordChange} />} />
+        <Route path="/billetera" element={<ProfilePage section="wallet" session={session} onPasswordChanged={clearSessionAfterPasswordChange} />} />
         <Route path="/catalogo" element={<Navigate to="/vuelos" replace />} />
         <Route path="/registro" element={<RegisterPage />} />
         <Route

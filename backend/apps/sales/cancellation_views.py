@@ -11,7 +11,7 @@ from apps.flights.models import Vuelo
 from apps.flights.serializers import VueloListSerializer
 from apps.users.permissions import HasVerifiedEmail, IsAdministrator, IsClient
 
-from .cancellations import alternatives, resolve
+from .cancellations import alternatives, refund_scope, resolve
 from .models import CancellationResolution, EstadoReserva, EstadoTiquete, Reserva, Tiquete
 from .serializers import TiqueteSerializer
 
@@ -27,7 +27,11 @@ class ResolutionOutput(serializers.ModelSerializer):
     def get_refunded_amount(self, obj) -> str:
         return str(
             sum(
-                (t.refund.valor for t in obj.tickets.select_related("refund") if t.refund_id),
+                (
+                    t.refund.valor
+                    for t in obj.credited_tickets.select_related("refund")
+                    if t.refund_id
+                ),
                 Decimal("0"),
             )
         )
@@ -41,6 +45,7 @@ class ResolutionOutput(serializers.ModelSerializer):
             "locator",
             "flight",
             "status",
+            "cause",
             "destination",
             "created_at",
             "resolved_at",
@@ -50,22 +55,26 @@ class ResolutionOutput(serializers.ModelSerializer):
 
 
 class ResolutionDetailOutput(ResolutionOutput):
+    refund_preview = serializers.DictField(read_only=True)
     alternatives = VueloListSerializer(many=True, read_only=True)
 
     class Meta(ResolutionOutput.Meta):
-        fields = [*ResolutionOutput.Meta.fields, "alternatives"]
+        fields = [*ResolutionOutput.Meta.fields, "alternatives", "refund_preview"]
 
 
 class ResolutionInput(serializers.Serializer):
     decision = serializers.ChoiceField(choices=["RELOCATE", "REFUND"])
     destination_id = serializers.IntegerField(min_value=1, required=False)
     confirmed = serializers.BooleanField()
+    preview_version = serializers.CharField(required=False, max_length=64)
 
     def validate(self, attrs):
         if not attrs["confirmed"]:
             raise serializers.ValidationError("Confirma expresamente tu decisión.")
         if attrs["decision"] == "RELOCATE" and "destination_id" not in attrs:
             raise serializers.ValidationError({"destination_id": "Selecciona una alternativa."})
+        if attrs["decision"] == "REFUND" and not attrs.get("preview_version"):
+            raise serializers.ValidationError("Consulta y confirma los importes del reembolso.")
         return attrs
 
 
@@ -85,6 +94,7 @@ class ResolutionView(APIView):
     def get(self, request, pk):
         row = get_object_or_404(CancellationResolution, pk=pk, purchase__cliente=request.user)
         data = ResolutionOutput(row).data
+        data["refund_preview"] = refund_scope(row)[1]
         data["alternatives"] = VueloListSerializer(alternatives(row), many=True).data
         return Response(data)
 

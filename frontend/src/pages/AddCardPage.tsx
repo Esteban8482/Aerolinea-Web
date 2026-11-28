@@ -6,7 +6,8 @@ import { Field, Feedback } from '../components/UI'
 
 type FieldErrors = Record<string, string[]>
 
-export default function AddCardPage({ session }: {
+export default function AddCardPage({ session, onDone }: {
+  onDone?: () => void
   session: { authenticated: boolean; role: string | null; is_email_verified: boolean }
 }) {
   const navigate = useNavigate()
@@ -34,16 +35,14 @@ export default function AddCardPage({ session }: {
     )
   }
 
-  const digits = number.replace(/\D/g, '').slice(0, 16)
-  const brand = digits === '4111' + '1111' + '1111' + '1111'
-    ? 'VISA'
-    : digits === '5555' + '5555' + '5555' + '4444'
-      ? 'MASTERCARD'
-      : ''
+  const digits = number.replace(/[ -]/g, '')
+  const prefix = Number(digits.slice(0, 4))
+  const brand = digits.startsWith('4') ? 'VISA'
+    : /^5[1-5]/.test(digits) || (prefix >= 2221 && prefix <= 2720) ? 'MASTERCARD' : 'TARJETA'
 
   function formatCard(raw: string) {
-    const clean = raw.replace(/\D/g, '').slice(0, 16)
-    setNumber(clean.replace(/(.{4})(?=.)/g, '$1 '))
+    const clean = raw.replace(/[ -]/g, '')
+    setNumber(/^[0-9]{0,16}$/.test(clean) ? clean.replace(/(.{4})(?=.)/g, '$1 ') : raw)
   }
 
   function formatExpiry(raw: string) {
@@ -56,8 +55,7 @@ export default function AddCardPage({ session }: {
     if (!firstName.trim()) next.cardholder_first_name = ['Ingresa los nombres del titular.']
     if (!lastName.trim()) next.cardholder_last_name = ['Ingresa los apellidos del titular.']
     if (!digits) next.numero = ['Ingresa el número de tarjeta.']
-    else if (digits.length !== 16) next.numero = ['La tarjeta debe tener 16 dígitos.']
-    else if (!brand) next.numero = ['Usa una tarjeta sintética Visa o Mastercard documentada.']
+    else if (!/^[0-9]{16}$/.test(digits)) next.numero = ['La tarjeta debe tener 16 dígitos.']
     if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(expiry)) {
       next.mes_vencimiento = ['Ingresa una fecha de vencimiento válida en formato MM/AA.']
     } else {
@@ -99,7 +97,7 @@ export default function AddCardPage({ session }: {
         billing_address: address.trim(),
         postal_code: postalCode.trim(),
       })
-      navigate('/perfil', { replace: true })
+      onDone ? onDone() : navigate('/billetera', { replace: true })
     } catch (error) {
       if (error instanceof ApiError) {
         const mapped: FieldErrors = {}
@@ -139,7 +137,7 @@ export default function AddCardPage({ session }: {
             </div>
           </div>
           <div className="notice notice--info">
-            Entorno de demostración. Usa únicamente datos sintéticos: Visa 4111 1111 1111 1111 o Mastercard 5555 5555 5555 4444.
+            Entorno de demostración. Utiliza únicamente números de tarjeta ficticios.
           </div>
           <div className="form-grid">
             <Field
@@ -165,7 +163,6 @@ export default function AddCardPage({ session }: {
                 className="form-input"
                 inputMode="numeric"
                 autoComplete="off"
-                maxLength={19}
                 placeholder="0000 0000 0000 0000"
                 value={number}
                 onChange={(event) => formatCard(event.target.value)}
@@ -245,7 +242,7 @@ export default function AddCardPage({ session }: {
             <button type="submit" className="btn btn--primary" disabled={busy} aria-busy={busy}>
               {busy ? 'Guardando tarjeta…' : 'Añadir tarjeta'}
             </button>
-            <button type="button" className="btn btn--secondary" disabled={busy} onClick={() => navigate('/perfil')}>
+            <button type="button" className="btn btn--secondary" disabled={busy} onClick={() => onDone ? onDone() : navigate('/billetera')}>
               Cancelar
             </button>
           </div>

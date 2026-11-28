@@ -18,7 +18,7 @@ interface Method {
   anio_vencimiento: number | null
 }
 interface Movement { id: number; tipo: string; valor: string; saldo_resultante: string; referencia: string; creado_en: string }
-export default function WalletPanel({ onBalance }: { onBalance?: (balance: string) => void }) {
+export default function WalletPanel({ onBalance, onAddCard }: { onAddCard?: () => void; onBalance?: (balance: string) => void }) {
   const [balance, setBalance] = useState('')
   const [methods, setMethods] = useState<Method[]>([])
   const [movements, setMovements] = useState<Movement[]>([])
@@ -84,14 +84,14 @@ export default function WalletPanel({ onBalance }: { onBalance?: (balance: strin
           <div className="empty-state">
             <strong>Aún no tienes métodos de pago.</strong>
             <p>Añade tu primer método para agregar dinero a tu billetera.</p>
-            <Link className="btn btn--primary" to="/metodos/nueva">Añadir tarjeta</Link>
+            {onAddCard ? <button className="btn btn--primary" onClick={onAddCard}>Añadir tarjeta</button> : <Link className="btn btn--primary" to="/metodos/nueva">Añadir tarjeta</Link>}
           </div>
         )}
         <div className="wallet-panel__methods">
           {methods.map((method) => (
             <div className="wallet-panel__method" key={method.id}>
               <div>
-                <strong>{method.marca ? `${method.marca === 'MASTERCARD' ? 'Mastercard' : 'Visa'} ${method.numero_enmascarado}` : method.alias}</strong>
+                <strong>{method.marca ? `${method.marca === 'MASTERCARD' ? 'Mastercard' : method.marca === 'VISA' ? 'Visa' : 'Tarjeta'} ${method.numero_enmascarado}` : method.alias}</strong>
                 <div>
                   {method.cardholder_first_name || method.cardholder_last_name
                     ? `${method.cardholder_first_name} ${method.cardholder_last_name}`
@@ -113,7 +113,7 @@ export default function WalletPanel({ onBalance }: { onBalance?: (balance: strin
           ))}
         </div>
         {methods.length > 0 && (
-          <Link className="btn btn--secondary" to="/metodos/nueva" style={{ marginTop: '0.75rem' }}>
+          <Link onClick={event => { if (onAddCard) { event.preventDefault(); onAddCard() } }} className="btn btn--secondary" to="/metodos/nueva" style={{ marginTop: '0.75rem' }}>
             Añadir otra tarjeta
           </Link>
         )}
@@ -127,7 +127,7 @@ export default function WalletPanel({ onBalance }: { onBalance?: (balance: strin
             <select className="form-select" value={selected} onChange={event => setSelected(event.target.value)}>
               <option value="">Selecciona un método</option>
               {methods.filter(method => method.activo && method.disponibilidad === 'DISPONIBLE').map(method => (
-                <option key={method.id} value={method.id}>{method.marca ? `${method.marca === 'MASTERCARD' ? 'Mastercard' : 'Visa'} ${method.numero_enmascarado}` : method.alias}</option>
+                <option key={method.id} value={method.id}>{method.marca ? `${method.marca === 'MASTERCARD' ? 'Mastercard' : method.marca === 'VISA' ? 'Visa' : 'Tarjeta'} ${method.numero_enmascarado}` : method.alias}</option>
               ))}
             </select>
           </label>
@@ -185,7 +185,7 @@ export default function WalletPanel({ onBalance }: { onBalance?: (balance: strin
               {(() => {
                 const method = methods.find((item) => item.id === Number(selected))
                 return method?.marca
-                  ? `${method.marca === 'MASTERCARD' ? 'Mastercard' : 'Visa'} ${method.numero_enmascarado}`
+                  ? `${method.marca === 'MASTERCARD' ? 'Mastercard' : method.marca === 'VISA' ? 'Visa' : 'Tarjeta'} ${method.numero_enmascarado}`
                   : method?.alias ?? 'No seleccionado'
               })()}
             </strong>

@@ -53,6 +53,10 @@ export default function Header({
             <span>Check-in</span>
           </Link>
         )}
+        {authenticated && role === 'CLIENTE' && <>
+          <Link to="/mis-viajes" className={linkClassName('/mis-viajes')}>Mis viajes</Link>
+          <Link to="/billetera" className={linkClassName('/billetera')}>Billetera</Link>
+        </>}
         {authenticated ? (
           <div className="site-header__user">
             {role === 'ROOT' && (
@@ -71,7 +75,7 @@ export default function Header({
               aria-current={isActive('/perfil') ? 'page' : undefined}
             >
               <UserRound aria-hidden="true" size={16} />
-              <span>{role === 'ROOT' ? 'Seguridad de mi cuenta' : 'Mi perfil'}</span>
+              <span>{role === 'ROOT' ? 'Seguridad de mi cuenta' : 'Mi cuenta'}</span>
             </Link>
             <span className="user-role-tag">
               {role === 'ROOT'

@@ -316,8 +316,8 @@ export default function RegisterPage() {
 
   /* -------- render: formulario principal -------- */
   return (
-    <div className="page page--wide">
-      <div className="form-container">
+    <main className="registration-wrap">
+      <div>
         <h1 className="form-title">Crea tu cuenta</h1>
         <p className="form-subtitle">
           Organiza tus viajes y accede a los servicios de Alas.
@@ -635,6 +635,6 @@ export default function RegisterPage() {
           <Link to="/login">Iniciar sesión aquí</Link>
         </div>
       </div>
-    </div>
+    </main>
   )
 }

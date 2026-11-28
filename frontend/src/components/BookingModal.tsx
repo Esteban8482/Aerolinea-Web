@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { CircleCheck, Clock3, UsersRound, Wallet, X } from 'lucide-react'
 import { api, ApiError } from '../api'
 import { useConfirmedPurchase, useOperationKey } from '../operations'
+import AddCardPage from '../pages/AddCardPage'
 import WalletPanel from './WalletPanel'
 import CatalogueSelect from './CatalogueSelect'
 import { Dialog } from './UI'
@@ -60,6 +61,8 @@ export default function BookingModal({
   onClose,
   onSuccess,
 }: BookingModalProps) {
+  const [reviewTotal, setReviewTotal] = useState<string | null>(null)
+  const [addingCard, setAddingCard] = useState(false)
   const purchase = useConfirmedPurchase()
   const operationKey = useOperationKey()
   const [showFunding, setShowFunding] = useState(false)
@@ -244,7 +247,7 @@ export default function BookingModal({
         type: 'RESERVA',
         limiteVigencia: res.limite_vigencia,
       })
-      onSuccess('¡Reserva creada exitosamente! Puedes consultarla en tu perfil.')
+      onSuccess('¡Reserva creada exitosamente! Puedes consultarla en Mis viajes.')
     } catch (err) {
       showApiError(err, 'Error al procesar la reserva.')
     } finally {
@@ -307,6 +310,19 @@ export default function BookingModal({
     }
   }
 
+  async function review() {
+    if (!validarFormulario()) return
+    setBusy(true)
+    try {
+      const quote = await api.post('/sales/quote/', {vuelo_id:vuelo.id, vuelo_regreso_id:vueloRegreso?.id, tipo_trayecto:vueloRegreso ? 'COMPLETO':'UNICO', clase, passenger_count:viajeros.length})
+      const wallet = await api.get('/sales/wallet/')
+      setWalletBalance(Number(wallet.balance))
+      setReviewTotal(quote.total)
+      setErrorMsg('')
+    } catch (err) { showApiError(err, 'No se pudo consultar la cotización.') }
+    finally { setBusy(false) }
+  }
+
   function renderField(index: number, field: keyof ViajeroFormData) {
     const id = `traveller-${index}-${field}`
     const error = fieldErrors[`${index}.${field}`]
@@ -323,8 +339,9 @@ export default function BookingModal({
   }
 
   return (
-    <div className="modal-backdrop" role="dialog" aria-modal="true" style={{ overflowY: 'auto', padding: '2rem 1rem' }}>
-      <div className="modal-box" style={{ maxWidth: '820px', width: '100%', margin: 'auto' }}>
+    <main className="commercial-wrap">
+      <nav aria-label="Etapas de compra" className="checkout-steps">{['Viajeros','Revisión','Confirmación'].map((step,i) => <span key={step} aria-current={i === (confirmation ? 2 : reviewTotal ? 1 : 0) ? 'step' : undefined}>{i+1}. {step}</span>)}</nav>
+      <div className="checkout-columns"><section className="card">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', borderBottom: '1px solid #e2e8f0', paddingBottom: '1rem', marginBottom: '1.5rem' }}>
           <div>
             <h2 className="modal-box__title" style={{ margin: 0, fontSize: '1.5rem' }}>
@@ -434,15 +451,15 @@ export default function BookingModal({
                       : 'Próximas 24 horas'}
                   </div>
                   <p style={{ margin: 0, fontSize: '0.85rem', color: '#78350f' }}>
-                    Puedes confirmar y pagar tu reserva en cualquier momento desde <strong>Mi Perfil</strong> antes del vencimiento.
+                    Puedes confirmar y pagar tu reserva en cualquier momento desde <strong>Mis viajes</strong> antes del vencimiento.
                   </p>
                 </div>
               </>
             )}
 
             <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center' }}>
-              <Link to="/perfil" className="btn btn--primary">
-                Ir a Mi Perfil
+              <Link to="/mis-viajes" className="btn btn--primary">
+                Ir a Mis viajes
               </Link>
               <button type="button" onClick={onClose} className="btn btn--secondary">
                 Cerrar
@@ -462,7 +479,7 @@ export default function BookingModal({
                     <div>Total cotizado: <strong>${insufficient.total} COP</strong></div>
                   </div>
                 )}
-                <WalletPanel onBalance={(balance) => setWalletBalance(Number(balance))} />
+                {addingCard ? <AddCardPage session={session} onDone={() => setAddingCard(false)} /> : <WalletPanel onAddCard={() => setAddingCard(true)} onBalance={(balance) => setWalletBalance(Number(balance))} />}
                 <button
                   type="button"
                   className="btn btn--primary"
@@ -486,6 +503,7 @@ export default function BookingModal({
               </div>
             )}
 
+            {!reviewTotal && <>
             {/* SELECCIÓN DE CLASE Y PASAJEROS */}
             <div style={{ background: '#f8fafc', padding: '1.25rem', borderRadius: '0.5rem', border: '1px solid #e2e8f0', marginBottom: '1.5rem' }}>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem' }}>
@@ -571,6 +589,9 @@ export default function BookingModal({
               </div>
             </div>
 
+            </>}
+            {reviewTotal && <section><h3>Revisa tu itinerario</h3><p>{viajeros.map(v => v.nombres+' '+v.apellidos).join(', ')}</p><p>Total cotizado: ${reviewTotal} COP · Saldo: ${walletBalance} COP</p>
+              <button type="button" className="btn btn--secondary" disabled={busy} onClick={() => setReviewTotal(null)}>Editar viajeros</button></section>}
             {/* BOTONES DE ACCIÓN SEGÚN AUTENTICACIÓN */}
             {!session.authenticated ? (
               <div style={{ background: '#f8fafc', padding: '1.25rem', borderRadius: '0.5rem', textAlign: 'center', border: '1px solid #cbd5e1' }}>
@@ -604,6 +625,7 @@ export default function BookingModal({
                   Cancelar
                 </button>
 
+                {!reviewTotal ? <button type="button" className="btn btn--primary" disabled={busy} onClick={review}>Continuar a revisión</button> : <>
                 <button
                   type="button"
                   onClick={handleReservar}
@@ -622,11 +644,14 @@ export default function BookingModal({
                 >
                   {busy ? 'Procesando pago...' : <><Wallet aria-hidden="true" size={16} /> Pagar ${costoTotal.toLocaleString('es-CO')} COP con billetera</>}
                 </button>
+                </>}
               </div>
             )}
           </form></>
         )}
-      </div>
-    </div>
+      </section><aside className="card checkout-summary"><h2>Resumen del viaje</h2><p>{vuelo.origen} → {vuelo.destino}</p><p>{vuelo.fecha_salida} · {vuelo.hora_salida}</p>
+      {vueloRegreso && <p>Regreso: {vueloRegreso.fecha_salida} · {vueloRegreso.hora_salida}</p>}<p>{numPasajeros} viajeros · {clase === 'ECONOMICA' ? 'Económica' : 'Primera clase'}</p>
+      <strong>{reviewTotal ? 'Total cotizado' : 'Tarifa estimada'}: ${Number(reviewTotal ?? costoTotal).toLocaleString('es-CO')} COP</strong></aside></div>
+    </main>
   )
 }

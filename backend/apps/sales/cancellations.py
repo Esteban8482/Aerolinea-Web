@@ -1,5 +1,6 @@
 """Purchaser-directed, atomic resolution of an airline cancellation (DEC-29)."""
 
+import hashlib
 from collections import Counter
 from decimal import Decimal
 from urllib.parse import urlsplit
@@ -82,7 +83,14 @@ def cancel(actor, flight_id, reason, origin=""):
             "compra__cliente", "viajero"
         )
     )
-    groups = {}
+    groups = {r.purchase_id: r for r in flight.cancellation_resolutions.filter(status="PENDING")}
+    for existing in groups.values():
+        existing.cause = "CANCELLATION"
+        existing.save(update_fields=["cause"])
+        notify(
+            [existing.purchase.cliente.email], "Tu vuelo fue cancelado", management_link(existing)
+        )
+
     for ticket in tickets:
         if ticket.compra_id not in groups:
             resolution = CancellationResolution.objects.create(
@@ -212,6 +220,47 @@ def _original_ticket_id(ticket):
     return ticket.pk
 
 
+def resolve_incompatible_schedule(flight, purchase, actor):
+    if purchase.tipo_trayecto != "COMPLETO":
+        return
+    current = list(
+        purchase.tiquetes.filter(
+            estado__in=[EstadoTiquete.ACTIVO, EstadoTiquete.PENDIENTE_RESOLUCION]
+        ).select_related("vuelo")
+    )
+    affected = [t for t in current if t.vuelo_id == flight.pk and t.estado == EstadoTiquete.ACTIVO]
+
+    def incompatible(t, other):
+        if _original_ticket_id(t) < _original_ticket_id(other):
+            return flight.llegada_utc >= other.vuelo.salida_utc
+        return other.vuelo.llegada_utc >= flight.salida_utc
+
+    if not any(
+        incompatible(t, other)
+        for t in affected
+        for other in current
+        if other.vuelo_id != flight.pk and other.viajero_id == t.viajero_id
+    ):
+        return
+    resolution, _ = CancellationResolution.objects.get_or_create(
+        purchase=purchase, flight=flight, status="PENDING", defaults={"cause": "RESCHEDULING"}
+    )
+    flight.refresh_from_db()
+    for ticket in affected:
+        ticket.estado = EstadoTiquete.PENDIENTE_RESOLUCION
+        ticket.cancellation_resolution = resolution
+        ticket.save(update_fields=["estado", "cancellation_resolution"])
+        Silla.objects.filter(pk=ticket.silla_id).update(estado=EstadoSilla.DISPONIBLE)
+        _change_capacity(flight, ticket.clase, 1)
+    _refresh_disrupted(purchase)
+    notify(
+        [purchase.cliente.email],
+        "El horario de tu vuelo cambió",
+        f"Tu itinerario necesita una modificación. Elige otro vuelo o solicita un reembolso: {management_link(resolution)}",
+    )
+    audit(actor, "itinerary_affected", purchase, flight=flight.pk)
+
+
 def _return_tickets_for_outbound(resolution, affected_tickets):
     purchase = resolution.purchase
     if purchase.tipo_trayecto != "COMPLETO":
@@ -236,6 +285,61 @@ def _return_tickets_for_outbound(resolution, affected_tickets):
         if _original_ticket_id(affected_by_traveler[ticket.viajero_id])
         < _original_ticket_id(ticket)
     ]
+
+
+def refund_scope(resolution):
+    direct = list(
+        resolution.tickets.filter(
+            compra_id=resolution.purchase_id,
+            refund__isnull=True,
+            estado=EstadoTiquete.PENDIENTE_RESOLUCION,
+        )
+        .exclude(vuelo__estado=EstadoVuelo.REALIZADO)
+        .select_related("vuelo", "viajero")
+    )
+    related = _return_tickets_for_outbound(resolution, direct)
+    tickets = {
+        t.pk: t
+        for t in [*direct, *related]
+        if not t.refund_id and t.vuelo.estado != EstadoVuelo.REALIZADO
+    }
+    segments = {}
+    total = Decimal("0.00")
+    for t in sorted(tickets.values(), key=lambda t: t.pk):
+        segment = segments.setdefault(
+            t.vuelo_id,
+            {
+                "flight_id": t.vuelo_id,
+                "flight": t.vuelo.codigo_vuelo,
+                "route": f"{t.vuelo.ruta.origen.nombre} → {t.vuelo.ruta.destino.nombre}",
+                "passengers": [],
+                "amount": Decimal("0.00"),
+            },
+        )
+        segment["passengers"].append(
+            {
+                "ticket_id": t.pk,
+                "name": f"{t.viajero.nombres} {t.viajero.apellidos}",
+                "amount": str(t.precio_pagado),
+            }
+        )
+        segment["amount"] += t.precio_pagado
+        total += t.precio_pagado
+    for segment in segments.values():
+        segment["amount"] = str(segment["amount"])
+    fingerprint = "|".join(
+        f"{t.pk}:{t.vuelo_id}:{t.precio_pagado}"
+        for t in sorted(tickets.values(), key=lambda t: t.pk)
+    )
+    return list(tickets.values()), {
+        "segments": list(segments.values()),
+        "total": str(total),
+        "currency": "COP",
+        "includes_related_return": any(
+            t.vuelo_id != resolution.flight_id for t in tickets.values()
+        ),
+        "version": hashlib.sha256(f"{resolution.pk}:{fingerprint}".encode()).hexdigest(),
+    }
 
 
 def _refresh_disrupted(purchase):
@@ -268,7 +372,7 @@ def alternatives(resolution):
 
 
 @inventory_transaction
-def resolve(actor, pk, decision, destination_id=None):
+def resolve(actor, pk, decision, destination_id=None, preview_version=None):
     client_required(actor)
     resolution = (
         CancellationResolution.objects.select_related("purchase__cliente", "flight__ruta")
@@ -293,7 +397,14 @@ def resolve(actor, pk, decision, destination_id=None):
     refunded_tickets = tickets
     related_resolutions = []
     if desired == "REFUNDED":
-        cascaded_returns = _return_tickets_for_outbound(resolution, tickets)
+        refunded_tickets, preview = refund_scope(resolution)
+        if not refunded_tickets or (
+            preview_version is not None and preview_version != preview["version"]
+        ):
+            raise ResolutionConflict(
+                "El alcance del reembolso cambió. Revisa los tramos e importes."
+            )
+        cascaded_returns = [t for t in refunded_tickets if t.vuelo_id != resolution.flight_id]
         if any(
             ticket.estado == EstadoTiquete.PENDIENTE_RESOLUCION
             and (
@@ -303,7 +414,6 @@ def resolve(actor, pk, decision, destination_id=None):
             for ticket in cascaded_returns
         ):
             raise ResolutionConflict()
-        refunded_tickets = [*tickets, *cascaded_returns]
         related_resolution_ids = {
             ticket.cancellation_resolution_id
             for ticket in cascaded_returns
@@ -318,6 +428,8 @@ def resolve(actor, pk, decision, destination_id=None):
         )
         for ticket in refunded_tickets:
             _refund_ticket(ticket)
+            ticket.refund_resolution = resolution
+            ticket.save(update_fields=["refund_resolution"])
         for related in related_resolutions:
             if not related.tickets.filter(estado=EstadoTiquete.PENDIENTE_RESOLUCION).exists():
                 related.status = CancellationResolution.Status.REFUNDED

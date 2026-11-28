@@ -584,6 +584,24 @@ export default function FlightsPage({ session }: FlightsPageProps) {
     }
   }
 
+  if (bookingFlight) return (
+      <BookingModal
+          vuelo={bookingFlight}
+          vueloRegreso={bookingFlightRegreso}
+          session={session}
+          initialClase={bookingClase}
+          initialPasajeros={searchPasajeros}
+          onClose={() => {
+            setBookingFlight(null)
+            setBookingFlightRegreso(null)
+          }}
+          onSuccess={(msg) => {
+            setNotification({ type: 'success', message: msg })
+            loadFlights()
+          }}
+        />
+  )
+
   return (
     <div className="page-shell">
       <div className="page-card" style={{ maxWidth: '1100px' }}>
@@ -1885,23 +1903,7 @@ export default function FlightsPage({ session }: FlightsPageProps) {
       )}
 
       {/* MODAL DE RESERVA Y COMPRA (HU-012, HU-013) */}
-      {bookingFlight && (
-        <BookingModal
-          vuelo={bookingFlight}
-          vueloRegreso={bookingFlightRegreso}
-          session={session}
-          initialClase={bookingClase}
-          initialPasajeros={searchPasajeros}
-          onClose={() => {
-            setBookingFlight(null)
-            setBookingFlightRegreso(null)
-          }}
-          onSuccess={(msg) => {
-            setNotification({ type: 'success', message: msg })
-            loadFlights()
-          }}
-        />
-      )}
+
     </div>
   )
 }

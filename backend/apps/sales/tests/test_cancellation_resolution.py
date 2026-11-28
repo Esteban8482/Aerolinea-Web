@@ -11,7 +11,7 @@ from rest_framework.test import APIClient
 
 from apps.flights.models import Silla
 from apps.flights.services import programar_vuelo
-from apps.sales.cancellations import ResolutionConflict, alternatives, cancel, resolve
+from apps.sales.cancellations import ResolutionConflict, alternatives, cancel, refund_scope, resolve
 from apps.sales.checkin import boarding_pdf
 from apps.sales.errors import CancellationResolutionPending, CancellationWindowClosed
 from apps.sales.models import CancellationResolution, JourneyNotification, Tiquete
@@ -152,7 +152,11 @@ def test_refunding_outbound_cascades_to_return_and_is_repeat_safe(
 
     purchase.refresh_from_db()
     assert purchase.disrupted
+    _, preview = refund_scope(resolution)
+    assert preview["includes_related_return"]
+    assert Decimal(preview["total"]) == purchase.valor_pagado
     result = resolve(cliente_con_billetera, resolution.pk, "REFUND")
+    assert result.credited_tickets.count() == 4
     assert result.status == "REFUNDED"
     assert purchase.tiquetes.filter(estado="CANCELADO", refund__isnull=False).count() == 4
     assert not purchase.tiquetes.filter(estado__in=["ACTIVO", "PENDIENTE_RESOLUCION"]).exists()
@@ -340,7 +344,18 @@ def test_resolution_ownership_and_confirmation(cancelled_group, admin_user):
     endpoint = f"/api/v1/sales/cancellations/{cancelled_group.pk}/"
     assert client.get(endpoint).status_code == 200
     assert client.post(endpoint, {"decision": "REFUND", "confirmed": False}).status_code == 400
-    assert client.post(endpoint, {"decision": "REFUND", "confirmed": True}).status_code == 200
+    preview = client.get(endpoint).data["refund_preview"]
+    assert (
+        client.post(
+            endpoint, {"decision": "REFUND", "confirmed": True, "preview_version": "old"}
+        ).status_code
+        == 409
+    )
+    response = client.post(
+        endpoint, {"decision": "REFUND", "confirmed": True, "preview_version": preview["version"]}
+    )
+    assert response.status_code == 200
+    assert Decimal(response.data["refunded_amount"]) == Decimal(preview["total"])
     client.force_authenticate(admin_user)
     assert client.post(endpoint, {"decision": "REFUND", "confirmed": True}).status_code == 403
     panel = client.get(f"/api/v1/sales/flights/{cancelled_group.flight_id}/cancellation-panel/")
@@ -382,3 +397,60 @@ def test_concurrent_incompatible_resolutions_have_one_outcome(cancelled_group, r
         Tiquete.objects.filter(replacement_of__cancellation_resolution=cancelled_group).exists()
         and MovimientoBilletera.objects.filter(tipo="REEMBOLSO").exists()
     )
+
+
+def test_preview_changes_when_return_has_been_performed(
+    cliente_con_billetera, vuelo_nacional, admin_user
+):
+    purchase, inbound = round_trip(cliente_con_billetera, vuelo_nacional, admin_user)
+    cancel(admin_user, vuelo_nacional.pk, "Cancelación de ida")
+    resolution = CancellationResolution.objects.get(purchase=purchase)
+    before = refund_scope(resolution)[1]
+    inbound.estado = "REALIZADO"
+    inbound.save(update_fields=["estado"])
+    with pytest.raises(ResolutionConflict):
+        resolve(cliente_con_billetera, resolution.pk, "REFUND", preview_version=before["version"])
+    after = refund_scope(resolution)[1]
+    assert not after["includes_related_return"]
+    resolve(cliente_con_billetera, resolution.pk, "REFUND", preview_version=after["version"])
+    assert not purchase.tiquetes.filter(vuelo=inbound, refund__isnull=False).exists()
+
+
+def test_return_only_preview(cliente_con_billetera, vuelo_nacional, admin_user):
+    purchase, inbound = round_trip(cliente_con_billetera, vuelo_nacional, admin_user)
+    cancel(admin_user, inbound.pk, "Cancelación de regreso")
+    resolution = CancellationResolution.objects.get(purchase=purchase)
+    preview = refund_scope(resolution)[1]
+    assert [segment["flight_id"] for segment in preview["segments"]] == [inbound.pk]
+    assert not preview["includes_related_return"]
+
+
+@pytest.mark.parametrize("action", ["REFUND", "RELOCATE"])
+def test_rescheduled_group_keeps_reallocated_seat_safe(
+    cliente_con_billetera, vuelo_nacional, admin_user, replacement, action
+):
+    from apps.flights.services import editar_vuelo
+    from apps.sales.services import cambiar_silla_tiquete
+
+    buyer = cliente_con_billetera
+    purchase, inbound = round_trip(buyer, vuelo_nacional, admin_user)
+    editar_vuelo(
+        vuelo_nacional.pk,
+        fecha_salida=inbound.fecha_salida + timedelta(days=1),
+        actor=admin_user,
+        motivo="Conflicto de horarios",
+    )
+    resolution = purchase.cancellations.get(status="PENDING")
+    assert resolution.tickets.count() == 2
+    seat = resolution.tickets.first().silla
+    other = comprar_tiquetes(
+        buyer, vuelo_nacional.pk, viajeros_data=[traveler(90)], accepted_total="150000"
+    ).tiquetes.get()
+    if other.silla_id != seat.pk:
+        cambiar_silla_tiquete(other.pk, seat.pk, buyer)
+    resolve(buyer, resolution.pk, action, replacement.pk if action == "RELOCATE" else None)
+    seat.refresh_from_db()
+    vuelo_nacional.refresh_from_db()
+    assert seat.estado == "OCUPADA"
+    assert vuelo_nacional.cupos_disponibles_economica == vuelo_nacional.cupos_economica - 1
+    assert not purchase.cancellations.filter(status="PENDING").exists()

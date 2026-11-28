@@ -109,10 +109,10 @@ def test_private_storage_and_masked_api(owner, client, card_data):
         "411111111111111",
         "41111111111111111",
         "4111A11111111111",
-        "4242424242424242",
+        "１２３４５６７８９０１２３４５６",
     ],
 )
-def test_card_rejects_invalid_lengths_characters_and_non_synthetic_pan(client, card_data, number):
+def test_card_rejects_invalid_lengths_characters(client, card_data, number):
     response = client.post(
         URL + "payment-methods/",
         {**card_data, "numero": number},
@@ -120,6 +120,22 @@ def test_card_rejects_invalid_lengths_characters_and_non_synthetic_pan(client, c
     )
     assert response.status_code == 400
     assert not PaymentMethod.objects.exists()
+
+
+@pytest.mark.parametrize(
+    ("number", "brand"),
+    [
+        ("1234 5678 9012 3456", "TARJETA"),
+        ("9999 8888 7777 6666", "TARJETA"),
+        ("4111 2222 3333 4444", "VISA"),
+        ("5555 6666 7777 8888", "MASTERCARD"),
+    ],
+)
+def test_fictional_number_is_accepted(client, card_data, number, brand):
+    response = client.post(URL + "payment-methods/", {**card_data, "numero": number}, format="json")
+    assert response.status_code == 201, response.data
+    assert response.data["marca"] == brand
+    assert number.replace(" ", "") not in str(response.data)
 
 
 def test_mastercard_fixture_and_billing_location_are_accepted(owner, client, card_data):

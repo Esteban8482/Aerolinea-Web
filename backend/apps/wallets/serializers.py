@@ -86,25 +86,16 @@ class PaymentMethodCreateSerializer(StrictSerializer):
     def validate(self, attrs):
         number = attrs["numero"].replace(" ", "").replace("-", "")
         if attrs["tipo"] == "TARJETA":
-            synthetic_cards = {
-                "4111111111111111": "VISA",
-                "5555555555554444": "MASTERCARD",
-            }
             if not (number.isascii() and number.isdigit() and len(number) == 16):
                 raise serializers.ValidationError(
                     {"numero": "La tarjeta debe contener exactamente 16 dígitos ASCII."}
                 )
-            brand = synthetic_cards.get(number)
-            if brand is None:
-                raise serializers.ValidationError(
-                    {
-                        "numero": (
-                            "Usa únicamente una tarjeta sintética documentada: "
-                            "Visa 4111 1111 1111 1111 o Mastercard 5555 5555 5555 4444."
-                        )
-                    }
-                )
-            attrs["marca"] = brand
+            if number.startswith("4"):
+                attrs["marca"] = "VISA"
+            elif 51 <= int(number[:2]) <= 55 or 2221 <= int(number[:4]) <= 2720:
+                attrs["marca"] = "MASTERCARD"
+            else:
+                attrs["marca"] = "TARJETA"
         else:
             if not (number.isascii() and number.isdigit() and 6 <= len(number) <= 34):
                 raise serializers.ValidationError({"numero": "Número de cuenta simulado inválido."})

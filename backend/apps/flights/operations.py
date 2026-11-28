@@ -83,26 +83,10 @@ def propagate_edit(flight, changes, actor):
                 ticket.estado_checkin = EstadoCheckin.PENDIENTE
                 ticket.fecha_checkin = None
                 ticket.save(update_fields=["estado_checkin", "fecha_checkin"])
-        for purchase_id in {t.compra_id for t in tickets}:
-            ordered_tickets = (
-                Tiquete.objects.filter(compra_id=purchase_id, estado=EstadoTiquete.ACTIVO)
-                .select_related("vuelo")
-                .order_by("creado_en", "pk")
-            )
-            legs = list({t.vuelo_id: t.vuelo for t in ordered_tickets}.values())
-            if len(legs) > 1 and any(
-                a.llegada_utc >= b.salida_utc for a, b in zip(legs, legs[1:], strict=False)
-            ):
-                purchase = Compra.objects.get(pk=purchase_id)
-                purchase.disrupted = True
-                purchase.save(update_fields=["disrupted"])
-                notify(
-                    [purchase.cliente.email],
-                    "Revisión de itinerario requerida",
-                    f"Compra {purchase.localizador}: horarios incompatibles. Solicita "
-                    f"reubicación o reembolso; no se modificó otro vuelo.",
-                )
-                audit(actor, "itinerary_affected", purchase, flight=flight.pk)
+        from apps.sales.cancellations import resolve_incompatible_schedule
+
+        for purchase in Compra.objects.filter(pk__in={t.compra_id for t in tickets}):
+            resolve_incompatible_schedule(flight, purchase, actor)
     for promotion in flight.promotions.filter(active=True):
         base = (
             flight.costo_persona_primera
@@ -351,6 +335,8 @@ def complete_flight(actor, flight_id):
         return flight
     if flight.estado != EstadoVuelo.PROGRAMADO or flight.salida_utc > timezone.now():
         raise ValidationError("Confirma la operación solo después de la salida programada.")
+    if flight.cancellation_resolutions.filter(status="PENDING").exists():
+        raise ValidationError("Hay grupos pendientes de reubicación o reembolso.")
     flight.estado = EstadoVuelo.REALIZADO
     flight.save(update_fields=["estado"])
     flight.noticias.update(vigente=False)

@@ -671,8 +671,16 @@ def test_round_trip_reschedule_flags_incompatible_paid_itinerary(
     purchase.refresh_from_db()
     assert purchase.disrupted
     assert JourneyNotification.objects.filter(
-        subject="Revisión de itinerario requerida", recipient=cliente_con_billetera.email
+        subject="El horario de tu vuelo cambió", recipient=cliente_con_billetera.email
     ).exists()
+    resolution = purchase.cancellations.get(status="PENDING")
+    assert resolution.cause == "RESCHEDULING"
+    pending = resolution.tickets.get()
+    assert pending.estado == "PENDIENTE_RESOLUCION"
+    vuelo_nacional.refresh_from_db()
+    assert vuelo_nacional.estado == "PROGRAMADO"
+    assert vuelo_nacional.cupos_disponibles_economica == vuelo_nacional.cupos_economica
+    assert pending.silla.estado == EstadoSilla.DISPONIBLE
     assert not MovimientoBilletera.objects.filter(tipo="REEMBOLSO").exists()
 
 

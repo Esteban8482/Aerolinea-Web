@@ -365,9 +365,9 @@ def _refund_ticket(ticket):
     ticket.refund = refund
     ticket.estado = EstadoTiquete.CANCELADO
     ticket.save(update_fields=["refund", "estado"])
-    Silla.objects.filter(pk=ticket.silla_id).update(estado=EstadoSilla.DISPONIBLE)
-    flight = Vuelo.objects.select_for_update().get(pk=ticket.vuelo_id)
     if not pending_resolution:
+        Silla.objects.filter(pk=ticket.silla_id).update(estado=EstadoSilla.DISPONIBLE)
+        flight = Vuelo.objects.select_for_update().get(pk=ticket.vuelo_id)
         _change_capacity(flight, ticket.clase, 1)
     if not purchase.tiquetes.filter(
         estado__in=[EstadoTiquete.ACTIVO, EstadoTiquete.PENDIENTE_RESOLUCION]

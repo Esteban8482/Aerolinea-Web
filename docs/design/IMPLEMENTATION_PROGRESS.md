@@ -194,3 +194,18 @@ La prueba de invalidación del pasabordo se detuvo al importar ReportLab, declar
 ## Hito 7 — verificación acumulada, 28 de noviembre de 2026
 
 **M7.1.** Rama iteracion-03, base af8989b y cambios locales. Compose reconstruyó backend, initializer y worker con el volumen existente. Se comprobó la disponibilidad de ReportLab 4.5.1, ausente en la imagen anterior. Django 5.2.18 usa sesiones en base de datos y correo de consola. El catálogo contiene 23 opciones, 250 países y 172238 localidades. La sesión anónima respondió a través del proxy de Vite. Se corrigieron los errores de Ruff en los archivos afectados. La evidencia acumulada y las limitaciones de aceptación se registran en el informe del hito.
+
+### Tarea A — Reembolsos
+Se modificaron sales/{models,cancellations,cancellation_views}.py, la migración 0010, test_cancellation_resolution.py y CancellationsPage.tsx. La vista previa y el abono usan los mismos tiquetes y precios. La confirmación HTTP exige la versión del alcance y el resultado atribuye los movimientos a la resolución causante. Se aplicó migrate --noinput y pytest -q apps/sales/tests/test_cancellation_resolution.py pasó 16 pruebas en PostgreSQL (12,83 s). Siguiente checkpoint: B.
+
+### Tarea B — Reprogramación
+Se modificaron flights/operations.py, el dominio, serializers y vistas de sales, CancellationsPage, ProfilePage y los tipos de vuelo. Migración 0011 aplicada con migrate --noinput. Se crearon resoluciones accionables por grupo; las sillas se liberan al pasar a pendiente. Prueba combinada inicial: 75 aprobadas y una aserción del asunto anterior del correo. Tras actualizarla y comprobar la reutilización real de la silla en reembolso y reubicación, las 19 pruebas dirigidas de resolución y reprogramación pasaron en PostgreSQL (16,01 s). Siguiente checkpoint: C.
+
+### Tarea C — Tarjetas ficticias
+wallets/serializers.py, test_funding.py, AddCardPage.tsx y WalletPanel.tsx admiten 16 dígitos ASCII y muestran una marca genérica cuando corresponde. Se preservan los separadores permitidos, la huella HMAC, los últimos cuatro dígitos y las validaciones de facturación. pytest -q apps/wallets/tests/test_funding.py: 37 aprobadas en PostgreSQL (5,95 s). Siguiente checkpoint: D1.
+
+### D1 — Navegación comercial
+App, Header, ProfilePage, BookingModal y AddCardPage separan cuenta, billetera y viajes. Los enlaces conservan la sesión y los servicios existentes. Se acotaron los botones de la demo en home.css y se ajustó el contenedor comercial en styles.css. Build aprobado. Capturas de las tres rutas bajo implementation-screenshots/final/{desktop,tablet,mobile}. Se ajustó la disposición móvil tras detectar desborde en viajes. Siguiente: D2.
+
+### D2 — Portada y acceso
+HomePage utiliza la búsqueda comercial y destinos del catálogo. La portada incorpora el hero púrpura y la tarjeta de búsqueda superpuesta; RegisterPage agrupa las secciones en el contenedor de registro. Se modificó styles.css. npm run build aprobado. Chromium renderizó home, login, recovery, registration, verify-email y reset-password a 1440, 768 y 390 px. Capturas en implementation-screenshots/final por tamaño. Siguiente: D3.
