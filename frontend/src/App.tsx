@@ -127,7 +127,7 @@ export default function App() {
         </div>
       )}
       <Routes>
-        <Route path="/" element={<HomePage />} />
+        <Route path="/" element={session.role === 'ADMINISTRADOR' ? <Navigate to="/vuelos" replace /> : session.role === 'ROOT' ? <Navigate to="/administradores" replace /> : <HomePage />} />
         <Route path="/vuelos" element={<FlightsPage session={session} />} />
         <Route path="/cancelaciones" element={<CancellationsPage session={session} />} />
         <Route path="/cancelaciones/:id" element={<CancellationsPage session={session} />} />

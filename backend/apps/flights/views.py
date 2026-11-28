@@ -274,8 +274,6 @@ class FlightSearchView(APIView):
 
             from apps.sales.services import resolver_precio_vigente
 
-            from decimal import Decimal
-
             applicable = []
             for flight in qs:
                 candidates = []
@@ -289,7 +287,8 @@ class FlightSearchView(APIView):
                             flight.cupos_disponibles_primera
                             if c == "PRIMERA_CLASE"
                             else flight.cupos_disponibles_economica
-                        ) >= pasajeros
+                        )
+                        >= pasajeros
                     ]
 
                 eligible = []
@@ -319,9 +318,7 @@ class FlightSearchView(APIView):
             reverse_price = orden == "precio_desc"
             reverse_time = orden == "salida_desc"
             if orden in ("precio_asc", "precio_desc"):
-                applicable.sort(
-                    key=lambda item: (item[0].salida_utc, item[0].pk)
-                )
+                applicable.sort(key=lambda item: (item[0].salida_utc, item[0].pk))
                 applicable.sort(
                     key=lambda item: item[2],
                     reverse=reverse_price,

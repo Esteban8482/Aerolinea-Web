@@ -275,16 +275,17 @@ export default function AdministratorsPage({ session }: AdministratorsPageProps)
   return (
     <div className="page page--wide">
       <div className="form-container">
-        <h1 className="form-title">Gestión de Administradores y Credenciales</h1>
+        <h1 className="form-title">Administradores</h1>
         <p className="form-subtitle">
-          Panel exclusivo de ROOT. Registre nuevos administradores, modifique contraseñas de administradores existentes e inspeccione el equipo activo.
+          Consulta el equipo, crea cuentas operativas y gestiona sus credenciales.
         </p>
 
+        <nav className="form-actions" aria-label="Tareas de ROOT"><a href="#alta-administrador">Crear cuenta</a><a href="#clave-administrador">Cambiar credenciales</a><Link to="/perfil">Seguridad de mi cuenta</Link></nav>
         {/* --- Grilla de dos columnas (Izquierda: Crear, Derecha: Cambiar Contraseña) --- */}
         <div className="admin-forms-grid">
           {/* Columna Izquierda: Formulario Crear Administrador */}
           <div className="admin-card-panel">
-            <h2 className="form-section__title">Crear administrador</h2>
+            <h2 id="alta-administrador" className="form-section__title">Crear administrador</h2>
             <p className="form-hint" style={{ marginBottom: '1.25rem' }}>
               Todos los campos marcados con asterisco (*) son obligatorios.
             </p>
@@ -418,7 +419,7 @@ export default function AdministratorsPage({ session }: AdministratorsPageProps)
 
           {/* Columna Derecha: Formulario Cambiar Contraseña de Administrador Existente */}
           <div className="admin-card-panel">
-            <h2 className="form-section__title">Cambiar contraseña de administrador</h2>
+            <h2 id="clave-administrador" className="form-section__title">Cambiar contraseña de administrador</h2>
             <p className="form-hint" style={{ marginBottom: '1.25rem' }}>
               Seleccione un administrador existente de la lista para actualizar sus credenciales de acceso.
             </p>

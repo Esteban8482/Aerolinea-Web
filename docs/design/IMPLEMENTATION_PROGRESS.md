@@ -175,3 +175,22 @@ M4.2 — formulario compartido en portada y vuelos con contexto en URL.
 
 Siguiente paso:
 Ninguno en este hito. No iniciar Hito 5.
+
+## Hito 5 en curso — 27 de noviembre de 2026
+
+El comprador puede elegir reubicación compatible de todo el grupo afectado por una reprogramación que rompe la conexión temporal de ida y regreso, o el reembolso de los tramos afectados aún no realizados. El usuario aprobó reutilizar CancellationResolution. La implementación financiera de esta decisión sigue pendiente.
+
+**Prerrequisito de M5.1.** El formulario de reserva y compra recoge y valida los contactos de emergencia. La regresión del serializer comprueba los índices de pasajeros que devuelve DRF. En PostgreSQL aislado pasaron 64 de 66 pruebas de reserva, compra y resolución. Fallaron la prueba de invalidación de pasabordo y la de compras concurrentes por el último cupo. La ejecución registró un fallo temporal al resolver el host de PostgreSQL. El build del formulario pasó. Vite dejó de escuchar en 5173 durante el recorrido y se reinició. Se verificaron por HTTP la sesión y la búsqueda de vuelos. Falta acreditar la reserva y la compra con el navegador antes de validar los flujos de gestión.
+
+La prueba de invalidación del pasabordo se detuvo al importar ReportLab, declarado en requirements pero ausente de la imagen de backend en ejecución. La prueba concurrente falló al resolver el host db. El navegador de desarrollo agotó la espera al abrir el login durante la saturación de memoria. El siguiente paso es completar el recorrido reserva/compra en un entorno con memoria disponible y verificar el PDF con la dependencia fijada instalada.
+
+## Hito 6 — Interfaces administrativas y ROOT
+
+- **M6.1.** El administrador entra en la vista de gestión de vuelos. La tabla permite ordenar por salida y muestra ambas tarifas base. ROOT tiene accesos a administradores y seguridad personal.
+- **M6.2.** El alta aplica las restricciones HTML del formulario. Antes de guardar una edición se revisan vuelo, salida actual y propuesta, tarifas, motivo y consecuencias para reservas y check-in.
+- **M6.3.** La cancelación requiere consultar el impacto y confirmar de nuevo en el diálogo. La interfaz muestra pasajeros, compras y reservas del panel autorizado. La confirmación de vuelo realizado usa el diálogo compartido. La consulta administrativa GET de promociones en la misma ruta del alta devuelve clase, precio, fechas y activación para el vuelo elegido.
+- **M6.4.** La gestión de ROOT enlaza por separado el alta, el cambio de credenciales del administrador y la seguridad personal. Se reutilizan los formularios y permisos de HU-009.
+
+## Hito 7 — verificación acumulada, 28 de noviembre de 2026
+
+**M7.1.** Rama iteracion-03, base af8989b y cambios locales. Compose reconstruyó backend, initializer y worker con el volumen existente. Se comprobó la disponibilidad de ReportLab 4.5.1, ausente en la imagen anterior. Django 5.2.18 usa sesiones en base de datos y correo de consola. El catálogo contiene 23 opciones, 250 países y 172238 localidades. La sesión anónima respondió a través del proxy de Vite. Se corrigieron los errores de Ruff en los archivos afectados. La evidencia acumulada y las limitaciones de aceptación se registran en el informe del hito.

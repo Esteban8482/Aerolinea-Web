@@ -1753,3 +1753,12 @@ button:disabled, .btn:disabled { cursor: not-allowed; opacity: .5; }
 .auth-link--back { text-align: left; font-size: var(--font-size-base); font-weight: 400; }
 
 .flight-table th:first-child, .flight-table td:first-child { white-space: nowrap; }
+
+.booking-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.booking-fields .form-group { min-width: 0; margin: 0; }
+.booking-emergency { min-width: 0; border: 0; border-top: 1px solid var(--color-border, #ded5e6); padding: 20px 0 0; margin: 24px 0 0; }
+.booking-emergency legend { font-weight: 700; padding: 0 8px 0 0; }
+.booking-emergency p { color: var(--color-text-secondary); font-size: .85rem; margin: 8px 0 16px; }
+.booking-fields [aria-invalid="true"] { border-color: var(--color-danger, #b91c1c); }
+.booking-fields .field-error { color: var(--color-danger, #b91c1c); display: block; margin-top: 6px; }
+@media (max-width: 460px) { .booking-fields { grid-template-columns: minmax(0, 1fr); } }

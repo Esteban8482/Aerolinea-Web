@@ -155,9 +155,7 @@ class EffectivePriceMixin:
         clase = self.context.get("clase") or self.get_clase_aplicable(obj)
         if not clase:
             return False
-        return resolver_precio_vigente(
-            obj, clase, self.context.get("now")
-        ) < (
+        return resolver_precio_vigente(obj, clase, self.context.get("now")) < (
             obj.costo_persona_primera
             if clase == ClaseTiquete.PRIMERA_CLASE
             else obj.costo_persona_economica

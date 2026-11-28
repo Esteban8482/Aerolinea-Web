@@ -45,9 +45,7 @@ def owner():
 
 @pytest.fixture
 def card_data():
-    country = Country.objects.create(
-        id=170, code="CO", name="Colombia", search_text="colombia"
-    )
+    country = Country.objects.create(id=170, code="CO", name="Colombia", search_text="colombia")
     subdivision = Subdivision.objects.create(
         id=1, country=country, code="RAS", name="Risaralda", search_text="risaralda"
     )
@@ -143,9 +141,7 @@ def test_mastercard_fixture_and_billing_location_are_accepted(owner, client, car
 
 
 def test_card_billing_location_must_be_consistent(client, card_data):
-    other_country = Country.objects.create(
-        id=724, code="ES", name="España", search_text="españa"
-    )
+    other_country = Country.objects.create(id=724, code="ES", name="España", search_text="españa")
     response = client.post(
         URL + "payment-methods/",
         {**card_data, "billing_country_id": other_country.pk},

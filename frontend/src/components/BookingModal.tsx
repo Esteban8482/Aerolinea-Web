@@ -6,6 +6,7 @@ import { useConfirmedPurchase, useOperationKey } from '../operations'
 import WalletPanel from './WalletPanel'
 import CatalogueSelect from './CatalogueSelect'
 import { Dialog } from './UI'
+import { validateTravellers, bookingErrors, fieldLabels, fieldLimits, type TravellerErrors } from '../bookingValidation'
 import type { PerfilUsuario, Vuelo } from '../types/flight'
 
 export interface ViajeroFormData {
@@ -72,6 +73,17 @@ export default function BookingModal({
   const [insufficient, setInsufficient] = useState<{ total: string; balance: string; difference: string } | null>(null)
   const [busy, setBusy] = useState(false)
   const [errorMsg, setErrorMsg] = useState('')
+  const [fieldErrors, setFieldErrors] = useState<TravellerErrors>({})
+  const [catalogues, setCatalogues] = useState<Record<string, string[]>>({})
+  useEffect(() => {
+    let active = true
+    Promise.all(['document_type', 'gender'].map(async category => {
+      const data = await api.get(`/reference/options/?category=${category}`)
+      return [category, data.results.map((option: { code: string }) => option.code)] as const
+    })).then(entries => { if (active) setCatalogues(Object.fromEntries(entries)) })
+      .catch(() => { if (active) setErrorMsg('No se pudieron cargar los catálogos. Cierra y vuelve a abrir el formulario para reintentar.') })
+    return () => { active = false }
+  }, [])
   const [confirmation, setConfirmation] = useState<{
     type: 'RESERVA' | 'COMPRA'
     localizador?: string
@@ -105,6 +117,7 @@ export default function BookingModal({
                 fecha_nacimiento: data.birth_date || '',
                 genero: data.gender || 'M',
                 correo: data.email || '',
+                telefono: data.phone || '',
               }
             }
             return next
@@ -133,7 +146,14 @@ export default function BookingModal({
       copy[index] = { ...copy[index], [field]: value }
       return copy
     })
-    setErrorMsg('')
+    setFieldErrors(prev => { const next = { ...prev }; delete next[`${index}.${field}`]; return next })
+  }
+
+  const showApiError = (err: unknown, fallback: string) => {
+    if (!(err instanceof ApiError)) { setErrorMsg(fallback); return }
+    const parsed = bookingErrors(err.code === 'invalid' ? err.details : {})
+    setFieldErrors(parsed.fields)
+    setErrorMsg(parsed.messages.length ? parsed.messages.join(' · ') : err.message)
   }
 
   // Cálculos de tarifa
@@ -152,12 +172,15 @@ export default function BookingModal({
 
   // Validaciones de negocio en cliente
   const validarFormulario = (): boolean => {
-    for (let i = 0; i < viajeros.length; i++) {
-      const v = viajeros[i]
-      if (!v.documento.trim() || !v.nombres.trim() || !v.apellidos.trim() || !v.fecha_nacimiento || !v.correo.trim()) {
-        setErrorMsg(`Por favor completa todos los campos obligatorios del Pasajero #${i + 1}.`)
-        return false
-      }
+    const errors = validateTravellers(viajeros, catalogues)
+    setFieldErrors(errors)
+    if (Object.keys(errors).length) {
+      setErrorMsg('Revisa los campos señalados de cada pasajero.')
+      return false
+    }
+    if (!['ECONOMICA', 'PRIMERA_CLASE'].includes(clase)) {
+      setErrorMsg('Selecciona una clase de cabina válida.')
+      return false
     }
 
     // Unicidad de documentos
@@ -223,8 +246,7 @@ export default function BookingModal({
       })
       onSuccess('¡Reserva creada exitosamente! Puedes consultarla en tu perfil.')
     } catch (err) {
-      const msg = err instanceof ApiError ? err.message : 'Error al procesar la reserva.'
-      setErrorMsg(msg)
+      showApiError(err, 'Error al procesar la reserva.')
     } finally {
       setBusy(false)
     }
@@ -279,11 +301,25 @@ export default function BookingModal({
         })
         setShowFunding(true)
       }
-      const msg = err instanceof ApiError ? err.message : 'Error al procesar la compra.'
-      setErrorMsg(msg)
+      showApiError(err, 'Error al procesar la compra.')
     } finally {
       setBusy(false)
     }
+  }
+
+  function renderField(index: number, field: keyof ViajeroFormData) {
+    const id = `traveller-${index}-${field}`
+    const error = fieldErrors[`${index}.${field}`]
+    return <div className="form-group" key={field}>
+      <label className="form-label" htmlFor={id}>{fieldLabels[field]} *</label>
+      <input id={id} className="form-input" required
+        type={field === 'fecha_nacimiento' ? 'date' : field === 'correo' ? 'email' : field.includes('telefono') ? 'tel' : 'text'}
+        maxLength={fieldLimits[field]}
+        max={field === 'fecha_nacimiento' ? new Date().toISOString().slice(0, 10) : undefined}
+        value={viajeros[index][field]} onChange={e => updateViajero(index, field, e.target.value)}
+        aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : undefined} />
+      {error && <small className="field-error" id={`${id}-error`}>Pasajero #{index + 1}: {error}</small>}
+    </div>
   }
 
   return (
@@ -445,7 +481,7 @@ export default function BookingModal({
             </button>
         <form noValidate>
             {errorMsg && (
-              <div className="alert alert--error" style={{ marginBottom: '1.5rem' }}>
+              <div role="alert" className="alert alert--error" style={{ marginBottom: '1.5rem' }}>
                 <span className="alert__body">{errorMsg}</span>
               </div>
             )}
@@ -512,84 +548,24 @@ export default function BookingModal({
                     }}
                   >
                     <div style={{ fontWeight: 700, fontSize: '0.95rem', color: 'var(--color-primary)', marginBottom: '0.8rem' }}>
-                      Pasajero #{idx + 1} {idx === 0 && '(Adulto titular/contacto)'}
+                      Pasajero #{idx + 1}
                     </div>
 
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '0.75rem' }}>
-                      <CatalogueSelect category="document_type" label="Tipo de documento" value={viajero.tipo_documento} onChange={value => updateViajero(idx, 'tipo_documento', value)} />
-
-                      <div className="form-group" style={{ margin: 0 }}>
-                        <label className="form-label" style={{ fontSize: '0.8rem' }}>Número de Documento *</label>
-                        <input
-                          type="text"
-                          className="form-input"
-                          placeholder="Ej. 1088123456"
-                          value={viajero.documento}
-                          onChange={(e) => updateViajero(idx, 'documento', e.target.value)}
-                          required
-                        />
-                      </div>
-
-                      <div className="form-group" style={{ margin: 0 }}>
-                        <label className="form-label" style={{ fontSize: '0.8rem' }}>Nombres *</label>
-                        <input
-                          type="text"
-                          className="form-input"
-                          placeholder="Nombres completos"
-                          value={viajero.nombres}
-                          onChange={(e) => updateViajero(idx, 'nombres', e.target.value)}
-                          required
-                        />
-                      </div>
-
-                      <div className="form-group" style={{ margin: 0 }}>
-                        <label className="form-label" style={{ fontSize: '0.8rem' }}>Apellidos *</label>
-                        <input
-                          type="text"
-                          className="form-input"
-                          placeholder="Apellidos completos"
-                          value={viajero.apellidos}
-                          onChange={(e) => updateViajero(idx, 'apellidos', e.target.value)}
-                          required
-                        />
-                      </div>
-
-                      <div className="form-group" style={{ margin: 0 }}>
-                        <label className="form-label" style={{ fontSize: '0.8rem' }}>Fecha de Nacimiento *</label>
-                        <input
-                          type="date"
-                          className="form-input"
-                          value={viajero.fecha_nacimiento}
-                          onChange={(e) => updateViajero(idx, 'fecha_nacimiento', e.target.value)}
-                          required
-                        />
-                      </div>
-
-                      <CatalogueSelect category="gender" label="Género" value={viajero.genero} onChange={value => updateViajero(idx, 'genero', value)} />
-
-                      <div className="form-group" style={{ margin: 0 }}>
-                        <label className="form-label" style={{ fontSize: '0.8rem' }}>Correo Electrónico *</label>
-                        <input
-                          type="email"
-                          className="form-input"
-                          placeholder="correo@ejemplo.com"
-                          value={viajero.correo}
-                          onChange={(e) => updateViajero(idx, 'correo', e.target.value)}
-                          required
-                        />
-                      </div>
-
-                      <div className="form-group" style={{ margin: 0 }}>
-                        <label className="form-label" style={{ fontSize: '0.8rem' }}>Teléfono Móvil</label>
-                        <input
-                          type="tel"
-                          className="form-input"
-                          placeholder="Ej. 3001234567"
-                          value={viajero.telefono}
-                          onChange={(e) => updateViajero(idx, 'telefono', e.target.value)}
-                        />
-                      </div>
+                    <div className="booking-fields">
+                      <CatalogueSelect category="document_type" label="Tipo de documento *" value={viajero.tipo_documento} onChange={value => updateViajero(idx, 'tipo_documento', value)} error={fieldErrors[`${idx}.tipo_documento`]} />
+                      {(['documento', 'nombres', 'apellidos', 'fecha_nacimiento'] as const).map(field => renderField(idx, field))}
+                      <CatalogueSelect category="gender" label="Género *" value={viajero.genero} onChange={value => updateViajero(idx, 'genero', value)} error={fieldErrors[`${idx}.genero`]} />
+                      {renderField(idx, 'correo')}
+                      {renderField(idx, 'telefono')}
                     </div>
+                    <fieldset className="booking-emergency">
+                      <legend>Contacto de emergencia · Pasajero #{idx + 1}</legend>
+                      <p>Indica a quién podemos contactar en caso de emergencia.</p>
+                      <div className="booking-fields">
+                        {renderField(idx, 'nombre_contacto')}
+                        {renderField(idx, 'telefono_contacto')}
+                      </div>
+                    </fieldset>
                   </div>
                 ))}
               </div>

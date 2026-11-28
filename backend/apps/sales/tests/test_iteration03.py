@@ -510,6 +510,9 @@ def test_promotion_api_and_news_visibility(admin_user, vuelo_nacional):
         format="json",
     )
     assert result.status_code == 201, result.data
+    listing = client.get(f"/api/v1/sales/flights/{vuelo_nacional.pk}/promotions/")
+    assert listing.status_code == 200
+    assert listing.data == [result.data]
     promotion_type = f"PROMOTION_{result.data['id']}"
     assert promotion_type not in [
         n["tipo"] for n in client.get("/api/v1/sales/flight-news/").data["results"]

@@ -1,4 +1,5 @@
 from django.http import HttpResponse
+from django.shortcuts import get_object_or_404
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect
 from drf_spectacular.utils import OpenApiParameter, extend_schema
@@ -7,7 +8,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.flights.models import ClaseTiquete, Promotion
+from apps.flights.models import ClaseTiquete, Promotion, Vuelo
 from apps.flights.operations import create_promotion
 from apps.flights.serializers import VueloDetalleSerializer
 from apps.users.permissions import HasVerifiedEmail, IsAdministrator, IsClient
@@ -189,6 +190,12 @@ class BoardingPassView(APIView):
 
 class PromotionsView(APIView):
     permission_classes = [IsAuthenticated, IsAdministrator]
+
+    @extend_schema(responses=PromotionOutput(many=True))
+    def get(self, request, pk):
+        flight = get_object_or_404(Vuelo, pk=pk)
+        promotions = flight.promotions.order_by("-starts_at", "-pk")
+        return Response(PromotionOutput(promotions, many=True).data)
 
     @extend_schema(request=PromotionInput, responses={201: PromotionOutput})
     def post(self, request, pk):

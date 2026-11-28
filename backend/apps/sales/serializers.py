@@ -1,3 +1,4 @@
+from django.utils import timezone
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
@@ -25,9 +26,14 @@ class ViajeroInputSerializer(serializers.Serializer):
     fecha_nacimiento = serializers.DateField()
     genero = CatalogueCodeField("gender", max_length=20, default="OTRO", required=False)
     telefono = serializers.CharField(max_length=30)
-    correo = serializers.EmailField()
+    correo = serializers.EmailField(max_length=254)
     nombre_contacto = serializers.CharField(max_length=100)
     telefono_contacto = serializers.CharField(max_length=30)
+
+    def validate_fecha_nacimiento(self, value):
+        if value > timezone.localdate():
+            raise serializers.ValidationError("La fecha de nacimiento no puede estar en el futuro.")
+        return value
 
 
 class ViajeroSerializer(serializers.ModelSerializer):

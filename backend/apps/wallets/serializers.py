@@ -1,8 +1,8 @@
 from decimal import Decimal
 
 from rest_framework import serializers
-from apps.reference.models import Country, Locality, Subdivision
 
+from apps.reference.models import Country, Locality, Subdivision
 from apps.users.serializers import StrictSerializer
 
 from .models import MovimientoBilletera, PaymentMethod, Wallet
@@ -20,6 +20,7 @@ class PaymentMethodSerializer(serializers.ModelSerializer):
             return "INACTIVO"
         if obj.tipo == "TARJETA":
             from django.utils import timezone
+
             today = timezone.localdate()
             if (obj.anio_vencimiento or 0, obj.mes_vencimiento or 0) < (today.year, today.month):
                 return "VENCIDO"
@@ -81,6 +82,7 @@ class PaymentMethodCreateSerializer(StrictSerializer):
     )
     billing_address = serializers.CharField(max_length=200, required=False, allow_blank=True)
     postal_code = serializers.CharField(max_length=20, required=False, allow_blank=True)
+
     def validate(self, attrs):
         number = attrs["numero"].replace(" ", "").replace("-", "")
         if attrs["tipo"] == "TARJETA":
@@ -95,7 +97,12 @@ class PaymentMethodCreateSerializer(StrictSerializer):
             brand = synthetic_cards.get(number)
             if brand is None:
                 raise serializers.ValidationError(
-                    {"numero": "Usa únicamente una tarjeta sintética documentada: Visa 4111 1111 1111 1111 o Mastercard 5555 5555 5555 4444."}
+                    {
+                        "numero": (
+                            "Usa únicamente una tarjeta sintética documentada: "
+                            "Visa 4111 1111 1111 1111 o Mastercard 5555 5555 5555 4444."
+                        )
+                    }
                 )
             attrs["marca"] = brand
         else:
@@ -125,9 +132,13 @@ class PaymentMethodCreateSerializer(StrictSerializer):
             city = attrs.get("billing_city")
             subdivision = attrs.get("billing_subdivision")
             if country is None:
-                raise serializers.ValidationError({"billing_country_id": "El país de facturación es obligatorio."})
+                raise serializers.ValidationError(
+                    {"billing_country_id": "El país de facturación es obligatorio."}
+                )
             if city is None:
-                raise serializers.ValidationError({"billing_city_id": "La ciudad de facturación es obligatoria."})
+                raise serializers.ValidationError(
+                    {"billing_city_id": "La ciudad de facturación es obligatoria."}
+                )
             if city.country_id != country.id:
                 raise serializers.ValidationError(
                     {"billing_city_id": "La ciudad no pertenece al país seleccionado."}
@@ -135,7 +146,11 @@ class PaymentMethodCreateSerializer(StrictSerializer):
             if city.subdivision_id:
                 if subdivision is None or city.subdivision_id != subdivision.id:
                     raise serializers.ValidationError(
-                        {"billing_subdivision_id": "La división no corresponde a la ciudad seleccionada."}
+                        {
+                            "billing_subdivision_id": (
+                                "La división no corresponde a la ciudad seleccionada."
+                            )
+                        }
                     )
                 if subdivision.country_id != country.id:
                     raise serializers.ValidationError(

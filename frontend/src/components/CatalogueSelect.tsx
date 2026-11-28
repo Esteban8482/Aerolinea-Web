@@ -7,13 +7,14 @@ interface CatalogueOption {
 }
 
 interface Props {
+  error?: string
   category: string
   label: string
   value: string
   onChange: (code: string) => void
 }
 
-export default function CatalogueSelect({ category, label, value, onChange }: Props) {
+export default function CatalogueSelect({ category, label, value, onChange, error: fieldError }: Props) {
   const id = useId()
   const [options, setOptions] = useState<CatalogueOption[]>([])
   const [error, setError] = useState('')
@@ -44,6 +45,8 @@ export default function CatalogueSelect({ category, label, value, onChange }: Pr
         onChange={event => onChange(event.target.value)}
         disabled={loading || Boolean(error) || options.length === 0}
         aria-busy={loading}
+        aria-invalid={Boolean(fieldError)}
+        aria-describedby={fieldError ? `${id}-error` : undefined}
       >
         <option value="">
           {loading ? 'Cargando…' : error || (options.length ? 'Selecciona una opción' : 'No hay opciones disponibles.')}
@@ -52,6 +55,7 @@ export default function CatalogueSelect({ category, label, value, onChange }: Pr
           <option key={option.code} value={option.code}>{option.label}</option>
         ))}
       </select>
+      {fieldError && <small className="field-error" id={`${id}-error`}>{fieldError}</small>}
       {error && <small role="alert">{error}</small>}
     </div>
   )

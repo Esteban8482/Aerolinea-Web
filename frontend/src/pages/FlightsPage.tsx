@@ -64,7 +64,7 @@ export default function FlightsPage({ session }: FlightsPageProps) {
   const [view, setView] = useState<'LIST' | 'CREATE' | 'EDIT'>('LIST')
   // Pestañas de la ventana unificada: 'PUBLIC' (lo que ve el cliente) y
   // 'ADMIN' (gestión: programar, editar, cancelar y catálogo de rutas).
-  const [tab, setTab] = useState<'PUBLIC' | 'ADMIN'>('PUBLIC')
+  const [tab, setTab] = useState<'PUBLIC' | 'ADMIN'>('ADMIN')
   const effectiveTab = isAdmin ? tab : 'PUBLIC'
   const [selectedFlight, setSelectedFlight] = useState<VueloDetalle | null>(null)
   const [flightToCancel, setFlightToCancel] = useState<Vuelo | null>(null)
@@ -91,12 +91,29 @@ export default function FlightsPage({ session }: FlightsPageProps) {
 
   // Estado modal cancelación
   const [cancelMotivo, setCancelMotivo] = useState('')
+  const [impact, setImpact] = useState<{ passengers: number; purchases: number; reservations: number } | null>(null)
+  const [performed, setPerformed] = useState<Vuelo | null>(null)
+  const [performBusy, setPerformBusy] = useState(false)
+  const [editReview, setEditReview] = useState(false)
+  const [sortDescending, setSortDescending] = useState(false)
   const [cancelBusy, setCancelBusy] = useState(false)
   const [cancelError, setCancelError] = useState('')
 
   // Estado modal de promoción
   const [promotionFlight, setPromotionFlight] = useState<Vuelo | null>(null)
   const [promotionClase, setPromotionClase] = useState<'ECONOMICA' | 'PRIMERA_CLASE'>('ECONOMICA')
+  const [promotions, setPromotions] = useState<{id: number; clase: string; price: string; starts_at: string; ends_at: string; active: boolean}[] | null>(null)
+  const [promotionListError, setPromotionListError] = useState(false)
+  useEffect(() => {
+    if (!promotionFlight) return
+    let active = true
+    setPromotions(null)
+    setPromotionListError(false)
+    api.get(`/sales/flights/${promotionFlight.id}/promotions/`)
+      .then(data => { if (active) setPromotions(data) })
+      .catch(() => { if (active) setPromotionListError(true) })
+    return () => { active = false }
+  }, [promotionFlight])
   const [promotionPrice, setPromotionPrice] = useState('')
   const [promotionStartsImmediately, setPromotionStartsImmediately] = useState(true)
   const [promotionStartsAt, setPromotionStartsAt] = useState('')
@@ -366,7 +383,7 @@ export default function FlightsPage({ session }: FlightsPageProps) {
 
   // Lista visible: según búsqueda activa (HU-005), catálogo por ciudad (HU-006) o tabla general
   const currentList = useMemo(() => {
-    if (effectiveTab === 'ADMIN') return filteredFlights
+    if (effectiveTab === 'ADMIN') return [...filteredFlights].sort((a, b) => (sortDescending ? -1 : 1) * a.salida_utc.localeCompare(b.salida_utc))
 
     if (searchResults !== null) {
       return searchResults.vuelos_ida
@@ -377,7 +394,7 @@ export default function FlightsPage({ session }: FlightsPageProps) {
     }
 
     return filteredFlights
-  }, [effectiveTab, filteredFlights, searchResults, searchCityOriginId, catalogueResults])
+  }, [sortDescending, effectiveTab, filteredFlights, searchResults, searchCityOriginId, catalogueResults])
 
   // Manejo de: Programar Vuelo
   const handleCreateSubmit = async (e: FormEvent) => {
@@ -448,6 +465,8 @@ export default function FlightsPage({ session }: FlightsPageProps) {
       setEditBusy(false)
       return
     }
+    if (!editReview) { setEditReview(true); setEditBusy(false); return }
+    setEditReview(false)
     try {
       await api.patch(`/flights/${selectedFlight.id}/`, {
         motivo: editMotivo.trim(),
@@ -478,17 +497,18 @@ export default function FlightsPage({ session }: FlightsPageProps) {
   const handleCancelSubmit = async (e: FormEvent) => {
     e.preventDefault()
     if (!flightToCancel) return
-    if (!cancelMotivo.trim()) {
-      setCancelError('Debes indicar el motivo de la cancelación.')
+    if (cancelMotivo.trim().length < 3) {
+      setCancelError('Indica un motivo de al menos tres caracteres.')
       return
     }
 
-    try {
-      const impact = await api.get(`/sales/flights/${flightToCancel.id}/cancellation-panel/`)
-      if (!window.confirm(`Primera confirmación: cancelar ${flightToCancel.codigo_vuelo}, ${flightToCancel.origen} → ${flightToCancel.destino}, salida ${new Date(flightToCancel.salida_utc).toLocaleString('es-CO')}. Afecta ${impact.passengers} pasajeros, ${impact.purchases} compras y ${impact.reservations} reservas. ¿Continuar?`)) return
-      if (!window.confirm('Confirmación final: se liberarán las reservas y se invalidarán los pasabordos. Cada comprador decidirá reubicación o reembolso. ¿Cancelar definitivamente el vuelo?')) return
-    } catch { setCancelError('No se pudo consultar el impacto. Reintenta.'); return }
     setCancelBusy(true)
+    if (!impact) {
+      try { setImpact(await api.get(`/sales/flights/${flightToCancel.id}/cancellation-panel/`)); setCancelError('') }
+      catch { setCancelError('No se pudo consultar el impacto. Reintenta.') }
+      finally { setCancelBusy(false) }
+      return
+    }
     setCancelError('')
     try {
       await api.post(`/flights/${flightToCancel.id}/cancel/`, {
@@ -601,13 +621,13 @@ export default function FlightsPage({ session }: FlightsPageProps) {
           </div>
         )}
 
-        {panelFlightId && isAdmin && <div className="form-container"><button type="button" onClick={() => setPanelFlightId(null)}>Cerrar consulta</button><CancellationPanel flightId={panelFlightId} /></div>}
+        {panelFlightId && isAdmin && <div className="form-container"><button type="button" onClick={() => setPanelFlightId(null)}>Cerrar consulta</button><CancellationPanel key={panelFlightId} flightId={panelFlightId} /></div>}
 
         {/* ============================================================
             VISTA: CREACIÓN
             ============================================================ */}
         {view === 'CREATE' && (
-          <form onSubmit={handleCreateSubmit} noValidate>
+          <form onSubmit={handleCreateSubmit}>
             {createError && (
               <div className="alert alert--error" style={{ marginBottom: '1.25rem' }}>
                 <span className="alert__body">{createError}</span>
@@ -744,8 +764,8 @@ export default function FlightsPage({ session }: FlightsPageProps) {
                   <input
                     id="create-costo-eco"
                     type="number"
-                    min="1000"
-                    step="1000"
+                    min="0.01"
+                    step="0.01"
                     className="form-input"
                     value={createCostoEconomica}
                     onChange={(e) => {
@@ -766,8 +786,8 @@ export default function FlightsPage({ session }: FlightsPageProps) {
                   <input
                     id="create-costo-prim"
                     type="number"
-                    min="1000"
-                    step="1000"
+                    min="0.01"
+                    step="0.01"
                     className="form-input"
                     value={createCostoPrimera}
                     onChange={(e) => setCreateCostoPrimera(e.target.value)}
@@ -834,7 +854,14 @@ export default function FlightsPage({ session }: FlightsPageProps) {
             VISTA: EDICIÓN
             ============================================================ */}
         {view === 'EDIT' && selectedFlight && (
-          <form onSubmit={handleEditSubmit} noValidate>
+          <form onSubmit={handleEditSubmit}>
+            {editReview && selectedFlight && <Dialog title="Revisar modificación" onClose={() => setEditReview(false)}>
+              <p>{selectedFlight.codigo_vuelo} · {selectedFlight.origen} → {selectedFlight.destino}</p>
+              <p>Salida actual {selectedFlight.fecha_salida} {selectedFlight.hora_salida}. Nueva salida {editFechaSalida} {editHoraSalida}.</p>
+              <p>Tarifas propuestas: económica ${editCostoEconomica} y primera clase ${editCostoPrimera} COP.</p>
+              <p>Motivo: {editMotivo}. Al reprogramar se recalculan la llegada y los plazos de reserva. Los pasajeros con check-in deberán confirmarlo nuevamente. Los tiquetes conservan su precio pagado.</p>
+              <button type="button" className="btn btn--primary" onClick={handleEditSubmit}>Confirmar modificación</button>
+            </Dialog>}
             {editError && (
               <div className="alert alert--error" style={{ marginBottom: '1.25rem' }}>
                 <span className="alert__body">{editError}</span>
@@ -897,8 +924,8 @@ export default function FlightsPage({ session }: FlightsPageProps) {
                   <input
                     id="edit-costo-eco"
                     type="number"
-                    min="1000"
-                    step="1000"
+                    min="0.01"
+                    step="0.01"
                     className="form-input"
                     value={editCostoEconomica}
                     onChange={(e) => setEditCostoEconomica(e.target.value)}
@@ -913,8 +940,8 @@ export default function FlightsPage({ session }: FlightsPageProps) {
                   <input
                     id="edit-costo-prim"
                     type="number"
-                    min="1000"
-                    step="1000"
+                    min="0.01"
+                    step="0.01"
                     className="form-input"
                     value={editCostoPrimera}
                     onChange={(e) => setEditCostoPrimera(e.target.value)}
@@ -1480,7 +1507,7 @@ export default function FlightsPage({ session }: FlightsPageProps) {
                         <CatalogueSelect category="flight_type" label="Tipo de vuelo" value={filterTipo} onChange={value => setFilterTipo(value as string)} />
                       </ColumnFilter>
                       <th>Ruta</th>
-                      <th>Salida</th>
+                      <th><button type="button" className="btn btn--secondary btn--small" onClick={() => setSortDescending(!sortDescending)}>Salida {sortDescending ? '↓' : '↑'}</button></th>
                       <th>Llegada</th>
                       {isAdmin && effectiveTab === 'ADMIN' ? (
                         <ColumnFilter label="Estado" active={Boolean(filterEstado)}>
@@ -1519,7 +1546,7 @@ export default function FlightsPage({ session }: FlightsPageProps) {
                           <td>
                             <strong>{f.codigo_vuelo}</strong>
                           </td>
-                          <td>{f.tipo_vuelo}</td>
+                          <td>{f.tipo_vuelo === 'NACIONAL' ? 'Nacional' : 'Internacional'}</td>
                           <td>
                             <strong>{f.origen}</strong> → <strong>{f.destino}</strong>
                           </td>
@@ -1532,18 +1559,18 @@ export default function FlightsPage({ session }: FlightsPageProps) {
                             <small style={{ color: 'var(--color-text-secondary)' }}>{f.hora_llegada}</small>
                           </td>
                           <td>
-                            <span className={`badge ${badgeClass}`}>{f.estado}</span>
+                            <span className={`badge ${badgeClass}`}>{({ PROGRAMADO: 'Programado', REALIZADO: 'Realizado', CANCELADO: 'Cancelado' })[f.estado]}</span>
                           </td>
                           <td>
                             {f.cupos_disponibles_economica + f.cupos_disponibles_primera} / {f.capacidad_total}
                           </td>
-                          <td>${Number(effectiveTab === 'ADMIN' ? f.costo_persona_economica : f.precio_vigente_economica).toLocaleString('es-CO')}</td>
+                          <td>Económica ${Number(f.costo_persona_economica).toLocaleString('es-CO')}<br />Primera ${Number(f.costo_persona_primera).toLocaleString('es-CO')}</td>
                           <td>
                             {isAdmin && effectiveTab === 'ADMIN' && <button type="button" className="btn btn--secondary btn--small" onClick={() => setPanelFlightId(f.id)}>Pasajeros / resolución</button>}
                             {isAdmin && effectiveTab === 'ADMIN' ? (
                               isProgramado ? (
                                 <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-                                  {new Date(f.salida_utc).getTime() <= Date.now() && <button type="button" className="btn btn--secondary" onClick={async () => { if (!window.confirm('¿Confirmas que este vuelo fue realizado?')) return; try { await api.post(`/sales/flights/${f.id}/performed/`, {}); loadFlights() } catch (e) { setNotification({ type: 'error', message: e instanceof ApiError ? e.message : 'No se confirmó la operación.' }) } }}>Confirmar realizado</button>}
+                                  {new Date(f.salida_utc).getTime() <= Date.now() && <button type="button" className="btn btn--secondary" onClick={() => setPerformed(f)}>Confirmar realizado</button>}
 
                                   <button
                                     type="button"
@@ -1553,6 +1580,7 @@ export default function FlightsPage({ session }: FlightsPageProps) {
                                   >
                                     Editar
                                   </button>
+                                  {Date.parse(f.salida_utc) > Date.now() && <>
                                   <button
                                     type="button"
                                     className="btn btn--secondary"
@@ -1574,6 +1602,7 @@ export default function FlightsPage({ session }: FlightsPageProps) {
                                     className="btn btn--danger"
                                     style={{ padding: '0.3rem 0.6rem', fontSize: '0.85rem' }}
                                     onClick={() => {
+                                      setImpact(null)
                                       setFlightToCancel(f)
                                       setCancelMotivo('')
                                       setCancelError('')
@@ -1581,6 +1610,7 @@ export default function FlightsPage({ session }: FlightsPageProps) {
                                   >
                                     Cancelar
                                   </button>
+                                  </>}
                                 </div>
                               ) : (
                                 <span style={{ color: 'var(--color-text-secondary)', fontSize: '0.85rem' }}>—</span>
@@ -1627,7 +1657,7 @@ export default function FlightsPage({ session }: FlightsPageProps) {
                         <th>Código</th>
                         <th>Tipo</th>
                         <th>Ruta</th>
-                        <th>Salida</th>
+                        <th><button type="button" className="btn btn--secondary btn--small" onClick={() => setSortDescending(!sortDescending)}>Salida {sortDescending ? '↓' : '↑'}</button></th>
                         <th>Llegada</th>
                         <th>Cupos</th>
                         <th>Tarifa Económica</th>
@@ -1679,6 +1709,15 @@ export default function FlightsPage({ session }: FlightsPageProps) {
       {/* ============================================================
           MODAL: CANCELACIÓN DE VUELO
           ============================================================ */}
+      {performed && <Dialog title="Confirmar vuelo realizado" onClose={() => setPerformed(null)} closeDisabled={performBusy}>
+        <p>{performed.codigo_vuelo} · {performed.origen} → {performed.destino}. Confirma que el vuelo operó. Al marcarlo como realizado se cierra su gestión como vuelo programado.</p>
+        <button type="button" disabled={performBusy} className="btn btn--primary" onClick={async () => {
+          setPerformBusy(true)
+          try { await api.post(`/sales/flights/${performed.id}/performed/`, {}); setNotification({type:'success',message:'Vuelo marcado como realizado.'}); await loadFlights() }
+          catch (err) { setNotification({type:'error',message:err instanceof ApiError ? err.message : 'No fue posible confirmar el vuelo.'}) }
+          finally { setPerformBusy(false); setPerformed(null) }
+        }}>Confirmar realizado</button>
+      </Dialog>}
       {flightToCancel && (
         <Dialog title={`¿Cancelar vuelo ${flightToCancel.codigo_vuelo}?`} onClose={() => setFlightToCancel(null)} closeDisabled={cancelBusy}>
           <div className="flight-details-summary">
@@ -1701,6 +1740,7 @@ export default function FlightsPage({ session }: FlightsPageProps) {
             </div>
           )}
 
+          {impact && <div className="notice notice--warning"><strong>Confirmación final</strong><p>{impact.passengers} pasajeros, {impact.purchases} compras y {impact.reservations} reservas afectadas. Se invalidarán los pasabordos del vuelo.</p></div>}
           <form onSubmit={handleCancelSubmit} noValidate>
             <div className="form-group" style={{ marginBottom: '1.25rem' }}>
               <label className="form-label" htmlFor="cancel-motivo">
@@ -1711,6 +1751,7 @@ export default function FlightsPage({ session }: FlightsPageProps) {
                 className="form-input"
                 rows={3}
                 placeholder="Detalle el motivo técnico, meteorológico u operacional que justifica la cancelación..."
+                readOnly={Boolean(impact)}
                 value={cancelMotivo}
                 onChange={(e) => setCancelMotivo(e.target.value)}
                 required
@@ -1733,7 +1774,7 @@ export default function FlightsPage({ session }: FlightsPageProps) {
                 Volver
               </button>
               <button type="submit" className="btn btn--danger" disabled={cancelBusy}>
-                {cancelBusy ? 'Cancelando vuelo...' : 'Confirmar cancelación'}
+                {cancelBusy ? 'Procesando…' : impact ? 'Cancelar vuelo definitivamente' : 'Revisar impacto'}
               </button>
             </div>
           </form>
@@ -1750,6 +1791,11 @@ export default function FlightsPage({ session }: FlightsPageProps) {
               Define un precio temporal para una clase. Solo aplica a nuevas reservas y compras
               dentro del periodo indicado.
             </p>
+            <h3>Promociones existentes</h3>
+            {promotionListError ? <p role="alert">No se pudieron consultar las promociones.</p> : !promotions ? <p>Consultando…</p> : !promotions.length ? <p>Este vuelo aún no tiene promociones.</p> :
+              <ul>{promotions.map(p => <li key={p.id}>
+                {p.clase === 'ECONOMICA' ? 'Económica' : 'Primera clase'} · ${Number(p.price).toLocaleString('es-CO')} COP · {new Date(p.starts_at).toLocaleString('es-CO')} – {new Date(p.ends_at).toLocaleString('es-CO')} · {!p.active ? 'Desactivada' : Date.parse(p.ends_at) <= Date.now() ? 'Finalizada' : Date.parse(p.starts_at) > Date.now() ? 'Programada' : 'Vigente'}
+              </li>)}</ul>}
             {promotionError && (
               <div className="alert alert--error" role="alert">
                 <span className="alert__body">{promotionError}</span>

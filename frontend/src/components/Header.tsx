@@ -35,14 +35,14 @@ export default function Header({
       </Link>
 
       <nav className="site-header__nav" aria-label="Navegación principal">
-        <Link
+        {role !== 'ROOT' && <Link
           to="/vuelos"
           className={linkClassName('/vuelos')}
           aria-current={isActive('/vuelos') ? 'page' : undefined}
         >
           <Plane aria-hidden="true" size={16} />
-          <span>Vuelos</span>
-        </Link>
+          <span>{role === 'ADMINISTRADOR' ? 'Gestión de vuelos' : 'Vuelos'}</span>
+        </Link>}
         {(!authenticated || role === 'CLIENTE') && (
           <Link
             to="/check-in"
@@ -62,7 +62,7 @@ export default function Header({
                 aria-current={isActive('/administradores') ? 'page' : undefined}
               >
                 <UserRoundPlus aria-hidden="true" size={16} />
-                <span>Crear administrador</span>
+                <span>Administradores</span>
               </Link>
             )}
             <Link
@@ -71,7 +71,7 @@ export default function Header({
               aria-current={isActive('/perfil') ? 'page' : undefined}
             >
               <UserRound aria-hidden="true" size={16} />
-              <span>Mi perfil</span>
+              <span>{role === 'ROOT' ? 'Seguridad de mi cuenta' : 'Mi perfil'}</span>
             </Link>
             <span className="user-role-tag">
               {role === 'ROOT'
