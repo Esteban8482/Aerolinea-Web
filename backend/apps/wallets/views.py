@@ -6,10 +6,17 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.users.limits import consume_limit, request_origin
 from apps.users.permissions import CanUseWallet
 
 from .models import PaymentMethod, Wallet
-from .payment_services import deposit_from_method, manage_method, register_method
+from .payment_services import (
+    confirm_withdrawal,
+    deposit_from_method,
+    manage_method,
+    register_method,
+    request_withdrawal_challenge,
+)
 from .serializers import (
     DepositarSerializer,
     DepositResultSerializer,
@@ -20,6 +27,10 @@ from .serializers import (
     PaymentMethodSerializer,
     PaymentMethodUpdateSerializer,
     WalletSerializer,
+    WithdrawalChallengeRequestSerializer,
+    WithdrawalChallengeResponseSerializer,
+    WithdrawalResultSerializer,
+    WithdrawConfirmSerializer,
 )
 
 
@@ -103,3 +114,71 @@ class WalletMovementsView(APIView):
             wallet.movimientos.select_related("medio_pago").order_by("-creado_en", "-pk"), request
         )
         return paginator.get_paginated_response(MovimientoBilleteraSerializer(page, many=True).data)
+
+
+class WalletWithdrawalChallengeView(APIView):
+    permission_classes = [IsAuthenticated, CanUseWallet]
+
+    @extend_schema(
+        request=WithdrawalChallengeRequestSerializer,
+        responses={202: WithdrawalChallengeResponseSerializer},
+        description="Solicita un código OTP de un solo uso por correo para autorizar un retiro (HU-011).",
+    )
+    def post(self, request):
+        consume_limit(scope="withdraw_origin", subject=request_origin(request), maximum=20)
+        serializer = WithdrawalChallengeRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        consume_limit(
+            scope="withdraw_account",
+            subject=request.user.email or str(request.user.pk),
+            maximum=5,
+            interval=60,
+        )
+        data = serializer.validated_data
+        challenge = request_withdrawal_challenge(
+            actor=request.user,
+            method_id=data["medio_pago_id"],
+            amount=data["monto"],
+            reference=data["referencia"],
+        )
+        return Response(
+            {
+                "challenge_id": challenge.pk,
+                "medio_pago_id": challenge.payment_method_id,
+                "destino_enmascarado": f"**** {challenge.payment_method.ultimos_cuatro}",
+                "monto": str(challenge.valor),
+                "expires_at": challenge.expires_at,
+                "status": "code_sent",
+            },
+            status=status.HTTP_202_ACCEPTED,
+        )
+
+
+class WalletWithdrawView(APIView):
+    permission_classes = [IsAuthenticated, CanUseWallet]
+
+    @extend_schema(
+        request=WithdrawConfirmSerializer,
+        responses={200: WithdrawalResultSerializer},
+        parameters=[
+            OpenApiParameter("Idempotency-Key", str, OpenApiParameter.HEADER, required=True)
+        ],
+        description="Ejecuta transaccionalmente un retiro tras validar el código de segundo factor (HU-011).",
+    )
+    def post(self, request):
+        serializer = WithdrawConfirmSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        wallet, movement = confirm_withdrawal(
+            actor=request.user,
+            challenge_id=data["challenge_id"],
+            method_id=data["medio_pago_id"],
+            amount=data["monto"],
+            code=data["codigo"],
+            key=request.headers.get("Idempotency-Key"),
+            reference=data["referencia"],
+            origin=request_origin(request),
+        )
+        result = WalletSerializer(wallet).data
+        result["withdrawal"] = MovimientoBilleteraSerializer(movement).data
+        return Response(result)

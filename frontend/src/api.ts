@@ -111,4 +111,15 @@ export const api = {
     })
     return parse(response)
   },
+
+  patchMultipart: async (path: string, form: FormData) => {
+    const csrfToken = await getCsrfToken()
+    const response = await fetch(`${BASE}${path}`, {
+      method: 'PATCH',
+      credentials: 'same-origin',
+      headers: { 'X-CSRFToken': csrfToken },
+      body: form,
+    })
+    return parse(response)
+  },
 }

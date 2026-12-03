@@ -1,6 +1,7 @@
 from django.urls import path
 
 from .options import FlightCityOptionsView
+from .recommendations import FlightRecommendationsView
 from .views import (
     CatalogueCitiesView,
     CitiesView,
@@ -19,6 +20,7 @@ urlpatterns = [
     path("search/", FlightSearchView.as_view(), name="flights-search"),
     path("catalogue/", FlightCatalogueView.as_view(), name="flights-catalogue"),
     path("catalogue/cities/", CatalogueCitiesView.as_view(), name="flights-catalogue-cities"),
+    path("recommendations/", FlightRecommendationsView.as_view(), name="flights-recommendations"),
     path("<int:pk>/", FlightDetailView.as_view(), name="flights-detail"),
     path("<int:pk>/cancel/", FlightCancelView.as_view(), name="flights-cancel"),
     path("cities/", CitiesView.as_view(), name="flights-cities"),

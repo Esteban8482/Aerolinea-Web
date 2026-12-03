@@ -163,6 +163,7 @@ class FlightsView(APIView):
             costo_persona_primera=serializer.validated_data.get("costo_persona_primera"),
             actor=request.user,
             ip_origen=request_origin(request),
+            imagen_url=serializer.validated_data.get("imagen_url", ""),
         )
         return Response(VueloDetalleSerializer(vuelo).data, status=status.HTTP_201_CREATED)
 
@@ -364,15 +365,35 @@ class FlightSearchView(APIView):
                         if flight.salida_utc > outbound.llegada_utc
                     ]
 
-        # Historial de búsqueda si autenticado (RF-BSQ-09)
-        if request.user.is_authenticated:
+        # Historial de búsqueda si autenticado como CLIENTE (RF-BSQ-09 / RF-REC-01)
+        if (
+            request.user.is_authenticated
+            and getattr(request.user, "role", None) == "CLIENTE"
+            and not data.get("selected_outbound_id")
+        ):
             try:
                 from apps.sales.models import HistorialBusqueda
 
+                orig_obj = (
+                    Ciudad.objects.filter(pk=data["origen_id"]).first()
+                    if data.get("origen_id")
+                    else None
+                )
+                dest_obj = (
+                    Ciudad.objects.filter(pk=data["destino_id"]).first()
+                    if data.get("destino_id")
+                    else None
+                )
                 HistorialBusqueda.objects.create(
                     usuario=request.user,
-                    origen=str(data.get("origen") or data.get("origen_id") or ""),
-                    destino=str(data.get("destino") or data.get("destino_id") or ""),
+                    origen_ciudad=orig_obj,
+                    destino_ciudad=dest_obj,
+                    origen=orig_obj.nombre
+                    if orig_obj
+                    else str(data.get("origen") or data.get("origen_id") or ""),
+                    destino=dest_obj.nombre
+                    if dest_obj
+                    else str(data.get("destino") or data.get("destino_id") or ""),
                     tipo_trayecto=tipo_trayecto,
                     fecha_salida=data.get("fecha_salida"),
                     fecha_regreso=data.get("fecha_regreso"),

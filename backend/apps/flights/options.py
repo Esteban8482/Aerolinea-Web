@@ -60,6 +60,7 @@ class FlightCityOptionSerializer(serializers.ModelSerializer):
             "subdivision",
             "subdivision_id",
             "locality_id",
+            "imagen_url",
         ]
 
 

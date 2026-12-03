@@ -13,6 +13,9 @@ import CheckInPage from './pages/CheckInPage'
 import VerifyEmailPage from './pages/VerifyEmailPage'
 import ResetPasswordPage from './pages/ResetPasswordPage'
 import AddCardPage from './pages/AddCardPage'
+import NewsPage from './pages/NewsPage'
+import MessagesPage from './pages/MessagesPage'
+import RecommendationsPage from './pages/RecommendationsPage'
 
 interface Session {
   authenticated: boolean
@@ -127,12 +130,16 @@ export default function App() {
         </div>
       )}
       <Routes>
-        <Route path="/" element={session.role === 'ADMINISTRADOR' ? <Navigate to="/vuelos" replace /> : session.role === 'ROOT' ? <Navigate to="/administradores" replace /> : <HomePage />} />
+        <Route path="/" element={session.role === 'ADMINISTRADOR' ? <Navigate to="/vuelos" replace /> : session.role === 'ROOT' ? <Navigate to="/administradores" replace /> : <HomePage session={session} />} />
         <Route path="/vuelos" element={<FlightsPage session={session} />} />
+        <Route path="/noticias" element={<NewsPage session={session} />} />
+        <Route path="/mensajes" element={<MessagesPage session={session} />} />
+        <Route path="/recomendaciones" element={<RecommendationsPage session={session} />} />
         <Route path="/cancelaciones" element={<CancellationsPage session={session} />} />
         <Route path="/cancelaciones/:id" element={<CancellationsPage session={session} />} />
         <Route path="/check-in" element={<CheckInPage session={session} />} />
         <Route path="/mis-viajes" element={<ProfilePage section="trips" session={session} onPasswordChanged={clearSessionAfterPasswordChange} />} />
+        <Route path="/historial" element={<ProfilePage section="trips" session={session} onPasswordChanged={clearSessionAfterPasswordChange} />} />
         <Route path="/billetera" element={<ProfilePage section="wallet" session={session} onPasswordChanged={clearSessionAfterPasswordChange} />} />
         <Route path="/catalogo" element={<Navigate to="/vuelos" replace />} />
         <Route path="/registro" element={<RegisterPage />} />

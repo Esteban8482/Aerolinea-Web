@@ -93,6 +93,7 @@ def programar_vuelo(
     costo_persona_primera: Decimal = None,
     actor=None,
     ip_origen: str = "",
+    imagen_url: str = "",
 ) -> Vuelo:
     """CU-01 / HU-001: Programa un nuevo vuelo nacional o internacional."""
     if origen_id == destino_id:
@@ -145,6 +146,7 @@ def programar_vuelo(
         codigo_vuelo=codigo_vuelo,
         ruta=ruta,
         tipo_vuelo=ruta.tipo_vuelo,
+        imagen_url=imagen_url.strip() if imagen_url else "",
         fecha_salida=fecha_salida,
         hora_salida=hora_salida,
         salida_utc=salida_utc,

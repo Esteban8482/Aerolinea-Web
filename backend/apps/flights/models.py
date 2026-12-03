@@ -40,6 +40,7 @@ class Ciudad(models.Model):
     es_capital_principal = models.BooleanField(default=False)
     origen_internacional = models.BooleanField(default=False)
     destino_internacional = models.BooleanField(default=False)
+    imagen_url = models.CharField(max_length=255, blank=True, default="")
     activa = models.BooleanField(default=True)
 
     class Meta:
@@ -117,6 +118,7 @@ class Vuelo(models.Model):
     cupos_disponibles_economica = models.PositiveIntegerField()
 
     # Estado y auditoría del vuelo
+    imagen_url = models.CharField(max_length=255, blank=True, default="")
     estado = models.CharField(
         max_length=20, choices=EstadoVuelo.choices, default=EstadoVuelo.PROGRAMADO, db_index=True
     )
@@ -165,6 +167,14 @@ class Vuelo(models.Model):
             f"({self.ruta.origen.nombre} -> {self.ruta.destino.nombre}) [{self.estado}]"
         )
 
+    @property
+    def imagen_efectiva(self) -> str:
+        if self.imagen_url:
+            return self.imagen_url
+        if self.ruta_id and self.ruta.destino.imagen_url:
+            return self.ruta.destino.imagen_url
+        return "/destinations/generic.svg"
+
 
 class Silla(models.Model):
     vuelo = models.ForeignKey(Vuelo, on_delete=models.CASCADE, related_name="sillas")
@@ -189,6 +199,13 @@ class Silla(models.Model):
 
 class NoticiaVuelo(models.Model):
     vuelo = models.ForeignKey(Vuelo, on_delete=models.CASCADE, related_name="noticias")
+    promotion = models.ForeignKey(
+        "Promotion",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="noticias",
+    )
     titulo = models.CharField(max_length=200)
     contenido = models.TextField()
     tipo = models.CharField(max_length=30, default="VUELO_PROGRAMADO")

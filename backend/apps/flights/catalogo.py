@@ -282,7 +282,47 @@ RUTAS_INICIALES = [
     ("Pereira", "Nueva York", 350),
     ("Pereira", "Buenos Aires", 375),
     ("Pereira", "Miami", 235),
+    # Rutas internacionales de regreso autorizadas (DEC-30 / P-06: trayecto completo internacional)
+    ("Madrid", "Bogotá", 620),
+    ("Londres", "Bogotá", 650),
+    ("Nueva York", "Bogotá", 355),
+    ("Buenos Aires", "Bogotá", 370),
+    ("Miami", "Bogotá", 245),
+    ("Madrid", "Medellín", 630),
+    ("Londres", "Medellín", 660),
+    ("Nueva York", "Medellín", 340),
+    ("Buenos Aires", "Medellín", 390),
+    ("Miami", "Medellín", 220),
+    ("Madrid", "Cali", 645),
+    ("Londres", "Cali", 675),
+    ("Nueva York", "Cali", 370),
+    ("Buenos Aires", "Cali", 380),
+    ("Miami", "Cali", 250),
+    ("Madrid", "Cartagena", 610),
+    ("Londres", "Cartagena", 640),
+    ("Nueva York", "Cartagena", 305),
+    ("Buenos Aires", "Cartagena", 420),
+    ("Miami", "Cartagena", 180),
+    ("Madrid", "Pereira", 640),
+    ("Londres", "Pereira", 670),
+    ("Nueva York", "Pereira", 360),
+    ("Buenos Aires", "Pereira", 385),
+    ("Miami", "Pereira", 240),
 ]
+
+IMAGENES_DESTINO = {
+    "Bogotá": "/destinations/bogota.svg",
+    "Pereira": "/destinations/pereira.svg",
+    "Medellín": "/destinations/medellin.svg",
+    "Cali": "/destinations/cali.svg",
+    "Cartagena": "/destinations/cartagena.svg",
+    "San Andrés": "/destinations/san-andres.svg",
+    "Madrid": "/destinations/madrid.svg",
+    "Londres": "/destinations/londres.svg",
+    "Nueva York": "/destinations/nueva-york.svg",
+    "Buenos Aires": "/destinations/buenos-aires.svg",
+    "Miami": "/destinations/miami.svg",
+}
 
 
 def cargar_catalogo(apps_registry=None):
@@ -296,14 +336,22 @@ def cargar_catalogo(apps_registry=None):
 
     ciudades_map = {}
     for c_data in CIUDADES_INICIALES:
-        ciudad, _ = Ciudad.objects.update_or_create(nombre=c_data["nombre"], defaults=c_data)
+        defaults = dict(c_data)
+        defaults.setdefault(
+            "imagen_url", IMAGENES_DESTINO.get(c_data["nombre"], "/destinations/generic.svg")
+        )
+        ciudad, _ = Ciudad.objects.update_or_create(nombre=c_data["nombre"], defaults=defaults)
         ciudades_map[ciudad.nombre] = ciudad
 
     for origen_nombre, destino_nombre, duracion in RUTAS_INICIALES:
         origen = ciudades_map.get(origen_nombre)
         destino = ciudades_map.get(destino_nombre)
         if origen and destino:
-            tipo = "INTERNACIONAL" if destino.destino_internacional else "NACIONAL"
+            tipo = (
+                "INTERNACIONAL"
+                if (origen.codigo_pais != "CO" or destino.codigo_pais != "CO")
+                else "NACIONAL"
+            )
             Ruta.objects.update_or_create(
                 origen=origen,
                 destino=destino,

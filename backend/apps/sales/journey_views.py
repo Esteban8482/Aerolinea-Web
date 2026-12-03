@@ -10,7 +10,7 @@ from rest_framework.views import APIView
 
 from apps.flights.models import ClaseTiquete, Promotion, Vuelo
 from apps.flights.operations import create_promotion
-from apps.flights.serializers import VueloDetalleSerializer
+from apps.flights.serializers import VueloDetalleSerializer, VueloListSerializer
 from apps.users.permissions import HasVerifiedEmail, IsAdministrator, IsClient
 
 from .checkin import (
@@ -287,7 +287,7 @@ class CompleteFlightView(APIView):
     @extend_schema(request=None, responses=VueloDetalleSerializer)
     def post(self, request, pk):
         from apps.flights.operations import complete_flight
-        from apps.flights.serializers import VueloDetalleSerializer
+        from apps.flights.serializers import VueloDetalleSerializer, VueloListSerializer
 
         return Response(VueloDetalleSerializer(complete_flight(request.user, pk)).data)
 
@@ -295,10 +295,42 @@ class CompleteFlightView(APIView):
 class NewsOutput(serializers.Serializer):
     id = serializers.IntegerField()
     vuelo = serializers.IntegerField(source="vuelo_id")
+    vuelo_detalle = VueloListSerializer(source="vuelo", read_only=True)
     titulo = serializers.CharField()
     contenido = serializers.CharField()
     tipo = serializers.CharField()
+    imagen_url = serializers.CharField(source="vuelo.imagen_efectiva", read_only=True)
+    es_promocion = serializers.SerializerMethodField()
+    promocion_clase = serializers.SerializerMethodField()
+    promocion_precio = serializers.SerializerMethodField()
+    promocion_vigente_hasta = serializers.SerializerMethodField()
     creada_en = serializers.DateTimeField()
+
+    def _resolved_promotion(self, obj):
+        if getattr(obj, "promotion_id", None) and obj.promotion:
+            return obj.promotion
+        if obj.tipo.startswith("PROMOTION_"):
+            try:
+                promo_id = int(obj.tipo.split("_", 1)[1])
+            except (IndexError, ValueError):
+                return None
+            return Promotion.objects.filter(pk=promo_id).first()
+        return None
+
+    def get_es_promocion(self, obj) -> bool:
+        return bool(obj.promotion_id or obj.tipo.startswith("PROMOTION_"))
+
+    def get_promocion_clase(self, obj) -> str | None:
+        promo = self._resolved_promotion(obj)
+        return promo.clase if promo else None
+
+    def get_promocion_precio(self, obj) -> str | None:
+        promo = self._resolved_promotion(obj)
+        return str(promo.price) if promo else None
+
+    def get_promocion_vigente_hasta(self, obj):
+        promo = self._resolved_promotion(obj)
+        return promo.ends_at if promo else None
 
 
 class FlightNewsView(APIView):
@@ -312,13 +344,34 @@ class FlightNewsView(APIView):
         from apps.flights.models import NoticiaVuelo
 
         now = timezone.now()
-        active_promotions = Promotion.objects.filter(
-            active=True, starts_at__lte=now, ends_at__gt=now
-        ).values_list("pk", flat=True)
-        types = ["VUELO_PROGRAMADO", *[f"PROMOTION_{pk}" for pk in active_promotions]]
-        news = NoticiaVuelo.objects.filter(
-            vigente=True, vuelo__estado="PROGRAMADO", vuelo__salida_utc__gt=now, tipo__in=types
-        ).order_by("-creada_en", "-pk")
+        active_promotions = list(
+            Promotion.objects.filter(
+                active=True, starts_at__lte=now, ends_at__gt=now
+            ).values_list("pk", flat=True)
+        )
+        promo_types = [f"PROMOTION_{pk}" for pk in active_promotions]
+        filtro_tipo = (request.query_params.get("categoria") or "").strip().upper()
+        if filtro_tipo == "VUELOS":
+            types = ["VUELO_PROGRAMADO"]
+        elif filtro_tipo == "PROMOCIONES":
+            types = promo_types
+        else:
+            types = ["VUELO_PROGRAMADO", *promo_types]
+
+        news = (
+            NoticiaVuelo.objects.select_related(
+                "vuelo__ruta__origen", "vuelo__ruta__destino", "promotion"
+            )
+            .filter(
+                vigente=True,
+                vuelo__estado="PROGRAMADO",
+                vuelo__salida_utc__gt=now,
+                tipo__in=types,
+            )
+            .order_by("-creada_en", "-pk")
+        )
         paginator = PageNumberPagination()
         page = paginator.paginate_queryset(news, request)
-        return paginator.get_paginated_response(NewsOutput(page, many=True).data)
+        return paginator.get_paginated_response(
+            NewsOutput(page, many=True, context={"now": now}).data
+        )

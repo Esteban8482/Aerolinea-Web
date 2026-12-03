@@ -21,6 +21,7 @@ class CiudadSerializer(serializers.ModelSerializer):
             "es_capital_principal",
             "origen_internacional",
             "destino_internacional",
+            "imagen_url",
         ]
 
 
@@ -62,6 +63,23 @@ class ProgramarVueloSerializer(serializers.Serializer):
     hora_salida = serializers.TimeField()
     costo_persona_economica = serializers.DecimalField(max_digits=12, decimal_places=2)
     costo_persona_primera = serializers.DecimalField(max_digits=12, decimal_places=2)
+    imagen_url = serializers.CharField(
+        max_length=255, required=False, allow_blank=True, default=""
+    )
+
+    def validate_imagen_url(self, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            return ""
+        if not (
+            cleaned.startswith("https://")
+            or cleaned.startswith("http://")
+            or cleaned.startswith("/")
+        ):
+            raise serializers.ValidationError(
+                "Usa una ruta relativa (/...) o una URL http(s) válida."
+            )
+        return cleaned
 
 
 class EditarVueloSerializer(serializers.Serializer):
@@ -181,8 +199,11 @@ class VueloListSerializer(EffectivePriceMixin, serializers.ModelSerializer):
     tiene_promocion = serializers.SerializerMethodField()
     asientos_disponibles = serializers.SerializerMethodField()
 
+    origen_id = serializers.IntegerField(source="ruta.origen_id", read_only=True)
+    destino_id = serializers.IntegerField(source="ruta.destino_id", read_only=True)
     origen = serializers.CharField(source="ruta.origen.nombre", read_only=True)
     destino = serializers.CharField(source="ruta.destino.nombre", read_only=True)
+    imagen_url = serializers.CharField(source="imagen_efectiva", read_only=True)
 
     class Meta:
         model = Vuelo
@@ -190,8 +211,11 @@ class VueloListSerializer(EffectivePriceMixin, serializers.ModelSerializer):
             "id",
             "codigo_vuelo",
             "tipo_vuelo",
+            "origen_id",
+            "destino_id",
             "origen",
             "destino",
+            "imagen_url",
             "fecha_salida",
             "hora_salida",
             "salida_utc",
@@ -223,6 +247,7 @@ class VueloDetalleSerializer(EffectivePriceMixin, serializers.ModelSerializer):
 
     ruta = RutaSerializer(read_only=True)
     creado_por = serializers.IntegerField(source="creado_por_id", read_only=True)
+    imagen_url = serializers.CharField(source="imagen_efectiva", read_only=True)
 
     class Meta:
         model = Vuelo
@@ -230,6 +255,7 @@ class VueloDetalleSerializer(EffectivePriceMixin, serializers.ModelSerializer):
             "id",
             "codigo_vuelo",
             "ruta",
+            "imagen_url",
             "tipo_vuelo",
             "fecha_salida",
             "hora_salida",

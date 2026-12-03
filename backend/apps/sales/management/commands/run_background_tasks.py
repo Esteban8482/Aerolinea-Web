@@ -15,6 +15,8 @@ TASKS = (
     "process_administrator_notifications",
     "process_purchase_emails",
     "process_journey_emails",
+    "process_withdrawal_emails",
+    "process_message_notifications",
 )
 
 

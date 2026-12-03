@@ -19,6 +19,7 @@ INSTALLED_APPS = [
     "apps.wallets",
     "apps.flights",
     "apps.sales",
+    "apps.communications",
 ]
 
 MIDDLEWARE = [
@@ -139,6 +140,7 @@ SPECTACULAR_SETTINGS = {
         "TipoTrayectoEnum": "apps.sales.models.TipoTrayecto",
         "PaymentMethodKindEnum": "apps.wallets.models.PaymentMethod.Kind",
         "WalletMovementKindEnum": "apps.wallets.models.MovimientoBilletera.Tipo",
+        "ConversationStatusEnum": "apps.communications.models.Conversation.Status",
     },
     "COMPONENT_SPLIT_REQUEST": True,
 }

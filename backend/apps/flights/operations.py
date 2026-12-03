@@ -144,10 +144,35 @@ def create_promotion(actor, flight_id, clase, price, starts_at, ends_at):
     )
     NoticiaVuelo.objects.create(
         vuelo=flight,
+        promotion=promotion,
         titulo=f"Promoción {flight.codigo_vuelo}",
-        contenido=f"{clase}: {price}; {starts_at.isoformat()} a {ends_at.isoformat()}",
+        contenido=(
+            f"Tarifa promocional en {clase}: ${price} COP "
+            f"({flight.ruta.origen.nombre} -> {flight.ruta.destino.nombre}), "
+            f"vigente de {starts_at.isoformat()} a {ends_at.isoformat()}."
+        ),
         tipo=f"PROMOTION_{promotion.pk}",
     )
+    from apps.users.models import User
+
+    subscribers = list(
+        User.objects.filter(
+            is_active=True,
+            is_email_verified=True,
+            suscrito_noticias_en__isnull=False,
+            email__isnull=False,
+        ).values_list("email", flat=True)
+    )
+    if subscribers:
+        notify(
+            subscribers,
+            f"Nueva promoción disponible: Vuelo {flight.codigo_vuelo}",
+            (
+                f"Se publicó una promoción sobre el vuelo {flight.codigo_vuelo} "
+                f"({flight.ruta.origen.nombre} -> {flight.ruta.destino.nombre}) "
+                f"en clase {clase} por ${price} COP hasta {ends_at.isoformat()}."
+            ),
+        )
     audit(actor, "promotion_created", promotion, flight=flight.pk)
     return promotion
 

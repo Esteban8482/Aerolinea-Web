@@ -1,7 +1,9 @@
 from decimal import Decimal
+from uuid import uuid4
 
 from django.conf import settings
 from django.db import models
+from django.utils import timezone
 
 
 class PaymentMethod(models.Model):
@@ -129,3 +131,45 @@ class MovimientoBilletera(models.Model):
 
     def __str__(self):
         return f"{self.tipo} - ${self.valor} ({self.wallet.user}) [Saldo: ${self.saldo_resultante}]"
+
+
+class WithdrawalChallenge(models.Model):
+    """Desafío 2FA por correo para retiros de billetera (HU-011 / RNF-SEG-07).
+
+    No almacena el código OTP en claro; se deriva con HMAC-SHA256 sobre nonce.
+    """
+
+    wallet = models.ForeignKey(
+        Wallet, on_delete=models.PROTECT, related_name="withdrawal_challenges"
+    )
+    payment_method = models.ForeignKey(
+        PaymentMethod, on_delete=models.PROTECT, related_name="withdrawal_challenges"
+    )
+    valor = models.DecimalField(max_digits=14, decimal_places=2)
+    referencia = models.CharField(max_length=120, blank=True, default="Retiro a medio registrado")
+    nonce = models.UUIDField(default=uuid4, editable=False)
+    recipient = models.EmailField()
+    created_at = models.DateTimeField(default=timezone.now)
+    expires_at = models.DateTimeField()
+    validation_attempts = models.PositiveSmallIntegerField(default=0)
+    consumed_at = models.DateTimeField(null=True, blank=True)
+    superseded_at = models.DateTimeField(null=True, blank=True)
+    sent_at = models.DateTimeField(null=True, blank=True)
+    mail_attempts = models.PositiveIntegerField(default=0)
+    next_attempt_at = models.DateTimeField(default=timezone.now, db_index=True)
+    lease_until = models.DateTimeField(null=True, blank=True)
+    lease_id = models.UUIDField(null=True, blank=True)
+    last_error = models.CharField(max_length=30, blank=True)
+
+    class Meta:
+        ordering = ["-created_at", "-pk"]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(valor__gt=0),
+                name="withdrawal_challenge_positive_amount",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(expires_at__gt=models.F("created_at")),
+                name="withdrawal_challenge_valid_lifetime",
+            ),
+        ]

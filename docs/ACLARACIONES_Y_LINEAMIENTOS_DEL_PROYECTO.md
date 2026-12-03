@@ -800,8 +800,8 @@ This register retains historical issues and marks those resolved by DEC-23–26.
 | **P-01 — resolved for iteration 03 by DEC-23/26** | Historical issue: evento que marca `REALIZADO`, tratamiento de retrasos, check-ins/pasabordos al reprogramar y flujo de reubicación. | Separar hora prevista de confirmación de operación; considerar confirmación administrativa o evento explícito. Definir conservación o invalidación de check-in y documentos, selección/aceptación de vuelo sustituto y tratamiento de diferencias de tarifa, sin cobros silenciosos. Actualizar RF-ADM-12/13/RNF-DIS-02 y HU-002/003. | Vuelos, tareas automáticas, reubicación y check-in. |
 | **P-03 — resolved by DEC-25** | Historical issue: check-in rápido por documento/localizador frente a privacidad y autorización. | Mantener acceso sin cuenta, pero proponer un código de un solo uso enviado al correo registrado antes de mostrar datos o confirmar cambios. No revelar destinatarios completos ni permitir acceso a información financiera. Acordar el flujo exacto. | API pública, check-in y frontend. |
 | **P-04 — resolved by DEC-24** | Historical issue: promociones, `cupos_afectados`, reservas previas y tarifa por clase. | Definir si cupos es cuota consumible o instantánea; elegibilidad de reservas ya retenidas; tratamiento de superposición; y cómo se ingresan precios de ambas clases. Propuesta de simplicidad: una promoción activa por vuelo/clase. No inventar recargos de primera clase. | Vuelos, promociones, cotización, reserva/compra. |
-| **P-05 (parcial)** | Siguen abiertos límites monetarios, segundo factor, otros controles de seguridad y contratos de imágenes. | DEC-16 resuelve únicamente tasas de registro/reenvío de HU-007. DEC-17 aprueba imagen y consulta API por rango para HU-007 (§9.5). DEC-18/19/20 resuelven HU-008 (§9.6); DEC-21/22 resuelven límites de alta y cambio propio de contraseña de HU-009 (§9.7). No extenderlos a otras operaciones. | Seguridad, billetera, perfil. |
-| **P-06** | Ida y regreso internacional frente a rutas autorizadas solo Colombia → exterior. | Aclarar si se autorizan rutas inversas del mismo conjunto o si esa modalidad queda limitada. Hasta resolverlo, no ampliar el catálogo silenciosamente. | Rutas, búsqueda y compra internacional. |
+| **P-05 — resolved for HU-011 by DEC-29** | Resueltos segundo factor y límites de retiro en `iteracion-04` (OTP de 6 dígitos por correo, vigencia 10 min, máx. 5 intentos, mínimo `1000.00 COP` y tope igual al saldo disponible). | DEC-16..22 y DEC-29 cubren controles de HU-007/008/009/010/011. | Seguridad, billetera, perfil. |
+| **P-06 — resolved by DEC-30** | Ida y regreso internacional frente a rutas autorizadas. | DEC-30 habilita las 25 rutas inversas (`Madrid/Londres/NY/Buenos Aires/Miami -> Pereira/Bogotá/Medellín/Cali/Cartagena`) para soportar el trayecto completo internacional del enunciado. | Rutas, búsqueda y compra internacional. |
 | **P-07** | Rama/PR para tareas técnicas o documentación transversal sin HU propia. | Registrar una convención explícita en S8, manteniendo revisión y squash. No crear historias ficticias. | Integración y todo el equipo. |
 
 **P-02 — Base del modelo resuelta (16 de octubre de 2026; DEC-15):** se aprobó que root use su ID para iniciar sesión y no requiera correo ni datos personales; clientes y administradores usan un correo obligatorio, único sin distinguir mayúsculas. `ROOT` es un rol de negocio independiente de `is_staff` e `is_superuser`. Esta decisión no define permisos financieros ni cambia los flujos de las HU.
@@ -933,6 +933,7 @@ Cada encargo debe indicar HU, alcance, decisiones aplicables, dependencias, crit
 
 | Versión | Fecha | Cambio |
 |---|---|---|
+| 1.0.9 | 2026-12-03 | Incorpora `iteracion-04` autorizada por el usuario (excluyendo HU-021 chatbot): registra DEC-29 (retiros HU-011 con OTP por correo), DEC-30 (rutas internacionales de regreso P-06), edición de perfil/suscripción, mapa gráfico de cabina, historial unificado HU-015, noticias HU-018, mensajería HU-019 y recomendaciones HU-020. |
 | 1.0.8 | 2026-11-27 | Registra las decisiones confirmadas para HU-014 (bloqueo ante resolución pendiente, límites ordinarios, cascada ida/regreso) y conserva el acceso a billetera solo para CLIENTE; documenta el cambio propio de clave ROOT en el perfil. |
 | 1.0.7 | 2026-11-27 | User-authorized cumulative scope/source precedence; DEC-27 retires breach-provider checks; documents HU-010 simulation and inherited deposit minimum/storage limits. |
 | 1.0.6 | 2026-11-26 | Records user-approved DEC-23–26 for iteration 03, promotion eligibility, explicit operation, accepted relocation/refund and scoped magic-link access; preserves unrelated pending decisions. |
@@ -1001,3 +1002,19 @@ La aclaración posterior del usuario para ROOT es «remove wallet access, retain
 se elimina únicamente el acceso financiero y se conservan sus funciones existentes de cuenta y
 seguridad de administradores. Contratos, migraciones y trazabilidad frontend:
 [catálogos y ROOT](backend/catalogues-and-root.md).
+
+### DEC-29 y DEC-30 — Entrega de Iteración 04 (2026-12-03)
+
+Por instrucción expresa del usuario sobre la rama `iteracion-04` (todas las fases del plan
+salvo el chatbot HU-021):
+
+- **DEC-29 (resolución de P-05 para HU-011):** el retiro hacia medios propios activos y no
+  vencidos exige validar un código OTP numérico de 6 dígitos enviado al correo verificado
+  (vigencia 10 minutos, máximo 5 intentos de validación, espera de 60 s y cuotas compartidas
+  en PostgreSQL), monto mínimo `1000.00 COP`, tope igual al saldo disponible y cabecera
+  obligatoria `Idempotency-Key`.
+- **DEC-30 (resolución de P-06):** se habilitan en `Ruta` las 25 conexiones internacionales
+  inversas desde los cinco destinos exteriores autorizados hacia los cinco orígenes colombianos
+  autorizados para soportar el trayecto completo internacional del enunciado.
+- **HU-021 (Chatbot de apoyo):** queda explícitamente excluida de esta entrega por indicación
+  del usuario. Contratos y verificación en [iteracion-04](backend/iteracion-04.md).

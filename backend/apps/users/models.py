@@ -44,6 +44,7 @@ class User(AbstractUser):
     )
     billing_address = models.CharField(max_length=200, blank=True)
     gender = models.CharField(max_length=20, blank=True)
+    suscrito_noticias_en = models.DateTimeField(blank=True, null=True)
     profile_image_url = models.URLField(max_length=255, blank=True)
     profile_image = models.FileField(storage=PrivateProfileStorage(), blank=True, max_length=255)
 
@@ -142,6 +143,32 @@ class User(AbstractUser):
     def save(self, *args, **kwargs):
         self._normalize_identifiers()
         return super().save(*args, **kwargs)
+
+    @property
+    def news_subscribed(self) -> bool:
+        return self.suscrito_noticias_en is not None
+
+    @property
+    def has_profile_image(self) -> bool:
+        return bool(self.profile_image or self.profile_image_url)
+
+    @property
+    def profile_complete(self) -> bool:
+        if self.role == self.Role.ROOT:
+            return True
+        required = (
+            self.username,
+            self.first_name,
+            self.last_name,
+            self.document_type,
+            self.document_number,
+            self.birth_date,
+            self.birth_place,
+            self.gender,
+        )
+        return all(
+            bool(val and (not isinstance(val, str) or val.strip())) for val in required
+        )
 
 
 class RegistrationConsent(models.Model):

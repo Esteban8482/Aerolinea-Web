@@ -273,6 +273,20 @@ class HistorialBusqueda(models.Model):
     usuario = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="busquedas_historial"
     )
+    origen_ciudad = models.ForeignKey(
+        "flights.Ciudad",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="historial_busquedas_origen",
+    )
+    destino_ciudad = models.ForeignKey(
+        "flights.Ciudad",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="historial_busquedas_destino",
+    )
     origen = models.CharField(max_length=80)
     destino = models.CharField(max_length=80)
     tipo_trayecto = models.CharField(max_length=20, default=TipoTrayecto.UNICO)

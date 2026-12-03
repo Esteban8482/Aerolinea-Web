@@ -1,6 +1,7 @@
 from django.urls import path
 
 from .cancellation_views import CancellationPanelView, ResolutionsView, ResolutionView
+from .history import ClientHistoryDetailView, ClientHistoryListView
 from .journey_views import (
     BoardingPassView,
     CheckinView,
@@ -55,6 +56,12 @@ urlpatterns = [
         name="sales-ticket-change-seat",
     ),
     path("search-history/", SearchHistoryView.as_view(), name="sales-search-history"),
+    path("history/", ClientHistoryListView.as_view(), name="sales-client-history"),
+    path(
+        "history/<str:kind>/<int:pk>/",
+        ClientHistoryDetailView.as_view(),
+        name="sales-client-history-detail",
+    ),
 ]
 
 

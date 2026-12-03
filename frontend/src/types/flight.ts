@@ -6,6 +6,7 @@ export interface Ciudad {
   es_capital_principal: boolean
   origen_internacional: boolean
   destino_internacional: boolean
+  imagen_url?: string
 }
 
 export interface Ruta {
@@ -21,8 +22,11 @@ export interface Vuelo {
   id: number
   codigo_vuelo: string
   tipo_vuelo: 'NACIONAL' | 'INTERNACIONAL'
+  origen_id?: number
+  destino_id?: number
   origen: string
   destino: string
+  imagen_url?: string
   fecha_salida: string
   hora_salida: string
   salida_utc: string
@@ -104,6 +108,9 @@ export interface Tiquete {
   estado_checkin: 'PENDIENTE' | 'CONFIRMADO'
   fecha_checkin?: string | null
   estado: 'ACTIVO' | 'CANCELADO' | 'PENDIENTE_RESOLUCION'
+  can_checkin?: boolean
+  can_change_seat?: boolean
+  can_download_boarding_pass?: boolean
 }
 
 export interface Compra {
@@ -129,11 +136,38 @@ export interface PerfilUsuario {
   document_type: string
   birth_date: string | null
   birth_place: string | null
+  birth_city_id?: number | null
   phone: string
   gender: string | null
   role: string
   is_email_verified: boolean
   wallet_balance: string | null
+  news_subscribed?: boolean
+  suscrito_noticias_en?: string | null
+  has_profile_image?: boolean
+  profile_complete?: boolean
+}
+
+export interface HistoryOperation {
+  operation_type: 'COMPRA' | 'RESERVA'
+  id: number
+  fecha_operacion: string
+  estado: string
+  localizador: string
+  tipo_trayecto: 'UNICO' | 'COMPLETO'
+  clase: 'PRIMERA_CLASE' | 'ECONOMICA' | ''
+  valor_total: string
+  currency: string
+  limite_vigencia: string | null
+  fecha_cancelacion: string | null
+  disrupted: boolean
+  pending_resolutions: number[]
+  can_purchase: boolean
+  can_cancel: boolean
+  can_checkin: boolean
+  vuelos: Vuelo[]
+  viajeros: Viajero[]
+  tiquetes: Tiquete[]
 }
 
 export interface FlightSearchResult {

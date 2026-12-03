@@ -186,3 +186,54 @@ class ProfileSerializer(serializers.Serializer):
     is_email_verified = serializers.BooleanField()
     wallet_balance = serializers.CharField(allow_null=True)
     birth_city_id = serializers.IntegerField(allow_null=True)
+    news_subscribed = serializers.BooleanField()
+    suscrito_noticias_en = serializers.DateTimeField(allow_null=True)
+    has_profile_image = serializers.BooleanField()
+    profile_complete = serializers.BooleanField()
+
+
+class ProfileUpdateSerializer(StrictSerializer):
+    username = serializers.CharField(max_length=40, required=False)
+    first_name = serializers.CharField(max_length=150, required=False)
+    last_name = serializers.CharField(max_length=150, required=False)
+    document_number = serializers.CharField(max_length=20, required=False)
+    document_type = CatalogueCodeField("document_type", max_length=20, required=False)
+    birth_date = serializers.DateField(required=False)
+    birth_city_id = serializers.PrimaryKeyRelatedField(
+        source="birth_city",
+        queryset=Locality.objects.filter(active=True, country__active=True),
+        required=False,
+    )
+    gender = CatalogueCodeField("gender", max_length=20, required=False)
+    phone = serializers.CharField(max_length=30, required=False, allow_blank=True)
+    news_subscribed = serializers.BooleanField(required=False)
+    image = serializers.FileField(required=False, write_only=True)
+
+    MIN_AGE_YEARS = 18
+    MAX_AGE_YEARS = 120
+
+    def validate_birth_date(self, value):
+        today = date.today()
+        if value > today:
+            raise serializers.ValidationError("La fecha de nacimiento no puede ser futura.")
+        age = today.year - value.year - ((today.month, today.day) < (value.month, value.day))
+        if age < self.MIN_AGE_YEARS:
+            raise serializers.ValidationError("No supera la edad minima para registrarse.")
+        if age > self.MAX_AGE_YEARS:
+            raise serializers.ValidationError("La fecha de nacimiento no es plausible.")
+        return value
+
+    def validate_image(self, value):
+        return sanitize_profile_image(value)
+
+    def validate(self, attrs):
+        if not attrs:
+            raise serializers.ValidationError("Indica al menos un dato para actualizar.")
+        if "birth_city" in attrs:
+            place = attrs["birth_city"]
+            if place.subdivision_id and not place.subdivision.active:
+                raise serializers.ValidationError(
+                    {"birth_city_id": "La división territorial no está activa."}
+                )
+            attrs["birth_place"] = place.label
+        return attrs
