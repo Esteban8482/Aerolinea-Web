@@ -29,6 +29,7 @@ from apps.users.views import (
 from config.views import HealthCheckView
 
 urlpatterns = [
+    path("api/v1/chatbot/", include("apps.chatbot.urls")),
     path("api/v1/reference/", include("apps.reference.urls")),
     path("api/v1/users/administrators/", AdministratorsView.as_view(), name="administrators"),
     path(

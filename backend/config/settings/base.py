@@ -20,6 +20,7 @@ INSTALLED_APPS = [
     "apps.flights",
     "apps.sales",
     "apps.communications",
+    "apps.chatbot",
 ]
 
 MIDDLEWARE = [

@@ -1,8 +1,8 @@
-# Entrega de Iteración 04 y Nivelación del Enunciado (sin Chatbot)
+# Entrega de Iteración 04 y Nivelación del Enunciado
 
 Fecha: 2026-12-03. Rama: `iteracion-04`.
 
-Este documento registra la implementación autorizada por el usuario de todas las fases del plan de Iteración 4 **excepto el chatbot de apoyo (HU-021)**, junto con los ajustes de alineación frente a `docs/Proyecto_Lab_Soft_2026-02.pdf`, `docs/ERS.pdf`, `docs/er.pdf` y `docs/Diagramas de Clases.pdf`.
+La entrega original del 2026-12-03 registró la implementación autorizada por el usuario de las fases del plan de Iteración 4 excepto HU-021 (incorporada posteriormente en el complemento al final), junto con los ajustes de alineación frente a `docs/Proyecto_Lab_Soft_2026-02.pdf`, `docs/ERS.pdf`, `docs/er.pdf` y `docs/Diagramas de Clases.pdf`.
 
 ## 1. Alcance implementado
 
@@ -17,7 +17,7 @@ Este documento registra la implementación autorizada por el usuario de todas la
 | **HU-019 — Mensajería con administradores** (`RF-NOT-05/06`, `DEC-13`) | Nueva app `apps/communications` (`Conversation`, `Message`, `MessageReplyNotification`, comando `process_message_notifications` en worker y endpoints bajo `/api/v1/communications/conversations/`). | Nueva página `MessagesPage.tsx` (`/mensajes`) diferenciada para `CLIENTE` y `ADMINISTRADOR`, con bloqueo a visitantes. | `apps/communications/tests/test_hu018_hu019_news_and_messaging.py` |
 | **HU-020 — Recomendaciones de vuelos** (`RF-REC-01..08`, `RNF-SEG-02`) | `sales.0012_historialbusqueda_ciudades`, captura normalizada en búsqueda de clientes y `apps/flights/recommendations.py` (`GET /api/v1/flights/recommendations/` exclusivo para `CLIENTE` con fallback sin historial). | Nueva página `RecommendationsPage.tsx` (`/recomendaciones`), sección personalizada en `HomePage.tsx` y eliminación de doble consulta en búsqueda desde portada. | `apps/flights/tests/test_hu020_recommendations.py` |
 
-**Exclusión expresa:** **HU-021 (Chatbot de apoyo)** no se incluye en esta entrega conforme a la instrucción del usuario.
+**Exclusión histórica (2026-12-03):** HU-021 no se incluyó en aquella entrega. La solicitud posterior autoriza su implementación en la rama acumulada; véase la entrega complementaria al final de este documento.
 
 ## 2. Comandos de migración, worker y verificación
 
@@ -36,3 +36,12 @@ docker compose exec -T -e DJANGO_SETTINGS_MODULE=config.settings.test backend py
 Nuevos procesadores periódicos ya incorporados automáticamente en `python manage.py run_background_tasks`:
 - `process_withdrawal_emails` (códigos 2FA de retiros HU-011)
 - `process_message_notifications` (avisos de respuesta de administrador HU-019)
+
+## HU-021 — Subsequent cumulative delivery
+
+The later explicit request adds the deterministic Spanish support chatbot on `deploy/render`,
+including read-only commercial catalogue integration, multi-turn search, role-aware guidance,
+CSRF-protected session API, persistent limits, accessible React widget and existing search
+hydration. No new database models, production services or environment variables are required.
+[HU-021](HU-021.md) records contracts, implementation, verification and acceptance status.
+The original exclusion and earlier evidence above remain historical.

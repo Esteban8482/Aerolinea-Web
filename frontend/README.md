@@ -44,3 +44,8 @@ Las rutas de autenticación y sus contratos siguen vigentes. El estado de sesió
 respuestas iniciadas antes del logout, y los tokens de verificación/restablecimiento se
 retiran del fragmento de URL. Las comprobaciones y capturas reales, con limitaciones
 explícitas, están en [el checkpoint del Hito 1](../docs/design/IMPLEMENTATION_PROGRESS.md).
+
+## HU-021 support assistant
+
+The deterministic Spanish chatbot, API, navigation integration, security policies and actual
+verification evidence are documented in [HU-021](../docs/backend/HU-021.md).

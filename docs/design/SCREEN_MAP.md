@@ -59,3 +59,13 @@ Todas las referencias HTML se encuentran en `prototypes/`. Los PNG comparten el 
 | ROOT | `AdministratorsPage`, `ProfilePage` | `/users/administrators/`, `/users/administrators/password/`, `/users/root/password/` |
 
 Los contratos citados proceden de la última revisión de la rama en el chat; comprobar el estado actual antes de implementar. No cambiar URLs o nombres de campos simplemente porque el prototipo use una etiqueta más amigable.
+
+## HU-021 — Shared support widget
+
+| Component | Implementation | Context | HU | Purpose |
+|---|---|---|---|---|
+| Floating Alas assistant | `frontend/src/components/chatbot/ChatWidget.tsx` | Public / customer; excluded for ADMINISTRADOR and ROOT | HU-021 | Spanish guidance, contextual replies, validated search navigation and conventional search/support fallback. |
+
+Mounted once inside the existing router. The panel adapts to desktop/tablet/mobile, preserves
+structured context across navigation, supports keyboard/focus restoration and does not create
+a separate search or transaction interface. See [browser evidence](verification/chatbot-results.json).

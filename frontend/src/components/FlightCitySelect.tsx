@@ -10,6 +10,7 @@ interface Props {
   passengers: number
   travelClass: string
   label?: string
+  preserveSelection?: boolean
   onChange: (id: number | '') => void
 }
 
@@ -21,6 +22,7 @@ export default function FlightCitySelect({
   passengers,
   travelClass,
   label,
+  preserveSelection = false,
   onChange,
 }: Props) {
   const [choice, setChoice] = useState<Choice | null>(null)
@@ -38,9 +40,15 @@ export default function FlightCitySelect({
       return () => { active = false }
     }
     api.get(`${endpoint}&selected_id=${value}`)
-      .then(data => {
+      .then(async data => {
         if (!active) return
         if (data.results.length === 0) {
+          if (preserveSelection) {
+            const catalogue: Choice[] = await api.get('/flights/cities/')
+            if (!active) return
+            const selected = catalogue.find(city => city.id === value)
+            if (selected) { setChoice(selected); return }
+          }
           setChoice(null)
           onChangeRef.current('')
         } else {
@@ -52,7 +60,7 @@ export default function FlightCitySelect({
         if (active) setChoice(current => current?.id === value ? current : { id: value })
       })
     return () => { active = false }
-  }, [endpoint, value])
+  }, [endpoint, value, preserveSelection])
   return (
     <RemoteSelect
       label={label ?? (side === 'origin' ? 'Ciudad de origen' : 'Ciudad de destino')}

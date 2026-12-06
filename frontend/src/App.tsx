@@ -3,6 +3,7 @@ import { Routes, Route, Navigate } from 'react-router-dom'
 import { api } from './api'
 import CancellationsPage from './pages/CancellationsPage'
 import Header from './components/Header'
+import ChatWidget from './components/chatbot/ChatWidget'
 import HomePage from './pages/HomePage'
 import RegisterPage from './pages/RegisterPage'
 import LoginPage from './pages/LoginPage'
@@ -24,6 +25,7 @@ interface Session {
 }
 
 export default function App() {
+  const [chatEpoch, setChatEpoch] = useState(0)
   const sessionGeneration = useRef(0)
   const logoutPending = useRef(false)
   const [loading, setLoading] = useState(true)
@@ -67,7 +69,8 @@ export default function App() {
     if (!session.authenticated) return
     let lastSent = Date.now()
     let pending = false
-    const activity = () => {
+    const activity = (event: Event) => {
+      if (event.target instanceof Element && event.target.closest('[data-chatbot]')) return
       if (document.visibilityState !== 'visible' || pending || Date.now() - lastSent < 61000) return
       pending = true; lastSent = Date.now()
       api.post('/auth/session/activity/', {}).then(() => refreshSession()).catch(() => {}).finally(() => { pending = false })
@@ -145,7 +148,7 @@ export default function App() {
         <Route path="/registro" element={<RegisterPage />} />
         <Route
           path="/login"
-          element={<LoginPage onLoginSuccess={refreshSession} />}
+          element={<LoginPage onLoginSuccess={() => { setChatEpoch(value => value + 1); refreshSession() }} />}
         />
         <Route
           path="/perfil"
@@ -167,6 +170,7 @@ export default function App() {
           element={<AddCardPage session={session} />}
         />
       </Routes>
+      <ChatWidget key={chatEpoch} session={session} />
     </div>
   )
 }

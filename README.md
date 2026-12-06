@@ -427,3 +427,8 @@ Después, el desarrollo avanza por paquetes de HU con dependencias explícitas. 
 Las dependencias cruzadas deben verificarse antes de cerrar una historia. Por ejemplo, cancelar un vuelo con ventas requiere el tratamiento financiero y de afectaciones correspondiente, aunque su numeración aparezca antes que las historias de compra.
 
 El avance real se registra en el seguimiento del equipo y en los PR. Este README debe actualizarse cuando cambien el alcance, los acuerdos, la estructura o los comandos de ejecución, conservando la documentación detallada como fuente de las reglas del negocio.
+
+## HU-021 support assistant
+
+The deterministic Spanish chatbot, API, navigation integration, security policies and actual
+verification evidence are documented in [HU-021](docs/backend/HU-021.md).

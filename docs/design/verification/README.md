@@ -35,3 +35,12 @@ Las capturas están en `../implementation-screenshots/`. Los estados simulados a
 interfaz; los tests Django sobre base aislada acreditan los contratos y reglas del servidor.
 El checkpoint principal registra resultados, entorno y límites; estos scripts no equivalen
 a CI, entrega SMTP, evaluación completa WCAG ni aceptación de hitos posteriores.
+
+## HU-021
+
+`chatbot.cjs` exercises scenarios A–J against a dedicated synthetic HU-021 server, including
+real API/CSRF requests, same-page query hydration, role transitions, 503 fallback and widths
+1440/768/390. It requires the fixture accounts explicitly identified in that script and must
+only target the isolated database. [Results](chatbot-results.json) and
+[backend evidence](../../backend/HU-021.md) distinguish local checks from deployment evidence.
+No frontend test framework or product dependency was added.

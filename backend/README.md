@@ -386,3 +386,8 @@ local de consola; `DEFAULT_FROM_EMAIL` vacío utiliza `no-reply@example.invalid`
 resuelve el `ImportError` que producía la variable vacía inyectada por Compose. La
 configuración de producción no cambia. Después de cambiar settings, reiniciar el worker
 para que cargue la configuración. No confundir salida local de consola con entrega SMTP.
+
+## HU-021 support assistant
+
+The deterministic Spanish chatbot, API, navigation integration, security policies and actual
+verification evidence are documented in [HU-021](../docs/backend/HU-021.md).

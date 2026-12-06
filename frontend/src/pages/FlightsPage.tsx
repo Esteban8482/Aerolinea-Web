@@ -1,7 +1,7 @@
 import { Dialog } from '../components/UI'
 import CatalogueSelect from '../components/CatalogueSelect'
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { Check, Info, Plane, PlaneLanding, Search, Settings2, X } from 'lucide-react'
 import { api, ApiError } from '../api'
 import CancellationPanel from '../components/CancellationPanel'
@@ -20,6 +20,7 @@ interface FlightsPageProps {
 }
 
 export default function FlightsPage({ session }: FlightsPageProps) {
+  const location = useLocation()
   const isAdmin = session.authenticated && session.role === 'ADMINISTRADOR'
 
   // Catálogos y datos
@@ -337,7 +338,7 @@ export default function FlightsPage({ session }: FlightsPageProps) {
   }
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search)
+    const params = new URLSearchParams(location.search)
     if (!params.toString()) return
     const origin = Number(params.get('origen_id'))
     const destination = Number(params.get('destino_id'))
@@ -379,7 +380,7 @@ export default function FlightsPage({ session }: FlightsPageProps) {
       .finally(() => {
         if (generation === searchGeneration.current) setSearching(false)
       })
-  }, [])
+  }, [location.search, location.key])
 
   // Lista visible: según búsqueda activa (HU-005), catálogo por ciudad (HU-006) o tabla general
   const currentList = useMemo(() => {
@@ -1150,8 +1151,8 @@ export default function FlightsPage({ session }: FlightsPageProps) {
 
                 <form onSubmit={handleExecuteSearch} noValidate>
                   <div className="flight-search-grid">
-                    <FlightCitySelect side="origin" value={searchOrigenId} opposite={searchDestinoId} date={searchFechaSalida} passengers={searchPasajeros} travelClass={searchClase} onChange={setSearchOrigenId} />
-                    <FlightCitySelect side="destination" value={searchDestinoId} opposite={searchOrigenId} date={searchFechaSalida} passengers={searchPasajeros} travelClass={searchClase} onChange={setSearchDestinoId} />
+                    <FlightCitySelect preserveSelection={Number(new URLSearchParams(location.search).get("origen_id")) === searchOrigenId} side="origin" value={searchOrigenId} opposite={searchDestinoId} date={searchFechaSalida} passengers={searchPasajeros} travelClass={searchClase} onChange={setSearchOrigenId} />
+                    <FlightCitySelect preserveSelection={Number(new URLSearchParams(location.search).get("destino_id")) === searchDestinoId} side="destination" value={searchDestinoId} opposite={searchOrigenId} date={searchFechaSalida} passengers={searchPasajeros} travelClass={searchClase} onChange={setSearchDestinoId} />
 
                     <div className="form-group">
                       <label className="form-label" htmlFor="search-outbound-date">
