@@ -5,7 +5,7 @@ services:
   runtime: docker
   plan: free
   region: oregon
-  branch: deploy/render
+  branch: main
   autoDeployTrigger: 'off'
   dockerContext: ./backend
   dockerfilePath: ./backend/Dockerfile
@@ -34,7 +34,7 @@ services:
 - type: web
   name: alas-web
   runtime: static
-  branch: deploy/render
+  branch: main
   autoDeployTrigger: 'off'
   rootDir: frontend
   buildCommand: npm ci && npm run build
@@ -58,7 +58,7 @@ services:
   runtime: docker
   plan: 0.5c-512mb
   region: oregon
-  branch: deploy/render
+  branch: main
   autoDeployTrigger: 'off'
   dockerContext: ./backend
   dockerfilePath: ./backend/Dockerfile
