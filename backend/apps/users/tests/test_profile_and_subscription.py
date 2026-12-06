@@ -152,6 +152,7 @@ def test_carga_y_descarga_privada_de_imagen_de_perfil(client_user, settings, tmp
     assert res.status_code == 200
     assert res.json()["has_profile_image"] is True
 
+    client_user.refresh_from_db()
     avatar_res = api.get("/api/v1/auth/profile/avatar/")
     assert avatar_res.status_code == 200
     assert avatar_res["Content-Type"] == "image/png"
@@ -177,4 +178,6 @@ def test_rechaza_mutar_campos_privilegiados_y_edicion_de_root(client_user):
     root = User.objects.create_root(root_id="root_test", password="RootPasswordSegura2026!")
     root_api = APIClient()
     root_api.force_authenticate(user=root)
-    assert root_api.patch("/api/v1/auth/profile/", {"phone": "123"}, format="json").status_code == 403
+    assert (
+        root_api.patch("/api/v1/auth/profile/", {"phone": "123"}, format="json").status_code == 403
+    )

@@ -61,7 +61,9 @@ def build_recommendations(user, limit: int = 12) -> list[Vuelo]:
         ).values_list("vuelo_id", flat=True)
     )
 
-    searches = list(HistorialBusqueda.objects.filter(usuario=user).order_by("-creado_en", "-pk")[:30])
+    searches = list(
+        HistorialBusqueda.objects.filter(usuario=user).order_by("-creado_en", "-pk")[:30]
+    )
     purchased_tickets = list(
         Tiquete.objects.filter(compra__cliente=user)
         .select_related("vuelo__ruta")
@@ -138,7 +140,10 @@ def build_recommendations(user, limit: int = 12) -> list[Vuelo]:
         if pair in route_scores:
             src = route_sources.get(pair, "historial")
             if src == "compra":
-                reason = f"Ruta frecuente en tus compras ({flight.ruta.origen.nombre} → {flight.ruta.destino.nombre})"
+                reason = (
+                    f"Ruta frecuente en tus compras ({flight.ruta.origen.nombre} → "
+                    f"{flight.ruta.destino.nombre})"
+                )
             elif src == "regreso":
                 reason = f"Trayecto de regreso sugerido desde {flight.ruta.origen.nombre}"
             else:

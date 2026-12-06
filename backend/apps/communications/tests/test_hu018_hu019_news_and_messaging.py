@@ -141,20 +141,18 @@ def test_hu018_noticias_promociones_suscriptores_y_retiro_al_cancelar_o_realizar
     assert after_completed == []
 
 
+@pytest.mark.django_db(transaction=True)
 def test_hu019_mensajeria_hilo_permisos_aislamiento_y_notificacion_respuesta(base_setup):
     admin, cliente_a, cliente_b = base_setup
 
     # Criterio 4: Visitante no autenticado NO puede enviar ni consultar mensajes
     anon = APIClient()
     assert anon.get("/api/v1/communications/conversations/").status_code in (401, 403)
-    assert (
-        anon.post(
-            "/api/v1/communications/conversations/",
-            {"asunto": "Hola", "contenido": "Soy visitante"},
-            format="json",
-        ).status_code
-        in (401, 403)
-    )
+    assert anon.post(
+        "/api/v1/communications/conversations/",
+        {"asunto": "Hola", "contenido": "Soy visitante"},
+        format="json",
+    ).status_code in (401, 403)
 
     # Criterio 1: Cliente autenticado envía consulta y queda disponible para administradores
     api_a = APIClient()

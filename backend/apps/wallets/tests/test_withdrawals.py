@@ -81,9 +81,7 @@ def method(owner):
             "numero": "000987654321",
         },
     )
-    deposit_from_method(
-        actor=owner, method_id=method_obj.pk, amount="500000.00", key="seed-dep-1"
-    )
+    deposit_from_method(actor=owner, method_id=method_obj.pk, amount="500000.00", key="seed-dep-1")
     return method_obj
 
 
@@ -94,6 +92,7 @@ def auth_client(owner):
     return c
 
 
+@pytest.mark.django_db(transaction=True)
 def test_hu011_retiro_exitoso_con_segundo_factor_y_outbox(owner, method, auth_client):
     res_ch = auth_client.post(
         f"{URL}withdraw/challenge/",
@@ -222,7 +221,8 @@ def test_hu011_rechaza_codigo_incorrecto_vencido_e_invalida_tras_intentos(
     ch_expired = request_withdrawal_challenge(actor=owner, method_id=method.pk, amount="50000.00")
     otp_exp = withdrawal_otp_code(ch_expired)
     WithdrawalChallenge.objects.filter(pk=ch_expired.pk).update(
-        expires_at=timezone.now() - timedelta(seconds=5)
+        created_at=timezone.now() - timedelta(minutes=11),
+        expires_at=timezone.now() - timedelta(seconds=5),
     )
     res_exp = auth_client.post(
         f"{URL}withdraw/",

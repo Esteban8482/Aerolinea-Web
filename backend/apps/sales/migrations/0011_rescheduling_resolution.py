@@ -4,24 +4,31 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('flights', '0004_ciudad_locality'),
-        ('sales', '0010_refund_resolution_attribution'),
+        ("flights", "0004_ciudad_locality"),
+        ("sales", "0010_refund_resolution_attribution"),
     ]
 
     operations = [
         migrations.RemoveConstraint(
-            model_name='cancellationresolution',
-            name='cancellation_purchase_flight',
+            model_name="cancellationresolution",
+            name="cancellation_purchase_flight",
         ),
         migrations.AddField(
-            model_name='cancellationresolution',
-            name='cause',
-            field=models.CharField(choices=[('CANCELLATION', 'Cancelación'), ('RESCHEDULING', 'Reprogramación')], default='CANCELLATION', max_length=12),
+            model_name="cancellationresolution",
+            name="cause",
+            field=models.CharField(
+                choices=[("CANCELLATION", "Cancelación"), ("RESCHEDULING", "Reprogramación")],
+                default="CANCELLATION",
+                max_length=12,
+            ),
         ),
         migrations.AddConstraint(
-            model_name='cancellationresolution',
-            constraint=models.UniqueConstraint(condition=models.Q(('status', 'PENDING')), fields=('purchase', 'flight'), name='pending_resolution_purchase_flight'),
+            model_name="cancellationresolution",
+            constraint=models.UniqueConstraint(
+                condition=models.Q(("status", "PENDING")),
+                fields=("purchase", "flight"),
+                name="pending_resolution_purchase_flight",
+            ),
         ),
     ]

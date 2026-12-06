@@ -256,7 +256,8 @@ def resolve_incompatible_schedule(flight, purchase, actor):
     notify(
         [purchase.cliente.email],
         "El horario de tu vuelo cambió",
-        f"Tu itinerario necesita una modificación. Elige otro vuelo o solicita un reembolso: {management_link(resolution)}",
+        "Tu itinerario necesita una modificación. Elige otro vuelo o solicita un reembolso: "
+        f"{management_link(resolution)}",
     )
     audit(actor, "itinerary_affected", purchase, flight=flight.pk)
 

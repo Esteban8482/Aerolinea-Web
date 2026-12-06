@@ -63,9 +63,7 @@ class ProgramarVueloSerializer(serializers.Serializer):
     hora_salida = serializers.TimeField()
     costo_persona_economica = serializers.DecimalField(max_digits=12, decimal_places=2)
     costo_persona_primera = serializers.DecimalField(max_digits=12, decimal_places=2)
-    imagen_url = serializers.CharField(
-        max_length=255, required=False, allow_blank=True, default=""
-    )
+    imagen_url = serializers.CharField(max_length=255, required=False, allow_blank=True, default="")
 
     def validate_imagen_url(self, value: str) -> str:
         cleaned = value.strip()

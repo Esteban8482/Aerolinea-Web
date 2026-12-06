@@ -337,9 +337,11 @@ def cargar_catalogo(apps_registry=None):
     ciudades_map = {}
     for c_data in CIUDADES_INICIALES:
         defaults = dict(c_data)
-        defaults.setdefault(
-            "imagen_url", IMAGENES_DESTINO.get(c_data["nombre"], "/destinations/generic.svg")
-        )
+        # Historical migrations call this loader before image columns exist.
+        if "imagen_url" in {field.name for field in Ciudad._meta.fields}:
+            defaults.setdefault(
+                "imagen_url", IMAGENES_DESTINO.get(c_data["nombre"], "/destinations/generic.svg")
+            )
         ciudad, _ = Ciudad.objects.update_or_create(nombre=c_data["nombre"], defaults=defaults)
         ciudades_map[ciudad.nombre] = ciudad
 

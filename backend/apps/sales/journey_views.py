@@ -2,7 +2,7 @@ from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect
-from drf_spectacular.utils import OpenApiParameter, extend_schema
+from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_field
 from rest_framework import serializers
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
@@ -287,7 +287,7 @@ class CompleteFlightView(APIView):
     @extend_schema(request=None, responses=VueloDetalleSerializer)
     def post(self, request, pk):
         from apps.flights.operations import complete_flight
-        from apps.flights.serializers import VueloDetalleSerializer, VueloListSerializer
+        from apps.flights.serializers import VueloDetalleSerializer
 
         return Response(VueloDetalleSerializer(complete_flight(request.user, pk)).data)
 
@@ -328,6 +328,7 @@ class NewsOutput(serializers.Serializer):
         promo = self._resolved_promotion(obj)
         return str(promo.price) if promo else None
 
+    @extend_schema_field(serializers.DateTimeField(allow_null=True))
     def get_promocion_vigente_hasta(self, obj):
         promo = self._resolved_promotion(obj)
         return promo.ends_at if promo else None
@@ -345,9 +346,9 @@ class FlightNewsView(APIView):
 
         now = timezone.now()
         active_promotions = list(
-            Promotion.objects.filter(
-                active=True, starts_at__lte=now, ends_at__gt=now
-            ).values_list("pk", flat=True)
+            Promotion.objects.filter(active=True, starts_at__lte=now, ends_at__gt=now).values_list(
+                "pk", flat=True
+            )
         )
         promo_types = [f"PROMOTION_{pk}" for pk in active_promotions]
         filtro_tipo = (request.query_params.get("categoria") or "").strip().upper()

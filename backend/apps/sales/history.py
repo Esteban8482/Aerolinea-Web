@@ -237,7 +237,9 @@ def _matches_flight_query(item: dict, query_text: str) -> bool:
     if item["localizador"] and needle in item["localizador"].lower():
         return True
     for f in item["vuelos"]:
-        haystack = f"{f.get('codigo_vuelo', '')} {f.get('origen', '')} {f.get('destino', '')}".lower()
+        haystack = (
+            f"{f.get('codigo_vuelo', '')} {f.get('origen', '')} {f.get('destino', '')}".lower()
+        )
         if needle in haystack:
             return True
     return False

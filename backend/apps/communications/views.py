@@ -36,7 +36,10 @@ class ConversationsView(APIView):
             )
         ],
         responses={200: ConversationSummarySerializer(many=True)},
-        description="Lista los hilos de conversación propios (Cliente) o pendientes de atención (Administrador).",
+        description=(
+            "Lista los hilos de conversación propios (Cliente) o pendientes de "
+            "atención (Administrador)."
+        ),
     )
     def get(self, request):
         messaging_actor_required(request.user)
@@ -81,7 +84,9 @@ class ConversationDetailView(APIView):
 
     @extend_schema(
         responses={200: ConversationDetailSerializer},
-        description="Obtiene los mensajes del hilo ordenados por fecha y marca recibidos como leídos.",
+        description=(
+            "Obtiene los mensajes del hilo ordenados por fecha y marca recibidos como leídos."
+        ),
     )
     def get(self, request, pk: int):
         conv = get_conversation_detail(actor=request.user, conversation_id=pk)

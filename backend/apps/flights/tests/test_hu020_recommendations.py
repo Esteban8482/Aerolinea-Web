@@ -151,7 +151,8 @@ def test_hu020_fallback_sin_historial_actualizacion_dinamica_y_retiro_inactivos(
     assert after_search[0]["fuente_recomendacion"] == "HISTORIAL"
     assert "Cartagena" in after_search[0]["motivo"]
 
-    # 3. Tras comprar en Bogotá -> Pereira, nuevo vuelo futuro en esa ruta sube por historial de compras
+    # 3. Tras comprar en Bogotá -> Pereira, nuevo vuelo futuro en esa
+    #  ruta sube por historial de compras
     comprar_tiquetes(
         cliente=cliente,
         accepted_total=Decimal("160000.00"),

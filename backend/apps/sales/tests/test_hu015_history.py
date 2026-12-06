@@ -111,7 +111,7 @@ def test_hu015_lista_unificada_filtros_plazos_y_estado_checkin(
 
     # Confirmar check-in y verificar que el historial refleje CONFIRMADO y habilite PDF
     ticket_obj = compra_activa.tiquetes.first()
-    confirm_checkin(actor=cliente_con_billetera, guest_token=None, ticket_ids=[ticket_obj.pk])
+    confirm_checkin(actor=cliente_con_billetera, token=None, ticket_ids=[ticket_obj.pk])
 
     detail = cliente_client.get(f"/api/v1/sales/history/compra/{compra_activa.pk}/")
     assert detail.status_code == 200

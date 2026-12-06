@@ -222,39 +222,6 @@ class WithdrawalChallengeRequestSerializer(StrictSerializer):
     )
 
 
-class WithdrawalChallengeResultSerializer(serializers.Serializer):
-    challenge_id = serializers.IntegerField()
-    status = serializers.ChoiceField(choices=["code_requested"])
-    expires_at = serializers.DateTimeField()
-    medio_enmascarado = serializers.CharField()
-    monto = serializers.CharField()
-
-
-class WithdrawConfirmSerializer(StrictSerializer):
-    challenge_id = serializers.IntegerField(min_value=1)
-    medio_pago_id = serializers.IntegerField(min_value=1)
-    monto = serializers.DecimalField(max_digits=14, decimal_places=2, min_value=Decimal("1000.00"))
-    codigo = serializers.CharField(max_length=6, min_length=6, trim_whitespace=True)
-    referencia = serializers.CharField(
-        max_length=120, required=False, allow_blank=True, default="Retiro a medio registrado"
-    )
-
-
-class WithdrawalResultSerializer(WalletSerializer):
-    withdrawal = MovimientoBilleteraSerializer(read_only=True)
-
-    class Meta(WalletSerializer.Meta):
-        fields = [*WalletSerializer.Meta.fields, "withdrawal"]
-
-
-class WithdrawalChallengeRequestSerializer(StrictSerializer):
-    monto = serializers.DecimalField(max_digits=14, decimal_places=2, min_value=Decimal("1000.00"))
-    medio_pago_id = serializers.IntegerField(min_value=1)
-    referencia = serializers.CharField(
-        max_length=120, required=False, allow_blank=True, default="Retiro a medio registrado"
-    )
-
-
 class WithdrawalChallengeResponseSerializer(serializers.Serializer):
     challenge_id = serializers.IntegerField()
     medio_pago_id = serializers.IntegerField()

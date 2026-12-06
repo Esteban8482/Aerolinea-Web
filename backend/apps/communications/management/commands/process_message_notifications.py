@@ -4,7 +4,10 @@ from apps.communications.services import process_message_notifications
 
 
 class Command(BaseCommand):
-    help = "Envía avisos por correo pendientes de respuestas de administradores en mensajería (HU-019)."
+    help = (
+        "Envía avisos por correo pendientes de respuestas de administradores "
+        "en mensajería (HU-019)."
+    )
 
     def add_arguments(self, parser):
         parser.add_argument("--batch-size", type=int, default=100)

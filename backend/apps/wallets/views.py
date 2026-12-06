@@ -122,7 +122,9 @@ class WalletWithdrawalChallengeView(APIView):
     @extend_schema(
         request=WithdrawalChallengeRequestSerializer,
         responses={202: WithdrawalChallengeResponseSerializer},
-        description="Solicita un código OTP de un solo uso por correo para autorizar un retiro (HU-011).",
+        description=(
+            "Solicita un código OTP de un solo uso por correo para autorizar un retiro (HU-011)."
+        ),
     )
     def post(self, request):
         consume_limit(scope="withdraw_origin", subject=request_origin(request), maximum=20)
@@ -163,7 +165,10 @@ class WalletWithdrawView(APIView):
         parameters=[
             OpenApiParameter("Idempotency-Key", str, OpenApiParameter.HEADER, required=True)
         ],
-        description="Ejecuta transaccionalmente un retiro tras validar el código de segundo factor (HU-011).",
+        description=(
+            "Ejecuta transaccionalmente un retiro tras validar el código de "
+            "segundo factor (HU-011)."
+        ),
     )
     def post(self, request):
         serializer = WithdrawConfirmSerializer(data=request.data)
