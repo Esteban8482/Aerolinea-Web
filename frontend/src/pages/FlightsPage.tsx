@@ -11,6 +11,25 @@ import ColumnFilter from '../components/ColumnFilter'
 import BookingModal from '../components/BookingModal'
 import CatalogPage from './CatalogPage'
 
+function getLocalDateTimeInZone(date: Date, timeZone: string) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(date)
+  const value = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((part) => part.type === type)?.value ?? ''
+
+  return {
+    date: `${value('year')}-${value('month')}-${value('day')}`,
+    time: `${value('hour')}:${value('minute')}`,
+  }
+}
+
 interface FlightsPageProps {
   session: {
     authenticated: boolean
@@ -180,6 +199,10 @@ export default function FlightsPage({ session }: FlightsPageProps) {
       (v) => v.estado === 'PROGRAMADO' && new Date(v.salida_utc) > now,
     )
   }, [flights, effectiveTab])
+
+  const editNowAtOrigin = selectedFlight
+    ? getLocalDateTimeInZone(new Date(), selectedFlight.ruta.origen.zona_horaria)
+    : null
 
   // Catálogo de rutas activas
   const activeRoutes = useMemo(() => routes.filter((r) => r.activa !== false), [routes])
@@ -466,10 +489,22 @@ export default function FlightsPage({ session }: FlightsPageProps) {
       setEditBusy(false)
       return
     }
+    const nowAtOrigin = getLocalDateTimeInZone(
+      new Date(),
+      selectedFlight.ruta.origen.zona_horaria,
+    )
+    if (
+      editFechaSalida < nowAtOrigin.date ||
+      (editFechaSalida === nowAtOrigin.date && editHoraSalida <= nowAtOrigin.time)
+    ) {
+      setEditError('La nueva fecha y hora de salida deben ser posteriores al momento actual.')
+      setEditBusy(false)
+      return
+    }
     if (!editReview) { setEditReview(true); setEditBusy(false); return }
     setEditReview(false)
     try {
-      await api.patch(`/flights/${selectedFlight.id}/`, {
+      const updatedFlight: VueloDetalle = await api.patch(`/flights/${selectedFlight.id}/`, {
         motivo: editMotivo.trim(),
         fecha_salida: editFechaSalida,
         hora_salida: editHoraSalida.length === 5 ? `${editHoraSalida}:00` : editHoraSalida,
@@ -480,7 +515,7 @@ export default function FlightsPage({ session }: FlightsPageProps) {
       setSelectedFlight(null)
       setNotification({
         type: 'success',
-        message: '¡Vuelo editado exitosamente! Horarios de llegada recalculados.',
+        message: `¡Vuelo editado exitosamente! Llegada recalculada: ${updatedFlight.fecha_llegada} a las ${updatedFlight.hora_llegada} (hora local de destino).`,
       })
       loadFlights()
     } catch (err) {
@@ -916,6 +951,7 @@ export default function FlightsPage({ session }: FlightsPageProps) {
                     id="edit-fecha"
                     type="date"
                     className="form-input"
+                    min={editNowAtOrigin?.date}
                     value={editFechaSalida}
                     onChange={(e) => setEditFechaSalida(e.target.value)}
                     required
@@ -930,6 +966,11 @@ export default function FlightsPage({ session }: FlightsPageProps) {
                     id="edit-hora"
                     type="time"
                     className="form-input"
+                    min={
+                      editFechaSalida === editNowAtOrigin?.date
+                        ? editNowAtOrigin.time
+                        : undefined
+                    }
                     value={editHoraSalida}
                     onChange={(e) => setEditHoraSalida(e.target.value)}
                     required

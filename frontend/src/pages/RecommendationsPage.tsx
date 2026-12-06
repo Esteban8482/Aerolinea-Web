@@ -108,7 +108,7 @@ export default function RecommendationsPage({ session }: RecommendationsPageProp
 
       {loading ? (
         <p role="status">Generando tus recomendaciones…</p>
-      ) : items.length === 0 ? (
+      ) : error ? null : items.length === 0 ? (
         <div className="empty-state">
           <strong>No hay vuelos programados disponibles en este momento.</strong>
           <p>

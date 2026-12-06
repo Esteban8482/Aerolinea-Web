@@ -34,6 +34,7 @@ export default function NewsPage({ session }: NewsPageProps) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [subscribed, setSubscribed] = useState<boolean | null>(null)
+  const [subscriptionError, setSubscriptionError] = useState('')
   const [subBusy, setSubBusy] = useState(false)
   const [notice, setNotice] = useState('')
   const [bookingTarget, setBookingTarget] = useState<{
@@ -60,13 +61,28 @@ export default function NewsPage({ session }: NewsPageProps) {
   }, [loadNews])
 
   useEffect(() => {
+    let active = true
+    setSubscribed(null)
+    setSubscriptionError('')
     if (session.authenticated && session.role !== 'ROOT') {
       api
         .get('/auth/profile/')
-        .then((prof: PerfilUsuario) => setSubscribed(Boolean(prof.news_subscribed)))
-        .catch(() => {})
+        .then((prof: PerfilUsuario) => {
+          if (active) setSubscribed(Boolean(prof.news_subscribed))
+        })
+        .catch((err) => {
+          if (!active) return
+          setSubscriptionError(
+            err instanceof ApiError
+              ? err.message
+              : 'No fue posible consultar el estado de tu suscripción.'
+          )
+        })
     } else {
       setSubscribed(null)
+    }
+    return () => {
+      active = false
     }
   }, [session.authenticated, session.role])
 
@@ -74,6 +90,7 @@ export default function NewsPage({ session }: NewsPageProps) {
     if (subscribed === null) return
     setSubBusy(true)
     setNotice('')
+    setSubscriptionError('')
     try {
       const next = !subscribed
       const updated: PerfilUsuario = await api.patch('/auth/profile/', {
@@ -86,7 +103,9 @@ export default function NewsPage({ session }: NewsPageProps) {
           : 'Suscripción cancelada correctamente.'
       )
     } catch (err) {
-      setNotice(err instanceof ApiError ? err.message : 'No se pudo actualizar tu suscripción.')
+      setSubscriptionError(
+        err instanceof ApiError ? err.message : 'No se pudo actualizar tu suscripción.'
+      )
     } finally {
       setSubBusy(false)
     }
@@ -140,6 +159,12 @@ export default function NewsPage({ session }: NewsPageProps) {
         </div>
       )}
 
+      {subscriptionError && (
+        <div className="alert alert--error" role="alert" style={{ marginBottom: '1rem' }}>
+          <span className="alert__body">{subscriptionError}</span>
+        </div>
+      )}
+
       {error && (
         <div className="alert alert--error" role="alert" style={{ marginBottom: '1rem' }}>
           <span className="alert__body">{error}</span>
@@ -173,7 +198,7 @@ export default function NewsPage({ session }: NewsPageProps) {
 
       {loading ? (
         <p role="status">Cargando noticias y promociones…</p>
-      ) : items.length === 0 ? (
+      ) : error ? null : items.length === 0 ? (
         <div className="empty-state">
           <strong>Actualmente no existen noticias ni promociones vigentes disponibles.</strong>
           <p>
@@ -202,6 +227,9 @@ export default function NewsPage({ session }: NewsPageProps) {
               currency: 'COP',
               maximumFractionDigits: 0,
             }).format(displayPrice)
+            const priceLabel = item.es_promocion
+              ? `Precio promocional por persona · ${item.promocion_clase === 'PRIMERA_CLASE' ? 'Primera clase' : 'Económica'}`
+              : 'Desde por persona'
 
             return (
               <article
@@ -276,7 +304,7 @@ export default function NewsPage({ session }: NewsPageProps) {
                 >
                   <div>
                     <span style={{ fontSize: '0.75rem', color: '#64748b', display: 'block' }}>
-                      Desde por persona
+                      {priceLabel}
                     </span>
                     <strong style={{ fontSize: '1.1rem', color: 'var(--color-primary)' }}>
                       {formattedPrice} COP
