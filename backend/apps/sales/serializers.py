@@ -6,7 +6,7 @@ from apps.flights.models import ClaseTiquete
 from apps.flights.serializers import SillaSerializer, VueloListSerializer
 from apps.reference.serializers import CatalogueCodeField
 from apps.users.serializers import StrictSerializer
-from apps.users.validators import traveler_data
+from apps.users.validators import clean_model_values, traveler_data
 
 from .models import (
     Compra,
@@ -34,7 +34,7 @@ class ViajeroInputSerializer(StrictSerializer):
 
     def validate(self, attrs):
         try:
-            return traveler_data(attrs)
+            return clean_model_values(Viajero, traveler_data(attrs))
         except DjangoValidationError as exc:
             raise serializers.ValidationError(exc.message_dict) from None
 

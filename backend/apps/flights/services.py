@@ -53,7 +53,15 @@ def generar_codigo_vuelo() -> str:
     return f"{prefijo}{secuencia.ultimo_consecutivo:04d}"
 
 
-def calcular_llegada(
+def calcular_llegada(fecha_salida, hora_salida, duracion_min, zona_origen, zona_destino):
+    """Keep representational date failures controlled without a discretionary booking horizon."""
+    try:
+        return _calcular_llegada(fecha_salida, hora_salida, duracion_min, zona_origen, zona_destino)
+    except (OverflowError, TypeError, ValueError):
+        raise ValidationError("La fecha, la hora o la llegada exceden el rango válido.") from None
+
+
+def _calcular_llegada(
     fecha_salida, hora_salida, duracion_min: int, zona_origen: str, zona_destino: str
 ):
     """Calcula la llegada local y UTC a partir de la salida y zonas horarias IANA."""

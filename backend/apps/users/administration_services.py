@@ -6,7 +6,7 @@ from django.db import IntegrityError, transaction
 from django.utils import timezone
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
-from .administration_serializers import AdministratorCreateSerializer
+from .administration_serializers import AdministratorCreateSerializer, AdministratorUpdateSerializer
 from .auth_services import private_key
 from .errors import EmailAlreadyRegistered
 from .models import AdministrationEvent, AdministratorNotification, User
@@ -216,6 +216,9 @@ def revoke_account_access(user):
 
 def manage_administrator(*, actor, admin_id, action, origin, data=None, password=None):
     """Actor and target lock order is shared by editing, status and credential changes."""
+    recorded_action = (
+        action if action in AdministrationEvent.Action.values else AdministrationEvent.Action.UPDATE
+    )
     try:
         with transaction.atomic():
             root = root_user(actor, lock=True)
@@ -240,9 +243,13 @@ def manage_administrator(*, actor, admin_id, action, origin, data=None, password
             }:
                 admin.is_active = action == AdministrationEvent.Action.REACTIVATE
                 revoke_account_access(admin)
-            else:
-                for field, value in (data or {}).items():
+            elif action == AdministrationEvent.Action.UPDATE:
+                serializer = AdministratorUpdateSerializer(data=data or {})
+                serializer.is_valid(raise_exception=True)
+                for field, value in serializer.validated_data.items():
                     setattr(admin, field, value)
+            else:
+                raise ValidationError("Operación de administración no admitida.")
             try:
                 admin.full_clean(validate_unique=False, validate_constraints=False)
             except DjangoValidationError as exc:
@@ -260,7 +267,7 @@ def manage_administrator(*, actor, admin_id, action, origin, data=None, password
             return admin
     except (PermissionDenied, ValidationError):
         administration_event(
-            kind=AdministrationEvent.Kind.DENIED, action=action, actor=actor, origin=origin
+            kind=AdministrationEvent.Kind.DENIED, action=recorded_action, actor=actor, origin=origin
         )
         raise
 

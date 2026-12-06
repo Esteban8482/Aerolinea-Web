@@ -56,9 +56,9 @@ class Viajero(models.Model):
         return f"{self.nombres} {self.apellidos} ({self.tipo_documento}: {self.documento})"
 
     def clean(self):
-        from apps.users.validators import traveler_data
+        from apps.users.validators import clean_model_values, traveler_data
 
-        for field, value in traveler_data(
+        normalized = traveler_data(
             {
                 f: getattr(self, f)
                 for f in (
@@ -71,7 +71,8 @@ class Viajero(models.Model):
                     "nombre_contacto",
                 )
             }
-        ).items():
+        )
+        for field, value in clean_model_values(type(self), normalized).items():
             setattr(self, field, value)
 
     def calcular_edad(self, fecha_referencia: date) -> int:

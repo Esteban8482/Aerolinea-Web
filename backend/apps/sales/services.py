@@ -108,7 +108,10 @@ def obtener_o_crear_viajero(data):
     # Snapshot per operation: never reuse another buyer's private contact data.
     data = dict(data)
     data["tipo_documento"], data["documento"] = identity(data)
-    return Viajero.objects.create(**data)
+    traveler = Viajero(**data)
+    traveler.full_clean(validate_unique=False, validate_constraints=False)
+    traveler.save(force_insert=True)
+    return traveler
 
 
 def _flights(outbound, inbound=None):

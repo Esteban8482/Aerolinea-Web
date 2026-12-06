@@ -58,6 +58,9 @@ export default function AdministratorsPage({ session }: AdministratorsPageProps)
   const [query, setQuery] = useState('')
   const [activeFilter, setActiveFilter] = useState('all')
   const originalEdit = useRef<Admin | null>(null)
+  const listGeneration = useRef(0)
+  const latestFilters = useRef({ query, activeFilter })
+  latestFilters.current = { query, activeFilter }
   const [editing, setEditing] = useState<Admin | null>(null)
   const [changingStatus, setChangingStatus] = useState<Admin | null>(null)
   const [manageBusy, setManageBusy] = useState(false)
@@ -68,28 +71,33 @@ export default function AdministratorsPage({ session }: AdministratorsPageProps)
   const [listError, setListError] = useState('')
 
   const loadAdministrators = useCallback(async (targetPage: number) => {
+    const generation = ++listGeneration.current
+    const filters = latestFilters.current
     setListLoading(true)
     setListError('')
     try {
-      const data = await api.get(`/users/administrators/?${new URLSearchParams({page: String(targetPage), q: query, active: activeFilter})}`)
+      const data = await api.get(`/users/administrators/?${new URLSearchParams({page: String(targetPage), q: filters.query, active: filters.activeFilter})}`)
+      if (generation !== listGeneration.current) return
       setList(data as AdminPage)
       setPage(targetPage)
     } catch (err) {
+      if (generation !== listGeneration.current) return
       if (err instanceof ApiError) {
         setListError(err.message)
       } else {
         setListError('No fue posible cargar el listado de administradores.')
       }
     } finally {
-      setListLoading(false)
+      if (generation === listGeneration.current) setListLoading(false)
     }
-  }, [query, activeFilter])
+  }, [])
 
   useEffect(() => {
     if (session.authenticated && session.role === 'ROOT') {
       void loadAdministrators(1)
     }
-  }, [session.authenticated, session.role, loadAdministrators])
+    return () => { listGeneration.current++ }
+  }, [session.authenticated, session.role, query, activeFilter, loadAdministrators])
 
   const update = (key: string, value: string) => {
     setForm((prev) => ({ ...prev, [key]: value }))

@@ -151,6 +151,7 @@ class User(AbstractUser):
                             optional=self.role == self.Role.ADMINISTRADOR or field == "phone",
                         ),
                     )
+                    self._meta.get_field(field).run_validators(getattr(self, field))
                 except ValidationError as exc:
                     errors[field] = exc.messages
             if self.birth_date:

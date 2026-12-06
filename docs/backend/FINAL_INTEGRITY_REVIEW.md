@@ -236,3 +236,46 @@ an audit false positive for legitimate delayed PDF delivery after flight complet
 The implementation is locally verified. Remaining decisions/checks are P-08 refund headroom,
 separately authorized legacy-wallet cleanup, unavailable Docker, and unexecuted remote CI,
 production-data audit, real email delivery and deployed acceptance.
+
+## Follow-up acceptance review — 2026-12-06
+
+The 718-test results above are the implementation checkpoint committed as `393b322`.
+A subsequent user-requested review reproduced and closed four additional gaps:
+
+- Unicode document normalization can expand the stored value (`ß` becomes `SS`). Both
+  traveler APIs could accept the raw length and subsequently return HTTP 500. Normalized
+  values are now checked against the actual model fields; traveler factories also validate
+  before saving, and account model validation rechecks post-normalization bounds. Rejected
+  requests return 400 and leave inventory, purchases, reservations and money unchanged.
+- The administrator HTTP serializer restricted fields, but a direct call to the domain
+  updater accepted technical privilege or email fields. The service now reuses the strict
+  update contract and records denied mutations. Unsupported operation names cannot create
+  invalid administration audit action values.
+- A valid departure near Python's representational date limit could produce an unhandled
+  arrival overflow. The shared calculator now returns controlled validation errors for
+  unrepresentable dates without introducing a discretionary booking horizon.
+- A delayed administrator-list response could overwrite results for newer search/status
+  filters. Request generations now discard older responses; mutation-triggered reloads
+  read the latest filters rather than stale closures.
+
+The review additionally exercised a real, valid guest token: anonymous access resolves its
+traveler ticket, while authenticated ROOT is denied through both HTTP and the domain adapter.
+No new database migration, dependency, service or business ceiling is required for these fixes.
+
+Final review verification:
+
+| Check | Actual result |
+|---|---|
+| Complete isolated PostgreSQL regression | **727 passed, 0 failed**, 227.37 seconds |
+| Coverage | **88.31%**, unchanged 70% minimum |
+| Focused validation/integrity checks | 51 passed before the final full run, which also includes the unsupported-operation regression |
+| pip, Ruff, formatting, Django, migrations, drift and OpenAPI | Exit 0 |
+| Frontend | `npm ci` and production build pass; existing bundle-size advisory only |
+| Browser | ROOT lifecycle at desktop/mobile, chatbot A–J, and deliberately reordered administrator search responses pass; no page errors |
+| Integrity command | Zero confirmed violations on populated synthetic integration data |
+
+Review tests are in `apps/sales/tests/test_final_review.py`. The browser race reproducer is
+[final-review.cjs](../design/verification/final-review.cjs), with
+[recorded results](../design/verification/final-review-results.json). The earlier implementation
+records remain historical evidence. P-08 and the explicitly unexecuted environment/production
+checks remain as documented above.
