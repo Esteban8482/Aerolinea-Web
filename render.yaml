@@ -1,0 +1,136 @@
+# PAID Cron Job. Supply the SAME Django secret for web and cron at import.
+services:
+- type: web
+  name: alas-api
+  runtime: docker
+  plan: free
+  region: oregon
+  branch: deploy/render
+  autoDeployTrigger: 'off'
+  dockerContext: ./backend
+  dockerfilePath: ./backend/Dockerfile
+  envVars:
+  - fromGroup: alas-production
+  - key: DATABASE_URL
+    fromDatabase:
+      name: alas-db
+      property: connectionString
+  - key: WEB_CONCURRENCY
+    value: '1'
+  - key: BOOTSTRAP_ROOT_ENABLED
+    value: 'false'
+  - key: BOOTSTRAP_ROOT_ID
+    sync: false
+  - key: BOOTSTRAP_ROOT_EMAIL
+    sync: false
+  - key: BOOTSTRAP_ROOT_PASSWORD
+    sync: false
+  - key: DJANGO_SECRET_KEY
+    sync: false
+  - key: BREVO_API_KEY
+    sync: false
+  healthCheckPath: /api/health/
+  dockerCommand: sh scripts/start-production.sh
+- type: web
+  name: alas-web
+  runtime: static
+  branch: deploy/render
+  autoDeployTrigger: 'off'
+  rootDir: frontend
+  buildCommand: npm ci && npm run build
+  staticPublishPath: dist
+  envVars:
+  - key: NODE_VERSION
+    value: '24'
+  routes:
+  - type: rewrite
+    source: /api/*
+    destination: https://alas-api.onrender.com/api/*
+  - type: rewrite
+    source: /*
+    destination: /index.html
+  headers:
+  - path: /api/*
+    name: Cache-Control
+    value: private, no-store
+- type: cron
+  name: alas-tasks
+  runtime: docker
+  plan: 0.5c-512mb
+  region: oregon
+  branch: deploy/render
+  autoDeployTrigger: 'off'
+  dockerContext: ./backend
+  dockerfilePath: ./backend/Dockerfile
+  envVars:
+  - fromGroup: alas-production
+  - key: DATABASE_URL
+    fromDatabase:
+      name: alas-db
+      property: connectionString
+  - key: BOOTSTRAP_ROOT_ENABLED
+    value: 'false'
+  - key: DJANGO_SECRET_KEY
+    sync: false
+  - key: BREVO_API_KEY
+    sync: false
+  schedule: '* * * * *'
+  dockerCommand: python manage.py run_background_tasks --once
+databases:
+- name: alas-db
+  plan: free
+  region: oregon
+  postgresMajorVersion: '17'
+  databaseName: aerolinea
+  ipAllowList: []
+envVarGroups:
+- name: alas-production
+  envVars:
+  - key: DJANGO_SETTINGS_MODULE
+    value: config.settings.production
+  - key: DJANGO_DEBUG
+    value: 'false'
+  - key: DJANGO_TRUST_PROXY
+    value: 'true'
+  - key: DJANGO_SECURE_HSTS_SECONDS
+    value: '3600'
+  - key: DB_CONN_MAX_AGE
+    value: '60'
+  - key: EMAIL_BACKEND
+    value: config.email_backends.brevo.BrevoEmailBackend
+  - key: BREVO_SENDER_NAME
+    value: Alas
+  - key: BREVO_SENDER_EMAIL
+    value: alasaerolinea@gmail.com
+  - key: BREVO_REPLY_TO
+    value: alasaerolinea@gmail.com
+  - key: BREVO_TIMEOUT
+    value: '10'
+  - key: DEFAULT_FROM_EMAIL
+    value: Alas <alasaerolinea@gmail.com>
+  - key: PRIVATE_PROFILE_STORAGE
+    value: postgresql
+  - key: PRIVATE_MEDIA_ROOT
+    value: /var/lib/aerolinea/private-media
+  - key: REGISTRATION_POLICY_APPROVED
+    value: 'false'
+  - key: REGISTRATION_POLICY_IS_TEST
+    value: 'true'
+  - key: REGISTRATION_POLICY_REFERENCE
+    value: ''
+  - key: REGISTRATION_POLICY_VERSION
+    value: ''
+  - key: REGISTRATION_POLICY_URL
+    value: ''
+  - key: DJANGO_ALLOWED_HOSTS
+    value: alas-api.onrender.com
+  - key: DJANGO_CSRF_TRUSTED_ORIGINS
+    value: https://alas-web.onrender.com
+  - key: EMAIL_VERIFICATION_FRONTEND_URL
+    value: https://alas-web.onrender.com/verificar
+  - key: PASSWORD_RECOVERY_FRONTEND_URL
+    value: https://alas-web.onrender.com/restablecer
+  - key: GUEST_CHECKIN_FRONTEND_URL
+    value: https://alas-web.onrender.com/check-in
+  - key: CANCELLATION_FRONTEND_URL
+    value: https://alas-web.onrender.com/cancelaciones
