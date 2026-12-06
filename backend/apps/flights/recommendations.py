@@ -6,10 +6,10 @@ from drf_spectacular.utils import extend_schema
 from rest_framework import serializers
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
-from rest_framework.views import APIView
 
 from apps.sales.models import HistorialBusqueda, Tiquete
 from apps.users.permissions import IsClient
+from apps.users.root_access import APIView
 
 from .models import Ciudad, EstadoVuelo, Promotion, Vuelo
 from .serializers import VueloListSerializer

@@ -55,6 +55,25 @@ class Viajero(models.Model):
     def __str__(self):
         return f"{self.nombres} {self.apellidos} ({self.tipo_documento}: {self.documento})"
 
+    def clean(self):
+        from apps.users.validators import traveler_data
+
+        for field, value in traveler_data(
+            {
+                f: getattr(self, f)
+                for f in (
+                    "documento",
+                    "nombres",
+                    "apellidos",
+                    "fecha_nacimiento",
+                    "telefono",
+                    "telefono_contacto",
+                    "nombre_contacto",
+                )
+            }
+        ).items():
+            setattr(self, field, value)
+
     def calcular_edad(self, fecha_referencia: date) -> int:
         born = self.fecha_nacimiento
         if isinstance(born, str):

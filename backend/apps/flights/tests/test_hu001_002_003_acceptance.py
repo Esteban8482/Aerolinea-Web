@@ -17,6 +17,7 @@ from apps.flights.models import (
     EstadoSilla,
     EstadoVuelo,
     NoticiaVuelo,
+    Ruta,
     Silla,
     Vuelo,
 )
@@ -335,8 +336,8 @@ def test_catalogo_rutas_creacion_edicion_y_permisos(catalogo, admin_client, regu
         },
         format="json",
     )
-    assert res_admin.status_code in (200, 201)
-    ruta_id = res_admin.json()["id"]
+    assert res_admin.status_code == 409
+    ruta_id = Ruta.objects.get(origen=origen, destino=destino).pk
 
     # 3. Administrador modifica la ruta (desactiva y ajusta duración)
     res_patch = admin_client.patch(

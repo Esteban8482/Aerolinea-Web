@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Routes, Route, Navigate } from 'react-router-dom'
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { api } from './api'
 import CancellationsPage from './pages/CancellationsPage'
 import Header from './components/Header'
@@ -25,6 +25,7 @@ interface Session {
 }
 
 export default function App() {
+  const location = useLocation()
   const [chatEpoch, setChatEpoch] = useState(0)
   const sessionGeneration = useRef(0)
   const logoutPending = useRef(false)
@@ -109,6 +110,7 @@ export default function App() {
 
   if (loading) return <main className="page" role="status">Comprobando sesión…</main>
 
+  const rootRestricted = session.role === 'ROOT' && !['/administradores', '/perfil'].includes(location.pathname)
   return (
     <div className="app-layout">
       <Header
@@ -132,7 +134,7 @@ export default function App() {
           </button>
         </div>
       )}
-      <Routes>
+      {rootRestricted ? <Navigate to="/administradores" replace /> : <Routes>
         <Route path="/" element={session.role === 'ADMINISTRADOR' ? <Navigate to="/vuelos" replace /> : session.role === 'ROOT' ? <Navigate to="/administradores" replace /> : <HomePage session={session} />} />
         <Route path="/vuelos" element={<FlightsPage session={session} />} />
         <Route path="/noticias" element={<NewsPage session={session} />} />
@@ -169,7 +171,7 @@ export default function App() {
           path="/metodos/nueva"
           element={<AddCardPage session={session} />}
         />
-      </Routes>
+      </Routes>}
       <ChatWidget key={chatEpoch} session={session} />
     </div>
   )

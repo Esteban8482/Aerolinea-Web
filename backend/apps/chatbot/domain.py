@@ -3,7 +3,6 @@
 from django.db.models import Q
 
 from apps.flights.models import Ciudad, Ruta
-from apps.flights.options import available_city_options
 from apps.flights.serializers import FlightSearchRequestSerializer
 
 
@@ -34,20 +33,9 @@ def validate_criteria(criteria):
 
 
 def has_availability(criteria):
-    """Use the existing bookable-city selector, including class capacity and date filters."""
-    legs = [(criteria["origen_id"], criteria["destino_id"], criteria["fecha_salida"])]
+    from apps.flights.search import compatible_pair, search_flights
+
+    _, _, outbound, inbound = search_flights(validate_criteria(criteria))
     if criteria["tipo_trayecto"] == "COMPLETO":
-        legs.append((criteria["destino_id"], criteria["origen_id"], criteria["fecha_regreso"]))
-    for origin, destination, day in legs:
-        params = {
-            "side": "destination",
-            "origin_id": origin,
-            "selected_id": destination,
-            "date": day,
-            "passengers": criteria["pasajeros"],
-        }
-        if criteria["clase"]:
-            params["travel_class"] = criteria["clase"]
-        if not available_city_options(params):
-            return False
-    return True
+        return compatible_pair(outbound, inbound)
+    return bool(outbound)

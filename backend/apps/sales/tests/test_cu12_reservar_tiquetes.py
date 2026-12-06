@@ -19,7 +19,6 @@ def test_crear_reserva_nacional_exitosa(vuelo_nacional, cliente_client, cliente_
     cupos_iniciales = vuelo_nacional.cupos_disponibles_economica
 
     data = {
-        "accepted_total": str(vuelo_nacional.costo_persona_economica * 2),
         "vuelo_id": vuelo_nacional.pk,
         "clase": "ECONOMICA",
         "tipo_trayecto": "UNICO",
@@ -75,7 +74,6 @@ def test_crear_reserva_nacional_exitosa(vuelo_nacional, cliente_client, cliente_
 @pytest.mark.django_db
 def test_crear_reserva_sin_adulto_rechazada(vuelo_nacional, cliente_client):
     data = {
-        "accepted_total": str(vuelo_nacional.costo_persona_economica * 1),
         "vuelo_id": vuelo_nacional.pk,
         "clase": "ECONOMICA",
         "viajeros": [
@@ -107,7 +105,6 @@ def test_crear_reserva_sin_adulto_rechazada(vuelo_nacional, cliente_client):
 @pytest.mark.django_db
 def test_crear_reserva_viajero_duplicado_rechazada(vuelo_nacional, cliente_client):
     data = {
-        "accepted_total": str(vuelo_nacional.costo_persona_economica * 2),
         "vuelo_id": vuelo_nacional.pk,
         "clase": "ECONOMICA",
         "viajeros": [
@@ -150,7 +147,6 @@ def test_crear_reserva_viajero_duplicado_rechazada(vuelo_nacional, cliente_clien
 def test_crear_reserva_limite_tiquetes_cliente_excedido(vuelo_nacional, cliente_client):
     # Intentar reservar 6 pasajeros (máximo 5)
     data = {
-        "accepted_total": str(vuelo_nacional.costo_persona_economica * 6),
         "vuelo_id": vuelo_nacional.pk,
         "clase": "ECONOMICA",
         "viajeros": [
@@ -184,7 +180,6 @@ def test_cancelar_reserva_voluntaria_devuelve_cupos(vuelo_nacional, cliente_clie
 
     # 1. Crear reserva
     data = {
-        "accepted_total": str(vuelo_nacional.costo_persona_economica * 1),
         "vuelo_id": vuelo_nacional.pk,
         "clase": "ECONOMICA",
         "viajeros": [
@@ -251,7 +246,6 @@ def test_crear_reserva_viajero_ya_reservado_en_mismo_vuelo_rechazada(
     r1 = cliente_client.post(
         "/api/v1/sales/reservations/",
         {
-            "accepted_total": str(vuelo_nacional.costo_persona_economica * 1),
             "vuelo_id": vuelo_nacional.pk,
             "clase": "ECONOMICA",
             "viajeros": [_viajero("7101", "uno@example.com")],
@@ -264,7 +258,6 @@ def test_crear_reserva_viajero_ya_reservado_en_mismo_vuelo_rechazada(
     r2 = cliente_client.post(
         "/api/v1/sales/reservations/",
         {
-            "accepted_total": str(vuelo_nacional.costo_persona_economica * 2),
             "vuelo_id": vuelo_nacional.pk,
             "clase": "ECONOMICA",
             "viajeros": [
@@ -287,7 +280,6 @@ def test_crear_reserva_limite_cinco_tiquetes_acumulados_en_mismo_vuelo(
     r1 = cliente_client.post(
         "/api/v1/sales/reservations/",
         {
-            "accepted_total": str(vuelo_nacional.costo_persona_economica * 3),
             "vuelo_id": vuelo_nacional.pk,
             "clase": "ECONOMICA",
             "viajeros": [_viajero(f"720{i}", f"a{i}@example.com") for i in range(3)],
@@ -301,7 +293,6 @@ def test_crear_reserva_limite_cinco_tiquetes_acumulados_en_mismo_vuelo(
     r2 = cliente_client.post(
         "/api/v1/sales/reservations/",
         {
-            "accepted_total": str(vuelo_nacional.costo_persona_economica * 3),
             "vuelo_id": vuelo_nacional.pk,
             "clase": "ECONOMICA",
             "viajeros": [_viajero(f"721{i}", f"b{i}@example.com") for i in range(3)],
@@ -316,7 +307,6 @@ def test_crear_reserva_limite_cinco_tiquetes_acumulados_en_mismo_vuelo(
     r3 = cliente_client.post(
         "/api/v1/sales/reservations/",
         {
-            "accepted_total": str(vuelo_nacional.costo_persona_economica * 2),
             "vuelo_id": vuelo_nacional.pk,
             "clase": "ECONOMICA",
             "viajeros": [_viajero(f"722{i}", f"c{i}@example.com") for i in range(2)],
@@ -336,7 +326,6 @@ def test_ventana_reserva_nacional_cierra_una_hora_antes(vuelo_nacional, cliente_
     response = cliente_client.post(
         "/api/v1/sales/reservations/",
         {
-            "accepted_total": str(vuelo_nacional.costo_persona_economica * 1),
             "vuelo_id": vuelo_nacional.pk,
             "clase": "ECONOMICA",
             "viajeros": [_viajero("7301", "nacional@example.com")],
@@ -357,7 +346,6 @@ def test_ventana_reserva_internacional_cierra_tres_horas_antes(vuelo_internacion
     response = cliente_client.post(
         "/api/v1/sales/reservations/",
         {
-            "accepted_total": str(vuelo_internacional.costo_persona_economica * 1),
             "vuelo_id": vuelo_internacional.pk,
             "clase": "ECONOMICA",
             "viajeros": [_viajero("7401", "internacional@example.com")],
@@ -381,7 +369,6 @@ def test_limite_vigencia_reserva_segun_tipo_de_vuelo(
     r_nac = cliente_client.post(
         "/api/v1/sales/reservations/",
         {
-            "accepted_total": str(vuelo_nacional.costo_persona_economica * 1),
             "vuelo_id": vuelo_nacional.pk,
             "clase": "ECONOMICA",
             "viajeros": [_viajero("7501", "lim-nac@example.com")],
@@ -399,7 +386,6 @@ def test_limite_vigencia_reserva_segun_tipo_de_vuelo(
     r_int = cliente_client.post(
         "/api/v1/sales/reservations/",
         {
-            "accepted_total": str(vuelo_internacional.costo_persona_economica * 1),
             "vuelo_id": vuelo_internacional.pk,
             "clase": "ECONOMICA",
             "viajeros": [_viajero("7502", "lim-int@example.com")],
@@ -423,7 +409,6 @@ def test_command_liberar_reservas_vencidas_devuelve_cupos_e_idempotente(
     r1 = cliente_client.post(
         "/api/v1/sales/reservations/",
         {
-            "accepted_total": str(vuelo_nacional.costo_persona_economica * 2),
             "vuelo_id": vuelo_nacional.pk,
             "clase": "ECONOMICA",
             "viajeros": [
@@ -441,7 +426,6 @@ def test_command_liberar_reservas_vencidas_devuelve_cupos_e_idempotente(
     r2 = cliente_client.post(
         "/api/v1/sales/reservations/",
         {
-            "accepted_total": str(vuelo_nacional.costo_persona_economica * 1),
             "vuelo_id": vuelo_nacional.pk,
             "clase": "ECONOMICA",
             "viajeros": [_viajero("7603", "vigente@example.com")],

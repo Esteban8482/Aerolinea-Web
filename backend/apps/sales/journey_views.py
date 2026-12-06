@@ -6,12 +6,13 @@ from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema
 from rest_framework import serializers
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
-from rest_framework.views import APIView
 
 from apps.flights.models import ClaseTiquete, Promotion, Vuelo
 from apps.flights.operations import create_promotion
 from apps.flights.serializers import VueloDetalleSerializer, VueloListSerializer
 from apps.users.permissions import HasVerifiedEmail, IsAdministrator, IsClient
+from apps.users.root_access import APIView
+from apps.users.serializers import StrictSerializer
 
 from .checkin import (
     authorized_tickets,
@@ -246,7 +247,7 @@ class RelocationDecisionView(APIView):
         return Response(OfferOutput(offer).data)
 
 
-class QuoteInput(serializers.Serializer):
+class QuoteInput(StrictSerializer):
     vuelo_id = serializers.IntegerField(min_value=1, required=False)
     vuelo_regreso_id = serializers.IntegerField(min_value=1, required=False, allow_null=True)
     reserva_id = serializers.IntegerField(min_value=1, required=False)
@@ -255,6 +256,21 @@ class QuoteInput(serializers.Serializer):
     passenger_count = serializers.IntegerField(min_value=1, max_value=5, default=1)
 
     def validate(self, attrs):
+        if attrs.get("reserva_id"):
+            forbidden = set(self.initial_data) & {
+                "vuelo_id",
+                "vuelo_regreso_id",
+                "clase",
+                "tipo_trayecto",
+                "passenger_count",
+            }
+            if forbidden:
+                raise serializers.ValidationError(
+                    {field: "La cotización usa los datos de la reserva." for field in forbidden}
+                )
+            return {"reserva_id": attrs["reserva_id"]}
+        if "clase" not in self.initial_data:
+            raise serializers.ValidationError({"clase": "Selecciona la clase para cotizar."})
         if not attrs.get("vuelo_id") and not attrs.get("reserva_id"):
             raise serializers.ValidationError("Indica vuelo_id o reserva_id.")
         return attrs
@@ -277,8 +293,10 @@ class QuoteView(APIView):
         data = QuoteInput(data=request.data)
         data.is_valid(raise_exception=True)
         values = dict(data.validated_data)
-        count = values.pop("passenger_count")
-        return Response(quote_purchase(request.user, viajeros_data=[{}] * count, **values))
+        count = values.pop("passenger_count", None)
+        return Response(
+            quote_purchase(request.user, viajeros_data=[{}] * count if count else None, **values)
+        )
 
 
 class CompleteFlightView(APIView):

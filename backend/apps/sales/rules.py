@@ -3,12 +3,14 @@
 from datetime import date
 from decimal import Decimal
 
+from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
 
 from apps.flights.models import ClaseTiquete, EstadoVuelo
 from apps.users.models import User
+from apps.users.validators import document_id, traveler_data
 
 from .errors import (
     AdultPassengerRequired,
@@ -32,6 +34,12 @@ def client_required(actor, *, require_verified=True):
 
 
 def administrator_required(actor):
+    if actor and actor.is_authenticated:
+        query = User.objects.filter(pk=actor.pk, role=User.Role.ADMINISTRADOR, is_active=True)
+        if transaction.get_connection().in_atomic_block:
+            query = query.select_for_update()
+        if not query.exists():
+            raise PermissionDenied()
     if (
         not actor
         or not actor.is_authenticated
@@ -55,6 +63,7 @@ def money(value):
             not result.is_finite()
             or result <= 0
             or result >= Decimal("1000000000000")
+            or result.as_tuple().exponent < -2
             or result != result.quantize(Decimal(".01"))
         ):
             raise ValueError
@@ -66,9 +75,7 @@ def money(value):
 
 
 def identity(data):
-    return str(data.get("tipo_documento", "CC")).strip().upper(), str(
-        data["documento"]
-    ).strip().upper()
+    return str(data.get("tipo_documento", "CC")).strip().upper(), document_id(data["documento"])
 
 
 def itinerary(flights, trip, now):
@@ -105,6 +112,8 @@ def itinerary(flights, trip, now):
 def travelers(data, flights, actor, now, exclude_reservation=None):
     if not 1 <= len(data) <= 5:
         raise TicketLimitExceeded()
+    for index, item in enumerate(data):
+        data[index] = traveler_data(item)
     identities = [identity(item) for item in data]
     if len(set(identities)) != len(identities):
         raise DuplicatePassengerInFlight()
@@ -174,3 +183,9 @@ def capacity_field(clase):
         if clase == ClaseTiquete.PRIMERA_CLASE
         else "cupos_disponibles_economica"
     )
+
+
+def model_money(value, model, field):
+    value = money(value)
+    model._meta.get_field(field).clean(value, None)
+    return value

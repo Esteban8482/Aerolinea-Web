@@ -5,12 +5,12 @@ from rest_framework import status
 from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
-from rest_framework.views import APIView
 
 from apps.users.limits import request_origin
 from apps.users.permissions import IsAdministrator
+from apps.users.root_access import APIView
 
-from .errors import DuplicateRoute, FlightNotFound
+from .errors import FlightNotFound
 from .models import Ciudad, EstadoVuelo, Ruta, Vuelo
 from .serializers import (
     CancelarVueloSerializer,
@@ -25,7 +25,7 @@ from .serializers import (
     VueloDetalleSerializer,
     VueloListSerializer,
 )
-from .services import cancelar_vuelo, crear_ruta, editar_vuelo, programar_vuelo
+from .services import actualizar_ruta, cancelar_vuelo, crear_ruta, editar_vuelo, programar_vuelo
 
 
 class CitiesView(APIView):
@@ -35,11 +35,7 @@ class CitiesView(APIView):
     def get(self, request):
         todos = request.query_params.get("todos") == "1"
         queryset = Ciudad.objects.all().order_by("nombre")
-        if not (
-            todos
-            and request.user.is_authenticated
-            and request.user.role in ("ADMINISTRADOR", "ROOT")
-        ):
+        if not (todos and request.user.is_authenticated and request.user.role == "ADMINISTRADOR"):
             queryset = queryset.filter(activa=True)
         return Response(CiudadSerializer(queryset, many=True).data)
 
@@ -58,11 +54,7 @@ class RoutesView(APIView):
             .select_related("origen", "destino")
             .order_by("origen__nombre", "destino__nombre")
         )
-        if not (
-            todos
-            and request.user.is_authenticated
-            and request.user.role in ("ADMINISTRADOR", "ROOT")
-        ):
+        if not (todos and request.user.is_authenticated and request.user.role == "ADMINISTRADOR"):
             queryset = queryset.filter(activa=True)
         return Response(RutaSerializer(queryset, many=True).data)
 
@@ -76,24 +68,15 @@ class RoutesView(APIView):
         duracion_min = serializer.validated_data["duracion_min"]
         activa = serializer.validated_data.get("activa", True)
 
-        try:
-            ruta = crear_ruta(
-                origen_id=origen_id,
-                destino_id=destino_id,
-                tipo_vuelo=tipo_vuelo,
-                duracion_min=duracion_min,
-            )
-            if not activa:
-                ruta.activa = False
-                ruta.save(update_fields=["activa"])
-            return Response(RutaSerializer(ruta).data, status=status.HTTP_201_CREATED)
-        except DuplicateRoute:
-            ruta = Ruta.objects.get(origen_id=origen_id, destino_id=destino_id)
-            ruta.tipo_vuelo = tipo_vuelo
-            ruta.duracion_min = duracion_min
-            ruta.activa = activa
-            ruta.save()
-            return Response(RutaSerializer(ruta).data, status=status.HTTP_200_OK)
+        ruta = crear_ruta(
+            origen_id=origen_id,
+            destino_id=destino_id,
+            tipo_vuelo=tipo_vuelo,
+            duracion_min=duracion_min,
+            actor=request.user,
+            activa=activa,
+        )
+        return Response(RutaSerializer(ruta).data, status=status.HTTP_201_CREATED)
 
 
 class RouteDetailView(APIView):
@@ -101,20 +84,10 @@ class RouteDetailView(APIView):
 
     @extend_schema(request=RutaUpdateSerializer, responses={200: RutaSerializer})
     def patch(self, request, pk):
-        try:
-            ruta = Ruta.objects.select_related("origen", "destino").get(pk=pk)
-        except Ruta.DoesNotExist:
-            return Response(
-                {"code": "route_not_found", "message": "Ruta no encontrada en el catálogo."},
-                status=status.HTTP_404_NOT_FOUND,
-            )
-
         serializer = RutaUpdateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        for field, value in serializer.validated_data.items():
-            setattr(ruta, field, value)
-        ruta.save()
-        return Response(RutaSerializer(ruta).data, status=status.HTTP_200_OK)
+        ruta = actualizar_ruta(actor=request.user, ruta_id=pk, data=serializer.validated_data)
+        return Response(RutaSerializer(ruta).data)
 
 
 class FlightsView(APIView):
@@ -224,146 +197,12 @@ class FlightSearchView(APIView):
     permission_classes = [AllowAny]
 
     def _execute_search(self, request, params):
-        serializer = FlightSearchRequestSerializer(data=params)
-        serializer.is_valid(raise_exception=True)
-        data = serializer.validated_data
+        from .search import search_flights
 
-        now = timezone.now()
-        base_qs = Vuelo.objects.filter(
-            estado=EstadoVuelo.PROGRAMADO,
-            salida_utc__gt=now,
-            ruta__activa=True,
-            ruta__origen__activa=True,
-            ruta__destino__activa=True,
-        ).select_related("ruta__origen", "ruta__destino")
-
+        data, now, vuelos_ida, vuelos_regreso = search_flights(params)
         pasajeros = data.get("pasajeros", 1)
         clase = data.get("clase", "")
-        tipo_vuelo = data.get("tipo_vuelo", "")
-        precio_min = data.get("precio_min")
-        precio_max = data.get("precio_max")
-        orden = data.get("orden", "salida_asc")
-
-        def filtrar_qs(qs, orig_id, orig_str, dest_id, dest_str, f_salida):
-            if orig_id:
-                qs = qs.filter(ruta__origen_id=orig_id)
-            elif orig_str:
-                qs = qs.filter(ruta__origen__nombre__icontains=orig_str)
-
-            if dest_id:
-                qs = qs.filter(ruta__destino_id=dest_id)
-            elif dest_str:
-                qs = qs.filter(ruta__destino__nombre__icontains=dest_str)
-
-            if f_salida:
-                qs = qs.filter(fecha_salida=f_salida)
-
-            if tipo_vuelo:
-                qs = qs.filter(tipo_vuelo=tipo_vuelo)
-
-            if clase == "PRIMERA_CLASE":
-                qs = qs.filter(cupos_disponibles_primera__gte=pasajeros)
-
-            elif clase == "ECONOMICA":
-                qs = qs.filter(cupos_disponibles_economica__gte=pasajeros)
-
-            else:
-                qs = qs.filter(
-                    Q(cupos_disponibles_economica__gte=pasajeros)
-                    | Q(cupos_disponibles_primera__gte=pasajeros)
-                )
-
-            from apps.sales.services import resolver_precio_vigente
-
-            applicable = []
-            for flight in qs:
-                candidates = []
-                if clase:
-                    candidates = [clase]
-                else:
-                    candidates = [
-                        c
-                        for c in ("ECONOMICA", "PRIMERA_CLASE")
-                        if (
-                            flight.cupos_disponibles_primera
-                            if c == "PRIMERA_CLASE"
-                            else flight.cupos_disponibles_economica
-                        )
-                        >= pasajeros
-                    ]
-
-                eligible = []
-                for candidate in candidates:
-                    capacity = (
-                        flight.cupos_disponibles_primera
-                        if candidate == "PRIMERA_CLASE"
-                        else flight.cupos_disponibles_economica
-                    )
-                    if capacity < pasajeros:
-                        continue
-                    fare = resolver_precio_vigente(flight, candidate, now)
-                    eligible.append((candidate, fare))
-
-                if not eligible:
-                    continue
-                candidate, fare = min(
-                    eligible,
-                    key=lambda item: (item[1], item[0]),
-                )
-                if precio_min is not None and fare < precio_min:
-                    continue
-                if precio_max is not None and fare > precio_max:
-                    continue
-                applicable.append((flight, candidate, fare))
-
-            reverse_price = orden == "precio_desc"
-            reverse_time = orden == "salida_desc"
-            if orden in ("precio_asc", "precio_desc"):
-                applicable.sort(key=lambda item: (item[0].salida_utc, item[0].pk))
-                applicable.sort(
-                    key=lambda item: item[2],
-                    reverse=reverse_price,
-                )
-            else:
-                applicable.sort(
-                    key=lambda item: (
-                        item[0].salida_utc,
-                        item[2],
-                        item[0].pk,
-                    ),
-                    reverse=reverse_time,
-                )
-            return [item[0] for item in applicable]
-
-        vuelos_ida = filtrar_qs(
-            base_qs,
-            orig_id=data.get("origen_id"),
-            orig_str=data.get("origen"),
-            dest_id=data.get("destino_id"),
-            dest_str=data.get("destino"),
-            f_salida=data.get("fecha_salida"),
-        )
-
-        vuelos_regreso = []
         tipo_trayecto = data.get("tipo_trayecto", "UNICO")
-        if tipo_trayecto == "COMPLETO":
-            vuelos_regreso = filtrar_qs(
-                base_qs,
-                orig_id=data.get("destino_id"),
-                orig_str=data.get("destino"),
-                dest_id=data.get("origen_id"),
-                dest_str=data.get("origen"),
-                f_salida=data.get("fecha_regreso"),
-            )
-            selected_outbound_id = data.get("selected_outbound_id")
-            if selected_outbound_id:
-                outbound = Vuelo.objects.filter(pk=selected_outbound_id).first()
-                if outbound:
-                    vuelos_regreso = [
-                        flight
-                        for flight in vuelos_regreso
-                        if flight.salida_utc > outbound.llegada_utc
-                    ]
 
         # Historial de búsqueda si autenticado como CLIENTE (RF-BSQ-09 / RF-REC-01)
         if (

@@ -74,7 +74,12 @@ def test_price_rollback(cliente_con_billetera, vuelo_nacional, passenger):
 
 
 def test_purchase_api_idempotency(cliente_client, vuelo_nacional, passenger):
-    payload = dict(vuelo_id=vuelo_nacional.pk, viajeros=[passenger], accepted_total="150000.00")
+    payload = dict(
+        vuelo_id=vuelo_nacional.pk,
+        clase="ECONOMICA",
+        viajeros=[passenger],
+        accepted_total="150000.00",
+    )
     first = cliente_client.post(
         "/api/v1/sales/purchases/", payload, format="json", HTTP_IDEMPOTENCY_KEY="purchase-1"
     )
@@ -389,7 +394,7 @@ def test_quote_and_discount_accepted_total(
     with patch("django.utils.timezone.now", return_value=start):
         quote = cliente_client.post(
             "/api/v1/sales/quote/",
-            {"vuelo_id": vuelo_nacional.pk, "passenger_count": 1},
+            {"vuelo_id": vuelo_nacional.pk, "clase": "ECONOMICA", "passenger_count": 1},
             format="json",
         )
         assert quote.status_code == 200, quote.data
@@ -716,7 +721,12 @@ def test_guest_cannot_confirm_another_traveler_in_same_locator(
 def test_required_operation_key(cliente_client, vuelo_nacional, passenger):
     response = cliente_client.post(
         "/api/v1/sales/purchases/",
-        dict(vuelo_id=vuelo_nacional.pk, viajeros=[passenger], accepted_total="150000"),
+        dict(
+            vuelo_id=vuelo_nacional.pk,
+            clase="ECONOMICA",
+            viajeros=[passenger],
+            accepted_total="150000",
+        ),
         format="json",
     )
     assert response.status_code == 400

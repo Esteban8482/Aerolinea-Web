@@ -803,6 +803,7 @@ This register retains historical issues and marks those resolved by DEC-23–26.
 | **P-05 — resolved for HU-011 by DEC-29** | Resueltos segundo factor y límites de retiro en `iteracion-04` (OTP de 6 dígitos por correo, vigencia 10 min, máx. 5 intentos, mínimo `1000.00 COP` y tope igual al saldo disponible). | DEC-16..22 y DEC-29 cubren controles de HU-007/008/009/010/011. | Seguridad, billetera, perfil. |
 | **P-06 — resolved by DEC-30** | Ida y regreso internacional frente a rutas autorizadas. | DEC-30 habilita las 25 rutas inversas (`Madrid/Londres/NY/Buenos Aires/Miami -> Pereira/Bogotá/Medellín/Cali/Cartagena`) para soportar el trayecto completo internacional del enunciado. | Rutas, búsqueda y compra internacional. |
 | **P-07** | Rama/PR para tareas técnicas o documentación transversal sin HU propia. | Registrar una convención explícita en S8, manteniendo revisión y squash. No crear historias ficticias. | Integración y todo el equipo. |
+| **P-08 — open** | Deposits can consume refund storage headroom. | Decide the approved headroom/settlement policy; retain atomic controlled failure without new ceilings or wider storage. See [reproducer](backend/FINAL_INTEGRITY_REVIEW.md#unresolved-financial-decision-refund-headroom). | Wallet funding, cancellation and refunds. |
 
 **P-02 — Base del modelo resuelta (16 de octubre de 2026; DEC-15):** se aprobó que root use su ID para iniciar sesión y no requiera correo ni datos personales; clientes y administradores usan un correo obligatorio, único sin distinguir mayúsculas. `ROOT` es un rol de negocio independiente de `is_staff` e `is_superuser`. Esta decisión no define permisos financieros ni cambia los flujos de las HU.
 
@@ -1018,3 +1019,31 @@ salvo el chatbot HU-021):
   autorizados para soportar el trayecto completo internacional del enunciado.
 - **HU-021 (Chatbot de apoyo):** queda explícitamente excluida de esta entrega por indicación
   del usuario. Contratos y verificación en [iteracion-04](backend/iteracion-04.md).
+
+## Final integrity decisions — 2026-12-06
+
+Provenance: explicit user implementation request on `deploy/render`, reference `59e4985`.
+These decisions supersede only the affected earlier behavior; no team/professor approval
+or production acceptance is attributed.
+
+- **DEC-31 — ROOT and administrator lifecycle:** ROOT is restricted to its own identity/session/
+  security and administrator management (health checks preserved). Commercial, operational,
+  guest-token and unrelated profile/registration capabilities are denied in backend and React.
+  Administrators use logical deactivation/reactivation, locked role/status revalidation,
+  transactional access revocation and administration audit. Supplied phone is retained; no
+  new administrator wallet is created. Historical noncustomer wallets are audited, not deleted.
+- **DEC-32 — Semantic and commercial integrity:** shared calendar-correct birth ages are
+  18–120 for customers/supplied administrator dates and 0–120 for travelers; adult companion
+  rules still apply to each departure. Personal information and money are validated in
+  shared domain helpers. Decimal price ordering replaces string comparison. Duplicate route
+  creation returns conflict; route mutations share inventory transactions and cannot close
+  over live reservations. Direct purchase/quote cabin selection is explicit; conversion uses
+  reservation data and rejects conflicting fields. Paid price/history and existing financial
+  and time limits are preserved. Chatbot round trips require compatible UTC flight pairs.
+- **P-08 — Refund storage headroom:** valid deposits can consume room required for later
+  refunds in the existing wallet field. Refund failure is controlled and atomically leaves
+  the ticket/payment unresolved; no wider storage or new discretionary ceiling is approved.
+  The exact reproducer and required business decision are in
+  [the integrity report](backend/FINAL_INTEGRITY_REVIEW.md#unresolved-financial-decision-refund-headroom).
+
+[Current contracts, audit command, verification and limitations](backend/FINAL_INTEGRITY_REVIEW.md).

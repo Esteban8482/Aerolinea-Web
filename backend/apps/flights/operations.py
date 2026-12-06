@@ -16,7 +16,12 @@ from apps.sales.models import (
     Reserva,
     Tiquete,
 )
-from apps.sales.rules import administrator_required, capacity_field, client_required, money
+from apps.sales.rules import (
+    administrator_required,
+    capacity_field,
+    client_required,
+    model_money,
+)
 from apps.sales.services import (
     _change_capacity,
     _refund_ticket,
@@ -57,7 +62,13 @@ def propagate_edit(flight, changes, actor):
         reservation.save(update_fields=["limite_vigencia"])
         if expired_before or reservation.limite_vigencia <= now:
             _release(reservation, EstadoReserva.VENCIDA)
-        elif len(legs) > 1 and legs[1].salida_utc <= legs[0].llegada_utc:
+        elif (len(legs) > 1 and legs[1].salida_utc <= legs[0].llegada_utc) or any(
+            not any(
+                rv.viajero.es_mayor_de_edad(leg.fecha_salida)
+                for rv in reservation.viajeros_reserva.select_related("viajero")
+            )
+            for leg in legs
+        ):
             # Release the entire unpaid itinerary and explicitly notify; never silently move a leg.
             _release(reservation, EstadoReserva.CANCELADA)
             notify(
@@ -113,7 +124,7 @@ def create_promotion(actor, flight_id, clase, price, starts_at, ends_at):
     if flight is None:
         raise NotFound()
     now = timezone.now()
-    price = money(price)
+    price = model_money(price, Promotion, "price")
     if timezone.is_naive(starts_at) or timezone.is_naive(ends_at):
         raise ValidationError("Indica vigencia con zona horaria explícita.")
     base = (

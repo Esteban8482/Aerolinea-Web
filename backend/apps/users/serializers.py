@@ -1,5 +1,4 @@
 from collections.abc import Mapping
-from datetime import date
 
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
@@ -11,6 +10,7 @@ from .images import sanitize_profile_image
 from .models import User
 from .password_check import validate_account_password
 from .policy import current_registration_policy
+from .validators import birth_date, clean_text, document_id, personal_name, phone_number
 
 DISPOSABLE_EMAIL_DOMAINS = {
     "mailinator.com",
@@ -30,6 +30,27 @@ class StrictSerializer(serializers.Serializer):
     def to_internal_value(self, data):
         if not isinstance(data, Mapping):
             return super().to_internal_value(data)
+        personal_fields = {
+            "first_name",
+            "last_name",
+            "document_number",
+            "phone",
+            "nombres",
+            "apellidos",
+            "documento",
+            "telefono",
+            "nombre_contacto",
+            "telefono_contacto",
+            "cardholder_first_name",
+            "cardholder_last_name",
+            "titular",
+        }
+        for key in set(data) & personal_fields:
+            if isinstance(data[key], str):
+                try:
+                    clean_text(data[key], optional=True)
+                except DjangoValidationError as exc:
+                    raise serializers.ValidationError({key: exc.messages}) from None
         unexpected = set(data) - set(self.fields)
         if unexpected:
             raise serializers.ValidationError(
@@ -41,9 +62,9 @@ class StrictSerializer(serializers.Serializer):
 class RegistrationSerializer(StrictSerializer):
     email = serializers.EmailField(max_length=254)
     username = serializers.CharField(max_length=40)
-    first_name = serializers.CharField(max_length=150)
-    last_name = serializers.CharField(max_length=150)
-    document_number = serializers.CharField(max_length=20)
+    first_name = serializers.CharField(validators=[personal_name], max_length=150)
+    last_name = serializers.CharField(validators=[personal_name], max_length=150)
+    document_number = serializers.CharField(validators=[document_id], max_length=20)
     document_type = CatalogueCodeField("document_type", max_length=20)
     birth_date = serializers.DateField()
     birth_place = serializers.CharField(read_only=True)
@@ -62,15 +83,13 @@ class RegistrationSerializer(StrictSerializer):
     MAX_AGE_YEARS = 120
 
     def validate_birth_date(self, value):
-        today = date.today()
-        if value > today:
-            raise serializers.ValidationError("La fecha de nacimiento no puede ser futura.")
-        age = today.year - value.year - ((today.month, today.day) < (value.month, value.day))
-        if age < self.MIN_AGE_YEARS:
-            raise serializers.ValidationError("No supera la edad minima para registrarse.")
-        if age > self.MAX_AGE_YEARS:
-            raise serializers.ValidationError("La fecha de nacimiento no es plausible.")
-        return value
+        return birth_date(value, minimum=18)
+
+    def validate_phone(self, value):
+        return phone_number(value, optional=True)
+
+    def validate_document_number(self, value):
+        return document_id(value)
 
     def validate_email(self, value):
         value = value.strip().lower()
@@ -193,10 +212,16 @@ class ProfileSerializer(serializers.Serializer):
 
 
 class ProfileUpdateSerializer(StrictSerializer):
+    def validate_phone(self, value):
+        return phone_number(value, optional=True)
+
+    def validate_document_number(self, value):
+        return document_id(value)
+
     username = serializers.CharField(max_length=40, required=False)
-    first_name = serializers.CharField(max_length=150, required=False)
-    last_name = serializers.CharField(max_length=150, required=False)
-    document_number = serializers.CharField(max_length=20, required=False)
+    first_name = serializers.CharField(validators=[personal_name], max_length=150, required=False)
+    last_name = serializers.CharField(validators=[personal_name], max_length=150, required=False)
+    document_number = serializers.CharField(validators=[document_id], max_length=20, required=False)
     document_type = CatalogueCodeField("document_type", max_length=20, required=False)
     birth_date = serializers.DateField(required=False)
     birth_city_id = serializers.PrimaryKeyRelatedField(
@@ -213,15 +238,7 @@ class ProfileUpdateSerializer(StrictSerializer):
     MAX_AGE_YEARS = 120
 
     def validate_birth_date(self, value):
-        today = date.today()
-        if value > today:
-            raise serializers.ValidationError("La fecha de nacimiento no puede ser futura.")
-        age = today.year - value.year - ((today.month, today.day) < (value.month, value.day))
-        if age < self.MIN_AGE_YEARS:
-            raise serializers.ValidationError("No supera la edad minima para registrarse.")
-        if age > self.MAX_AGE_YEARS:
-            raise serializers.ValidationError("La fecha de nacimiento no es plausible.")
-        return value
+        return birth_date(value, minimum=18)
 
     def validate_image(self, value):
         return sanitize_profile_image(value)

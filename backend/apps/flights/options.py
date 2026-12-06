@@ -6,9 +6,9 @@ from drf_spectacular.utils import extend_schema
 from rest_framework import serializers
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import AllowAny
-from rest_framework.views import APIView
 
 from apps.reference.catalogue import normalized
+from apps.users.root_access import APIView
 
 from .models import Ciudad, ClaseTiquete, EstadoVuelo, Vuelo
 

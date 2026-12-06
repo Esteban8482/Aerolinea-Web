@@ -1,10 +1,12 @@
-from django.utils import timezone
+from django.core.exceptions import ValidationError as DjangoValidationError
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from apps.flights.models import ClaseTiquete
 from apps.flights.serializers import SillaSerializer, VueloListSerializer
 from apps.reference.serializers import CatalogueCodeField
+from apps.users.serializers import StrictSerializer
+from apps.users.validators import traveler_data
 
 from .models import (
     Compra,
@@ -16,7 +18,7 @@ from .models import (
 )
 
 
-class ViajeroInputSerializer(serializers.Serializer):
+class ViajeroInputSerializer(StrictSerializer):
     documento = serializers.CharField(max_length=30)
     tipo_documento = CatalogueCodeField(
         "document_type", max_length=20, default="CC", required=False
@@ -30,10 +32,11 @@ class ViajeroInputSerializer(serializers.Serializer):
     nombre_contacto = serializers.CharField(max_length=100)
     telefono_contacto = serializers.CharField(max_length=30)
 
-    def validate_fecha_nacimiento(self, value):
-        if value > timezone.localdate():
-            raise serializers.ValidationError("La fecha de nacimiento no puede estar en el futuro.")
-        return value
+    def validate(self, attrs):
+        try:
+            return traveler_data(attrs)
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError(exc.message_dict) from None
 
 
 class ViajeroSerializer(serializers.ModelSerializer):
@@ -54,7 +57,7 @@ class ViajeroSerializer(serializers.ModelSerializer):
         ]
 
 
-class CrearReservaSerializer(serializers.Serializer):
+class CrearReservaSerializer(StrictSerializer):
     vuelo_id = serializers.IntegerField(min_value=1)
     clase = serializers.ChoiceField(choices=ClaseTiquete.choices, default=ClaseTiquete.ECONOMICA)
     tipo_trayecto = serializers.ChoiceField(
@@ -94,7 +97,7 @@ class ReservaDetailSerializer(serializers.ModelSerializer):
         return [ViajeroSerializer(rv.viajero).data for rv in rvs]
 
 
-class ComprarTiquetesSerializer(serializers.Serializer):
+class ComprarTiquetesSerializer(StrictSerializer):
     accepted_total = serializers.DecimalField(max_digits=14, decimal_places=2, min_value=0)
     vuelo_id = serializers.IntegerField(min_value=1, required=False, allow_null=True)
     clase = serializers.ChoiceField(
@@ -109,10 +112,31 @@ class ComprarTiquetesSerializer(serializers.Serializer):
 
     def validate(self, attrs):
         reserva_id = attrs.get("reserva_id")
+        if reserva_id:
+            forbidden = set(self.initial_data) & {
+                "vuelo_id",
+                "vuelo_regreso_id",
+                "clase",
+                "tipo_trayecto",
+                "viajeros",
+            }
+            if forbidden:
+                raise serializers.ValidationError(
+                    {field: "La conversión usa los datos de la reserva." for field in forbidden}
+                )
+            return {
+                key: value
+                for key, value in attrs.items()
+                if key in {"reserva_id", "accepted_total"}
+            }
         viajeros = attrs.get("viajeros")
         vuelo_id = attrs.get("vuelo_id")
 
         if not reserva_id:
+            if "clase" not in self.initial_data:
+                raise serializers.ValidationError(
+                    {"clase": "Selecciona la clase para la compra directa."}
+                )
             if not vuelo_id:
                 raise serializers.ValidationError(
                     "Debes indicar un vuelo_id si no proporcionas una reserva_id."

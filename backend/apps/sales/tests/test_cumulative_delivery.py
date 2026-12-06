@@ -145,7 +145,12 @@ def test_registered_customer_funds_reserves_buys_cancels_and_checks_in(
     # New direct purchase, using the same now-released seat inventory and original funds.
     direct = client.post(
         BASE + "sales/purchases/",
-        {"vuelo_id": flight_id, "viajeros": [traveler()], "accepted_total": "150000.00"},
+        {
+            "vuelo_id": flight_id,
+            "clase": "ECONOMICA",
+            "viajeros": [traveler()],
+            "accepted_total": "150000.00",
+        },
         format="json",
         HTTP_IDEMPOTENCY_KEY="direct",
     )

@@ -5,9 +5,9 @@ from rest_framework.exceptions import ParseError
 from rest_framework.parsers import JSONParser
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
-from rest_framework.views import APIView
 
 from apps.users.limits import consume_limit, request_origin
+from apps.users.root_access import APIView
 from apps.users.views import CSRF_HEADER
 
 from .constants import CHATBOT_SESSION_KEY

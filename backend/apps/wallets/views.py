@@ -4,10 +4,10 @@ from rest_framework.generics import get_object_or_404
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
-from rest_framework.views import APIView
 
 from apps.users.limits import consume_limit, request_origin
 from apps.users.permissions import CanUseWallet
+from apps.users.root_access import APIView
 
 from .models import PaymentMethod, Wallet
 from .payment_services import (

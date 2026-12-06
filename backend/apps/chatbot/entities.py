@@ -123,7 +123,7 @@ def extract(text, catalogue, pending=None, today=None):
     today = today or today_for()
     # Stop at prepositions, dates and commercial slots, regardless of sentence order.
     boundary = (
-        "(?=\\s+(?:a|hacia|desde|de|el|para|en|solo|ida|somos|con|regreso|v"
+        "(?=\\s+(?:o|mejor|pero|a|hacia|desde|de|el|para|en|solo|ida|somos|con|regreso|v"
         "uelta|dos|tres|cuatro|cinco|\\d)\\b|$)"
     )
     for field, pattern in [
@@ -137,6 +137,13 @@ def extract(text, catalogue, pending=None, today=None):
     ]:
         match = re.search(pattern + r"([a-z]+(?:\s+[a-z]+){0,4}?)" + boundary, text)
         candidate = match.group(1) if match else None
+        explicit = list(re.finditer(pattern + r"([a-z]+(?:\s+[a-z]+){0,4}?)" + boundary, text))[:4]
+        resolved = [resolve_city(item.group(1), catalogue) for item in explicit]
+        explicit_ids = {items[0].pk for items in resolved if len(items) == 1}
+        if len(explicit_ids) > 1:
+            errors[field] = "Indicaste ciudades diferentes para el mismo campo. ¿Cuál deseas usar?"
+            choices[field] = [city for city in catalogue if city.pk in explicit_ids][:5]
+            continue
         if (
             pending == field
             and candidate is None
@@ -225,4 +232,12 @@ def extract(text, catalogue, pending=None, today=None):
         values["clase"] = "ECONOMICA"
     elif re.search(r"\b(?:cualquier clase|sin preferencia|sin restriccion)\b", text):
         values["clase"] = None
+    if re.search(r"\b(?:economica|turista)\b", text) and re.search(r"\bprimera(?: clase)?\b", text):
+        values.pop("clase", None)
+        errors["clase"] = "Indicaste dos clases. Elige económica, primera clase o cualquier clase."
+    if re.search(r"\bsolo ida\b", text) and re.search(
+        r"\bida y (?:vuelta|regreso|retorno)\b", text
+    ):
+        values.pop("tipo_trayecto", None)
+        errors["tipo_trayecto"] = "Indicaste dos tipos de trayecto. ¿Solo ida o ida y regreso?"
     return values, errors, choices

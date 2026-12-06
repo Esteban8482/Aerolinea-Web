@@ -221,12 +221,10 @@ def _original_ticket_id(ticket):
 
 
 def resolve_incompatible_schedule(flight, purchase, actor):
-    if purchase.tipo_trayecto != "COMPLETO":
-        return
     current = list(
         purchase.tiquetes.filter(
             estado__in=[EstadoTiquete.ACTIVO, EstadoTiquete.PENDIENTE_RESOLUCION]
-        ).select_related("vuelo")
+        ).select_related("vuelo", "viajero")
     )
     affected = [t for t in current if t.vuelo_id == flight.pk and t.estado == EstadoTiquete.ACTIVO]
 
@@ -235,7 +233,10 @@ def resolve_incompatible_schedule(flight, purchase, actor):
             return flight.llegada_utc >= other.vuelo.salida_utc
         return other.vuelo.llegada_utc >= flight.salida_utc
 
-    if not any(
+    no_adult = bool(affected) and not any(
+        t.viajero.es_mayor_de_edad(flight.fecha_salida) for t in affected
+    )
+    if not no_adult and not any(
         incompatible(t, other)
         for t in affected
         for other in current

@@ -2,9 +2,9 @@ from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
-from rest_framework.views import APIView
 
 from apps.users.limits import consume_limit, request_origin
+from apps.users.root_access import APIView
 
 from .models import Conversation
 from .serializers import (

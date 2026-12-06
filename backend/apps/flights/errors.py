@@ -62,6 +62,6 @@ class RefundFailed(APIException):
 
 
 class DuplicateRoute(APIException):
-    status_code = 400
+    status_code = 409
     default_code = "duplicate_route"
     default_detail = "Ya existe una ruta registrada entre estas ciudades."

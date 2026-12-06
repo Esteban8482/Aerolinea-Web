@@ -4,7 +4,9 @@ from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 from rest_framework.permissions import AllowAny
 
 from apps.users.administration_views import (
+    AdministratorDetailView,
     AdministratorPasswordChangeView,
+    AdministratorStatusView,
     AdministratorsView,
     RootPasswordView,
 )
@@ -29,6 +31,10 @@ from apps.users.views import (
 from config.views import HealthCheckView
 
 urlpatterns = [
+    path("api/v1/users/administrators/<int:pk>/", AdministratorDetailView.as_view()),
+    path(
+        "api/v1/users/administrators/<int:pk>/<str:operation>/", AdministratorStatusView.as_view()
+    ),
     path("api/v1/chatbot/", include("apps.chatbot.urls")),
     path("api/v1/reference/", include("apps.reference.urls")),
     path("api/v1/users/administrators/", AdministratorsView.as_view(), name="administrators"),

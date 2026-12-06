@@ -1,0 +1,33 @@
+{
+  "results": [
+    {
+      "width": 1440,
+      "status": "pass",
+      "checks": [
+        "direct-route isolation",
+        "navigation",
+        "edit",
+        "confirmed deactivation",
+        "reactivation",
+        "own security",
+        "logout control",
+        "no chatbot"
+      ]
+    },
+    {
+      "width": 390,
+      "status": "pass",
+      "checks": [
+        "direct-route isolation",
+        "navigation",
+        "edit",
+        "confirmed deactivation",
+        "reactivation",
+        "own security",
+        "logout control",
+        "no chatbot"
+      ]
+    }
+  ],
+  "pageErrors": []
+}

@@ -74,6 +74,8 @@ def request_link(locator, document_type, document, email):
 
 
 def authorized_tickets(actor=None, token=None):
+    if actor and actor.is_authenticated and actor.role == "ROOT":
+        raise PermissionDenied()
     if token:
         access = GuestAccess.objects.filter(
             token_digest=digest(token), revoked_at__isnull=True

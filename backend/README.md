@@ -391,3 +391,6 @@ para que cargue la configuración. No confundir salida local de consola con entr
 
 The deterministic Spanish chatbot, API, navigation integration, security policies and actual
 verification evidence are documented in [HU-021](../docs/backend/HU-021.md).
+
+Final ROOT isolation, administrator lifecycle, semantic validation, API changes and integrity
+audit evidence: [Final integrity review](../docs/backend/FINAL_INTEGRITY_REVIEW.md).

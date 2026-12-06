@@ -2,11 +2,11 @@ from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_sche
 from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
-from rest_framework.views import APIView
 
 from apps.flights.models import Silla
 from apps.flights.serializers import SillaSerializer
 from apps.users.permissions import HasVerifiedEmail, IsClient
+from apps.users.root_access import APIView
 
 from .idempotency import execute
 from .models import Compra, HistorialBusqueda, Reserva

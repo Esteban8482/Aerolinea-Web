@@ -45,7 +45,12 @@ VALID = {
 )
 def test_nested_passenger_error(serializer, field, value):
     data = serializer(
-        data={"vuelo_id": 1, "accepted_total": "1.00", "viajeros": [VALID, {**VALID, field: value}]}
+        data={
+            "vuelo_id": 1,
+            "clase": "ECONOMICA",
+            **({"accepted_total": "1.00"} if serializer == ComprarTiquetesSerializer else {}),
+            "viajeros": [VALID, {**VALID, field: value}],
+        }
     )
     assert not data.is_valid()
     assert 0 not in data.errors["viajeros"]
@@ -58,7 +63,8 @@ def test_accepts_emergency_contact_for_each_passenger(serializer):
     data = serializer(
         data={
             "vuelo_id": 1,
-            "accepted_total": "1.00",
+            "clase": "ECONOMICA",
+            **({"accepted_total": "1.00"} if serializer == ComprarTiquetesSerializer else {}),
             "viajeros": [VALID, {**VALID, "documento": "REGRESION-002"}],
         }
     )

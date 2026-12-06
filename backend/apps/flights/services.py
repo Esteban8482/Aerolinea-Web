@@ -7,7 +7,7 @@ from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
 from apps.sales.locking import inventory_transaction
-from apps.sales.rules import administrator_required, money
+from apps.sales.rules import administrator_required, model_money
 
 from .errors import (
     DepartureInPast,
@@ -114,8 +114,10 @@ def programar_vuelo(
 
     administrator_required(actor)
     try:
-        costo_persona_economica = money(costo_persona_economica)
-        costo_persona_primera = money(costo_persona_primera)
+        costo_persona_economica = model_money(
+            costo_persona_economica, Vuelo, "costo_persona_economica"
+        )
+        costo_persona_primera = model_money(costo_persona_primera, Vuelo, "costo_persona_primera")
     except ValidationError:
         raise InvalidFlightCost() from None
 
@@ -274,7 +276,7 @@ def editar_vuelo(
 
     if costo_persona_economica is not None:
         try:
-            nuevo_costo_eco = money(costo_persona_economica)
+            nuevo_costo_eco = model_money(costo_persona_economica, Vuelo, "costo_persona_economica")
         except ValidationError:
             raise InvalidFlightCost() from None
         if nuevo_costo_eco <= Decimal("0.00"):
@@ -285,7 +287,7 @@ def editar_vuelo(
 
     if costo_persona_primera is not None:
         try:
-            nuevo_costo_prim = money(costo_persona_primera)
+            nuevo_costo_prim = model_money(costo_persona_primera, Vuelo, "costo_persona_primera")
         except ValidationError:
             raise InvalidFlightCost() from None
         if nuevo_costo_prim <= Decimal("0.00"):
@@ -319,8 +321,17 @@ def cancelar_vuelo(vuelo_id, motivo, alternativa="REINTEGRO", actor=None, ip_ori
 
 
 @inventory_transaction
-def crear_ruta(*, origen_id: int, destino_id: int, tipo_vuelo: str, duracion_min: int) -> Ruta:
-    """Registra una ruta en el catálogo validando las reglas de autorización."""
+def crear_ruta(
+    *, origen_id: int, destino_id: int, tipo_vuelo: str, duracion_min: int, actor=None, activa=True
+) -> Ruta:
+    """Registra una ruta sin modificar duplicados; duración de vuelos existentes inmutable."""
+    administrator_required(actor)
+    if (
+        type(duracion_min) is not int
+        or not 1 <= duracion_min <= 2880
+        or tipo_vuelo not in TipoVuelo.values
+    ):
+        raise ValidationError("Revisa el tipo y la duración de la ruta.")
     if origen_id == destino_id:
         raise SameOriginDestination()
 
@@ -338,8 +349,10 @@ def crear_ruta(*, origen_id: int, destino_id: int, tipo_vuelo: str, duracion_min
             and destino.es_capital_principal
         ):
             raise UnauthorizedRoute()
-    else:  # INTERNACIONAL
-        if not origen.origen_internacional or not destino.destino_internacional:
+    elif tipo_vuelo == TipoVuelo.INTERNACIONAL:
+        forward = origen.origen_internacional and destino.destino_internacional
+        reverse = destino.origen_internacional and origen.destino_internacional
+        if not (forward or reverse):
             raise UnauthorizedRoute()
 
     if Ruta.objects.filter(origen=origen, destino=destino).exists():
@@ -350,4 +363,41 @@ def crear_ruta(*, origen_id: int, destino_id: int, tipo_vuelo: str, duracion_min
         destino=destino,
         tipo_vuelo=tipo_vuelo,
         duracion_min=duracion_min,
+        activa=activa,
     )
+
+
+@inventory_transaction
+def actualizar_ruta(*, actor, ruta_id, data):
+    from django.db.models import Q
+    from rest_framework.exceptions import NotFound
+
+    from apps.sales.models import Reserva
+
+    administrator_required(actor)
+    ruta = Ruta.objects.select_for_update().filter(pk=ruta_id).first()
+    if ruta is None:
+        raise NotFound()
+    if data.get("activa") is False:
+        # The expiration processor handles overdue claims. Live claims block closure.
+        if (
+            Reserva.objects.filter(estado="VIGENTE", limite_vigencia__gt=timezone.now())
+            .filter(Q(vuelo__ruta=ruta) | Q(vuelo_regreso__ruta=ruta))
+            .exists()
+        ):
+            raise ValidationError(
+                {
+                    "activa": (
+                        "Existen reservas vigentes en esta ruta; resuélvelas antes de desactivarla."
+                    )
+                }
+            )
+    if "duracion_min" in data and (
+        type(data["duracion_min"]) is not int or not 1 <= data["duracion_min"] <= 2880
+    ):
+        raise ValidationError({"duracion_min": "Duración inválida."})
+    for field in ("activa", "duracion_min"):
+        if field in data:
+            setattr(ruta, field, data[field])
+    ruta.save(update_fields=[field for field in data if field in {"activa", "duracion_min"}])
+    return ruta

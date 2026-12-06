@@ -2,7 +2,8 @@ from drf_spectacular.utils import extend_schema
 from rest_framework.exceptions import ValidationError
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import AllowAny
-from rest_framework.views import APIView
+
+from apps.users.root_access import APIView
 
 from .catalogue import normalized
 from .models import Country, Locality, Option, Subdivision

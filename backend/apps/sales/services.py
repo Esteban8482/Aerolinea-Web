@@ -35,6 +35,7 @@ from .events import audit, notify
 from .locking import inventory_transaction
 from .models import (
     Compra,
+    EstadoCheckin,
     EstadoCompra,
     EstadoReserva,
     EstadoTiquete,
@@ -221,10 +222,10 @@ def cancelar_reserva(reserva_id, cliente):
 def comprar_tiquetes(
     cliente,
     vuelo_id=None,
-    clase=ClaseTiquete.ECONOMICA,
+    clase=None,
     viajeros_data=None,
     reserva_id=None,
-    tipo_trayecto=TipoTrayecto.UNICO,
+    tipo_trayecto=None,
     vuelo_regreso_id=None,
     accepted_total=None,
 ):
@@ -235,6 +236,17 @@ def comprar_tiquetes(
         reservation = owned(Reserva.objects.select_for_update(), cliente, pk=reserva_id)
         if reservation.estado != EstadoReserva.VIGENTE or now >= reservation.limite_vigencia:
             raise ReservationNotActive()
+        supplied = {
+            "vuelo_id": vuelo_id,
+            "vuelo_regreso_id": vuelo_regreso_id,
+            "clase": clase,
+            "tipo_trayecto": tipo_trayecto,
+        }
+        for key, value in supplied.items():
+            if value is not None and value != getattr(reservation, key):
+                raise ValidationError({key: "El dato contradice la reserva."})
+        if viajeros_data is not None:
+            raise ValidationError({"viajeros": "Los viajeros provienen de la reserva."})
         vuelo_id, vuelo_regreso_id = reservation.vuelo_id, reservation.vuelo_regreso_id
         clase, tipo_trayecto = reservation.clase, reservation.tipo_trayecto
         passengers = [r.viajero for r in reservation.viajeros_reserva.select_related("viajero")]
@@ -251,6 +263,8 @@ def comprar_tiquetes(
             "telefono_contacto",
         ]
         viajeros_data = [{key: getattr(v, key) for key in fields} for v in passengers]
+    clase = clase or ClaseTiquete.ECONOMICA
+    tipo_trayecto = tipo_trayecto or TipoTrayecto.UNICO
     flights = _flights(vuelo_id, vuelo_regreso_id)
     _expire_for(flights)
     now = timezone.now()
@@ -362,9 +376,18 @@ def _refund_ticket(ticket):
     JourneyNotification.objects.filter(
         ticket=ticket, boarding_pass=True, sent_at__isnull=True
     ).update(cancelled_at=timezone.now())
+    if ticket.estado_checkin == EstadoCheckin.CONFIRMADO:
+        audit(
+            None,
+            "checkin_invalidated",
+            ticket,
+            previous_checkin=ticket.fecha_checkin.isoformat() if ticket.fecha_checkin else None,
+        )
     ticket.refund = refund
     ticket.estado = EstadoTiquete.CANCELADO
-    ticket.save(update_fields=["refund", "estado"])
+    ticket.estado_checkin = EstadoCheckin.PENDIENTE
+    ticket.fecha_checkin = None
+    ticket.save(update_fields=["refund", "estado", "estado_checkin", "fecha_checkin"])
     if not pending_resolution:
         Silla.objects.filter(pk=ticket.silla_id).update(estado=EstadoSilla.DISPONIBLE)
         flight = Vuelo.objects.select_for_update().get(pk=ticket.vuelo_id)
@@ -476,10 +499,10 @@ def change_seat(ticket, seat_id, actor=None):
 def quote_purchase(
     cliente,
     vuelo_id=None,
-    clase=ClaseTiquete.ECONOMICA,
+    clase=None,
     viajeros_data=None,
     reserva_id=None,
-    tipo_trayecto=TipoTrayecto.UNICO,
+    tipo_trayecto=None,
     vuelo_regreso_id=None,
 ):
     """Return a current total; a quote never retains capacity or debits money."""
@@ -492,6 +515,17 @@ def quote_purchase(
             or timezone.now() >= reservation.limite_vigencia
         ):
             raise ReservationNotActive()
+        supplied = {
+            "vuelo_id": vuelo_id,
+            "vuelo_regreso_id": vuelo_regreso_id,
+            "clase": clase,
+            "tipo_trayecto": tipo_trayecto,
+        }
+        for key, value in supplied.items():
+            if value is not None and value != getattr(reservation, key):
+                raise ValidationError({key: "El dato contradice la reserva."})
+        if viajeros_data is not None:
+            raise ValidationError({"viajeros": "Los viajeros provienen de la reserva."})
         vuelo_id, vuelo_regreso_id = reservation.vuelo_id, reservation.vuelo_regreso_id
         clase, tipo_trayecto = reservation.clase, reservation.tipo_trayecto
         count = reservation.viajeros_reserva.count()
@@ -499,6 +533,8 @@ def quote_purchase(
         count = len(viajeros_data or [])
         if not 1 <= count <= 5:
             raise ValidationError("Selecciona entre uno y cinco viajeros.")
+    clase = clase or ClaseTiquete.ECONOMICA
+    tipo_trayecto = tipo_trayecto or TipoTrayecto.UNICO
     flights = _flights(vuelo_id, vuelo_regreso_id)
     itinerary(flights, tipo_trayecto, timezone.now())
     prices = [

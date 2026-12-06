@@ -1,5 +1,10 @@
+from decimal import Decimal
+
+from django.utils import timezone
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
+
+from apps.users.serializers import StrictSerializer
 
 from .models import Ciudad, ClaseTiquete, Ruta, Silla, TipoVuelo, Vuelo
 
@@ -34,7 +39,7 @@ class RutaSerializer(serializers.ModelSerializer):
         fields = ["id", "origen", "destino", "tipo_vuelo", "duracion_min", "activa"]
 
 
-class RutaWriteSerializer(serializers.Serializer):
+class RutaWriteSerializer(StrictSerializer):
     origen_id = serializers.IntegerField(min_value=1)
     destino_id = serializers.IntegerField(min_value=1)
     duracion_min = serializers.IntegerField(min_value=1, max_value=2880)
@@ -51,12 +56,12 @@ class RutaWriteSerializer(serializers.Serializer):
         return attrs
 
 
-class RutaUpdateSerializer(serializers.Serializer):
+class RutaUpdateSerializer(StrictSerializer):
     duracion_min = serializers.IntegerField(min_value=1, max_value=2880, required=False)
     activa = serializers.BooleanField(required=False)
 
 
-class ProgramarVueloSerializer(serializers.Serializer):
+class ProgramarVueloSerializer(StrictSerializer):
     origen_id = serializers.IntegerField(min_value=1)
     destino_id = serializers.IntegerField(min_value=1)
     fecha_salida = serializers.DateField()
@@ -115,17 +120,22 @@ class CancelarVueloSerializer(serializers.Serializer):
 
 
 class EffectivePriceMixin:
+    def price_time(self):
+        if self.context.get("now") is None:
+            self.context["now"] = timezone.now()
+        return self.context["now"]
+
     @extend_schema_field(serializers.DecimalField(max_digits=12, decimal_places=2))
     def get_precio_vigente_economica(self, obj):
         from apps.sales.services import resolver_precio_vigente
 
-        return str(resolver_precio_vigente(obj, ClaseTiquete.ECONOMICA))
+        return str(resolver_precio_vigente(obj, ClaseTiquete.ECONOMICA, self.price_time()))
 
     @extend_schema_field(serializers.DecimalField(max_digits=12, decimal_places=2))
     def get_precio_vigente_primera(self, obj):
         from apps.sales.services import resolver_precio_vigente
 
-        return str(resolver_precio_vigente(obj, ClaseTiquete.PRIMERA_CLASE))
+        return str(resolver_precio_vigente(obj, ClaseTiquete.PRIMERA_CLASE, self.price_time()))
 
     @extend_schema_field(serializers.CharField())
     def get_clase_aplicable(self, obj):
@@ -135,9 +145,13 @@ class EffectivePriceMixin:
         passengers = self.context.get("pasajeros", 1)
         candidates = []
         if obj.cupos_disponibles_economica >= passengers:
-            candidates.append((self.get_precio_vigente_economica(obj), ClaseTiquete.ECONOMICA))
+            candidates.append(
+                (Decimal(self.get_precio_vigente_economica(obj)), ClaseTiquete.ECONOMICA)
+            )
         if obj.cupos_disponibles_primera >= passengers:
-            candidates.append((self.get_precio_vigente_primera(obj), ClaseTiquete.PRIMERA_CLASE))
+            candidates.append(
+                (Decimal(self.get_precio_vigente_primera(obj)), ClaseTiquete.PRIMERA_CLASE)
+            )
         if not candidates:
             return ""
         candidates.sort(key=lambda item: (item[0], item[1]))
@@ -150,7 +164,7 @@ class EffectivePriceMixin:
             return "0.00"
         from apps.sales.services import resolver_precio_vigente
 
-        return str(resolver_precio_vigente(obj, clase, self.context.get("now")))
+        return str(resolver_precio_vigente(obj, clase, self.price_time()))
 
     @extend_schema_field(serializers.DecimalField(max_digits=12, decimal_places=2))
     def get_precio_original(self, obj):
@@ -171,7 +185,7 @@ class EffectivePriceMixin:
         clase = self.context.get("clase") or self.get_clase_aplicable(obj)
         if not clase:
             return False
-        return resolver_precio_vigente(obj, clase, self.context.get("now")) < (
+        return resolver_precio_vigente(obj, clase, self.price_time()) < (
             obj.costo_persona_primera
             if clase == ClaseTiquete.PRIMERA_CLASE
             else obj.costo_persona_economica
@@ -378,7 +392,7 @@ class FlightSearchResultSerializer(serializers.Serializer):
     vuelos_regreso = VueloListSerializer(many=True)
 
 
-class CrearRutaSerializer(serializers.Serializer):
+class CrearRutaSerializer(StrictSerializer):
     origen_id = serializers.IntegerField(min_value=1, required=False)
     destino_id = serializers.IntegerField(min_value=1, required=False)
     origen = serializers.IntegerField(min_value=1, required=False)

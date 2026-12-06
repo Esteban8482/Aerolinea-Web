@@ -133,6 +133,31 @@ class User(AbstractUser):
                 value = getattr(self, field)
                 if not value or (isinstance(value, str) and not value.strip()):
                     errors[field] = "Este dato es obligatorio para el cliente."
+        from .validators import birth_date, document_id, personal_name, phone_number
+
+        if self.role != self.Role.ROOT:
+            for field, validator in [
+                ("first_name", personal_name),
+                ("last_name", personal_name),
+                ("phone", phone_number),
+                ("document_number", document_id),
+            ]:
+                try:
+                    setattr(
+                        self,
+                        field,
+                        validator(
+                            getattr(self, field),
+                            optional=self.role == self.Role.ADMINISTRADOR or field == "phone",
+                        ),
+                    )
+                except ValidationError as exc:
+                    errors[field] = exc.messages
+            if self.birth_date:
+                try:
+                    self.birth_date = birth_date(self.birth_date, minimum=18)
+                except ValidationError as exc:
+                    errors["birth_date"] = exc.messages
         if errors:
             raise ValidationError(errors)
 
@@ -311,6 +336,7 @@ class AdministratorNotification(models.Model):
 
 class AdministrationEvent(models.Model):
     class Kind(models.TextChoices):
+        UPDATED = "administrator_updated", "Administrador actualizado"
         CREATED = "administrator_created", "Administrador creado"
         DENIED = "access_denied", "Acceso denegado"
         PASSWORD_CHANGED = "root_password_changed", "Contraseña de ROOT cambiada"
@@ -320,6 +346,9 @@ class AdministrationEvent(models.Model):
         MAIL_FAILED = "mail_failed", "Fallo del aviso de alta"
 
     class Action(models.TextChoices):
+        UPDATE = "update_administrator", "Editar administrador"
+        DEACTIVATE = "deactivate_administrator", "Desactivar administrador"
+        REACTIVATE = "reactivate_administrator", "Reactivar administrador"
         CREATE = "create_administrator", "Crear administrador"
         LIST = "list_administrators", "Consultar administradores"
         PASSWORD = "change_root_password", "Cambiar contraseña propia de ROOT"

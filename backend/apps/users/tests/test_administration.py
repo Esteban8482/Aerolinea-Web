@@ -83,6 +83,10 @@ def test_create_is_atomic_and_sets_only_business_role(root, root_client, data):
         "first_name": "Persona",
         "last_name": "De Prueba",
         "role": "ADMINISTRADOR",
+        "document_number": data["document_number"],
+        "document_type": "",
+        "phone": data.get("phone", ""),
+        "is_active": True,
         "delivery": "pending",
     }
     assert (
@@ -93,7 +97,7 @@ def test_create_is_atomic_and_sets_only_business_role(root, root_client, data):
     )
     assert user.document_number == "000009" and user.root_id is None
     assert user.password.startswith("argon2$argon2id$") and user.check_password(data["password"])
-    assert Wallet.objects.get(user=user).balance == 0
+    assert not Wallet.objects.filter(user=user).exists()
     assert AdministratorNotification.objects.get(user=user).sent_at is None
     event = AdministrationEvent.objects.get(kind="administrator_created")
     assert event.actor == root and event.target == user
@@ -212,20 +216,31 @@ def test_document_can_repeat_and_listing_contains_only_authorized_admin_fields(r
         data["email"] = f"admin{i}@example.invalid"
         assert root_client.post(URL, data, format="json").status_code == 201
     User.objects.create(email="client@example.invalid", role="CLIENTE")
-    response = root_client.get(URL, {"role": "CLIENTE"})
+    assert root_client.get(URL, {"role": "CLIENTE"}).status_code == 400
+    response = root_client.get(URL)
     assert response.status_code == 200
     assert response.json()["count"] == 2
     for item in response.json()["results"]:
-        assert set(item) == {"id", "email", "first_name", "last_name", "role"}
+        assert set(item) == {
+            "id",
+            "email",
+            "first_name",
+            "last_name",
+            "role",
+            "document_number",
+            "document_type",
+            "phone",
+            "is_active",
+        }
         assert item["role"] == "ADMINISTRADOR"
     assert User.objects.filter(document_number="000009").count() == 2
     assert root_client.get(URL + "1/").status_code == 404
     for method in ["put", "patch", "delete"]:
-        assert getattr(root_client, method)(URL, {}, format="json").status_code == 405
+        assert getattr(root_client, method)(URL, {}, format="json").status_code == 403
 
 
 @pytest.mark.django_db
-@pytest.mark.parametrize("stage", ["wallet", "notification", "event"])
+@pytest.mark.parametrize("stage", ["notification", "event"])
 def test_creation_rolls_back_every_business_record(root, root_client, data, stage):
     paths = {
         "wallet": "Wallet.objects.create",
@@ -441,7 +456,7 @@ def test_concurrent_creation_with_same_email_has_one_account_wallet_and_notifica
         futures = [pool.submit(independently, run) for _ in range(2)]
         assert sorted(f.result(timeout=30) for f in futures) == [201, 409]
     assert User.objects.count() == 2
-    assert Wallet.objects.count() == 1
+    assert Wallet.objects.count() == 0
     assert AdministratorNotification.objects.count() == 1
     assert AdministrationEvent.objects.filter(kind="administrator_created").count() == 1
 

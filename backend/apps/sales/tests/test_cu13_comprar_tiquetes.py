@@ -84,7 +84,6 @@ def test_compra_directa_exitosa(vuelo_nacional, cliente_client, cliente_con_bill
 def test_compra_desde_reserva_exitosa(vuelo_nacional, cliente_client, cliente_con_billetera):
     # 1. Crear reserva previa
     data_reserva = {
-        "accepted_total": str(vuelo_nacional.costo_persona_economica * 1),
         "vuelo_id": vuelo_nacional.pk,
         "clase": "ECONOMICA",
         "viajeros": [

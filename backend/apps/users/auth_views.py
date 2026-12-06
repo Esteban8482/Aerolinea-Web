@@ -4,7 +4,8 @@ from drf_spectacular.utils import OpenApiExample, extend_schema
 from rest_framework.parsers import JSONParser
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
-from rest_framework.views import APIView
+
+from apps.users.root_access import APIView
 
 from .auth_serializers import (
     EmptySerializer,
@@ -33,6 +34,29 @@ from .serializers import RegistrationErrorSerializer, ResendResultSerializer
 from .views import CSRF_HEADER
 
 ERRORS = {code: RegistrationErrorSerializer for code in [400, 403, 409, 415, 429, 500]}
+
+
+def root_identity_input(request, attrs, operation):
+    """Authenticated ROOT can only operate on its own authentication identity."""
+    if not request.user.is_authenticated or request.user.role != "ROOT":
+        return
+    from rest_framework.exceptions import PermissionDenied
+
+    if operation == "login" and attrs.get("root_id") != request.user.root_id:
+        raise PermissionDenied()
+    if operation == "recovery" and attrs.get("email") != request.user.email:
+        raise PermissionDenied()
+    if operation == "reset":
+        from django.core import signing
+
+        from .auth_services import RECOVERY_SALT
+
+        try:
+            payload = signing.Signer(salt=RECOVERY_SALT).unsign_object(attrs["token"])
+        except (signing.BadSignature, ValueError, TypeError):
+            raise PermissionDenied() from None
+        if not isinstance(payload, dict) or payload.get("account") != request.user.pk:
+            raise PermissionDenied()
 
 
 @method_decorator(csrf_protect, name="dispatch")
@@ -75,6 +99,7 @@ class LoginView(APIView):
         )
         serializer = LoginSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
+        root_identity_input(request, serializer.validated_data, "login")
         result = start_session(
             request=request._request, credentials=serializer.validated_data, origin=origin
         )
@@ -159,6 +184,7 @@ class RecoveryRequestView(APIView):
         consume_limit(scope="HU008.recovery_origin", subject=origin, maximum=RECOVERY_PER_ORIGIN)
         serializer = RecoveryRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
+        root_identity_input(request, serializer.validated_data, "recovery")
         email = serializer.validated_data["email"]
         consume_limit(
             scope="HU008.recovery_account",
@@ -194,6 +220,7 @@ class ResetPasswordView(APIView):
     def post(self, request):
         serializer = ResetPasswordSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
+        root_identity_input(request, serializer.validated_data, "reset")
         attrs = serializer.validated_data
         reset_password(
             token=attrs["token"], password=attrs["password"], origin=request_origin(request)

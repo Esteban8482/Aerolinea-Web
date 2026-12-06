@@ -1,17 +1,21 @@
 from django.db import transaction
+from django.db.models import Q
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect
-from drf_spectacular.utils import OpenApiExample, extend_schema
-from rest_framework.generics import GenericAPIView
+from drf_spectacular.utils import OpenApiExample, OpenApiParameter, extend_schema
 from rest_framework.parsers import JSONParser
 from rest_framework.response import Response
-from rest_framework.views import APIView
+
+from apps.users.root_access import APIView, GenericAPIView
 
 from .administration_serializers import (
     AdministratorCreatedSerializer,
     AdministratorCreateSerializer,
     AdministratorPasswordChangeSerializer,
+    AdministratorQuerySerializer,
     AdministratorSerializer,
+    AdministratorStatusSerializer,
+    AdministratorUpdateSerializer,
     RootPasswordResultSerializer,
     RootPasswordSerializer,
 )
@@ -20,10 +24,12 @@ from .administration_services import (
     CREATE_PER_ROOT,
     ROOT_PASSWORD_PER_ORIGIN,
     ROOT_PASSWORD_WINDOW,
+    administration_event,
     change_administrator_password,
     change_root_password,
     create_administrator,
     deny_root_action,
+    manage_administrator,
     root_user,
 )
 from .limits import consume_limit, request_origin
@@ -46,6 +52,23 @@ class AdministratorsView(GenericAPIView):
         .order_by("pk")
     )
 
+    def get_queryset(self):
+        query = AdministratorQuerySerializer(data=self.request.query_params)
+        query.is_valid(raise_exception=True)
+        params = query.validated_data
+        queryset = User.objects.filter(role=User.Role.ADMINISTRADOR).order_by("pk")
+        if params["active"] != "all":
+            queryset = queryset.filter(is_active=params["active"] == "true")
+        if params.get("q"):
+            value = params["q"]
+            queryset = queryset.filter(
+                Q(email__icontains=value)
+                | Q(first_name__icontains=value)
+                | Q(last_name__icontains=value)
+                | Q(document_number__icontains=value)
+            )
+        return queryset
+
     @property
     def administration_action(self):
         return (
@@ -56,9 +79,10 @@ class AdministratorsView(GenericAPIView):
 
     @extend_schema(
         responses={200: AdministratorSerializer(many=True), 403: RegistrationErrorSerializer},
+        parameters=[AdministratorQuerySerializer],
         tags=["Administradores"],
         description="Solo ROOT activo. Lista paginada de administradores (20 por página), "
-        "sin contraseñas, documentos, tokens, privilegios técnicos ni datos de clientes. "
+        "sin contraseñas, tokens, privilegios técnicos ni datos de clientes. "
         "No renueva el plazo de inactividad de HU-008.",
     )
     def get(self, request):
@@ -82,10 +106,11 @@ class AdministratorsView(GenericAPIView):
         parameters=[CSRF_HEADER],
         tags=["Administradores"],
         description="Solo ROOT activo, independientemente de staff/superuser o verificación. "
-        "Correo, contraseña inicial, nombres, apellidos, DNI y teléfono obligatorios. "
+        "Correo y contraseña inicial obligatorios; "
+        "los datos opcionales del perfil se validan al suministrarlos. "
         "Rol ADMINISTRADOR fijado por servidor. Máximo 10 solicitudes por ROOT/hora "
         "y 20/origen/hora; "
-        "429 con Retry-After. Cuenta, billetera cero, aviso y auditoría atómicos. "
+        "429 con Retry-After. Cuenta, aviso y auditoría atómicos; sin billetera comercial. "
         "No envía la contraseña por correo ni marca el correo como verificado. "
         "Correo duplicado: 409 email_already_registered; contraseña inválida: 400 invalid.",
         examples=[
@@ -174,8 +199,9 @@ class AdministratorPasswordChangeView(APIView):
     )
     def post(self, request):
         origin = request_origin(request)
+        administrator_mutation_limit(request, "password")
         serializer = AdministratorPasswordChangeSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
+        validate_management_input(serializer, request, self.administration_action)
         attrs = serializer.validated_data
         change_administrator_password(
             actor=request.user,
@@ -184,3 +210,116 @@ class AdministratorPasswordChangeView(APIView):
             origin=origin,
         )
         return Response({"status": "password_changed"})
+
+
+def validate_management_input(serializer, request, action):
+    from rest_framework.exceptions import ValidationError
+
+    try:
+        serializer.is_valid(raise_exception=True)
+    except ValidationError:
+        administration_event(
+            kind=AdministrationEvent.Kind.DENIED,
+            action=action,
+            actor=request.user,
+            origin=request_origin(request),
+        )
+        raise
+
+
+def administrator_mutation_limit(request, scope):
+    consume_limit(
+        scope="HU009." + scope + "_root", subject=str(request.user.pk), maximum=CREATE_PER_ROOT
+    )
+    consume_limit(
+        scope="HU009." + scope + "_origin",
+        subject=request_origin(request),
+        maximum=CREATE_PER_ORIGIN,
+    )
+
+
+@method_decorator(csrf_protect, name="dispatch")
+class AdministratorDetailView(APIView):
+    permission_classes = [IsRoot]
+    parser_classes = [JSONParser]
+    administration_action = AdministrationEvent.Action.UPDATE
+
+    @extend_schema(responses=AdministratorSerializer, tags=["Administradores"])
+    def get(self, request, pk):
+        from rest_framework.exceptions import NotFound
+
+        admin = User.objects.filter(pk=pk, role=User.Role.ADMINISTRADOR).first()
+        if admin is None:
+            administration_event(
+                kind=AdministrationEvent.Kind.DENIED,
+                action=self.administration_action,
+                actor=request.user,
+                origin=request_origin(request),
+            )
+            raise NotFound()
+        return Response(AdministratorSerializer(admin).data)
+
+    @extend_schema(
+        request=AdministratorUpdateSerializer,
+        responses=AdministratorSerializer,
+        tags=["Administradores"],
+        parameters=[CSRF_HEADER],
+    )
+    def patch(self, request, pk):
+        administrator_mutation_limit(request, "update")
+        serializer = AdministratorUpdateSerializer(data=request.data)
+        validate_management_input(serializer, request, self.administration_action)
+        admin = manage_administrator(
+            actor=request.user,
+            admin_id=pk,
+            data=serializer.validated_data,
+            action=self.administration_action,
+            origin=request_origin(request),
+        )
+        return Response(AdministratorSerializer(admin).data)
+
+
+@method_decorator(csrf_protect, name="dispatch")
+class AdministratorStatusView(APIView):
+    @property
+    def administration_action(self):
+        return (
+            AdministrationEvent.Action.REACTIVATE
+            if self.kwargs.get("operation") == "reactivate"
+            else AdministrationEvent.Action.DEACTIVATE
+        )
+
+    permission_classes = [IsRoot]
+    parser_classes = [JSONParser]
+
+    @extend_schema(
+        operation_id="administrator_change_status",
+        request=AdministratorStatusSerializer,
+        responses=AdministratorSerializer,
+        tags=["Administradores"],
+        parameters=[
+            CSRF_HEADER,
+            OpenApiParameter(
+                "operation", str, OpenApiParameter.PATH, enum=["deactivate", "reactivate"]
+            ),
+        ],
+    )
+    def post(self, request, pk, operation):
+        from rest_framework.exceptions import NotFound
+
+        actions = {
+            "deactivate": AdministrationEvent.Action.DEACTIVATE,
+            "reactivate": AdministrationEvent.Action.REACTIVATE,
+        }
+        if operation not in actions:
+            raise NotFound()
+        administrator_mutation_limit(request, operation)
+        serializer = AdministratorStatusSerializer(data=request.data)
+        validate_management_input(serializer, request, self.administration_action)
+        admin = manage_administrator(
+            actor=request.user,
+            admin_id=pk,
+            action=actions[operation],
+            origin=request_origin(request),
+        )
+        return Response(AdministratorSerializer(admin).data)

@@ -4,6 +4,7 @@ from rest_framework import serializers
 
 from apps.reference.models import Country, Locality, Subdivision
 from apps.users.serializers import StrictSerializer
+from apps.users.validators import personal_name
 
 from .models import MovimientoBilletera, PaymentMethod, Wallet
 
@@ -55,13 +56,17 @@ class PaymentMethodSerializer(serializers.ModelSerializer):
 class PaymentMethodCreateSerializer(StrictSerializer):
     tipo = serializers.ChoiceField(choices=PaymentMethod.Kind.choices)
     alias = serializers.CharField(max_length=80, required=False, allow_blank=True, default="")
-    titular = serializers.CharField(max_length=160)
+    titular = serializers.CharField(max_length=160, validators=[personal_name])
     entidad = serializers.CharField(max_length=100, required=False, allow_blank=True, default="")
     numero = serializers.CharField(max_length=40, write_only=True, trim_whitespace=False)
     mes_vencimiento = serializers.IntegerField(min_value=1, max_value=12, required=False)
     anio_vencimiento = serializers.IntegerField(min_value=2000, max_value=9999, required=False)
-    cardholder_first_name = serializers.CharField(max_length=80, required=False, allow_blank=True)
-    cardholder_last_name = serializers.CharField(max_length=80, required=False, allow_blank=True)
+    cardholder_first_name = serializers.CharField(
+        validators=[personal_name], max_length=80, required=False, allow_blank=True
+    )
+    cardholder_last_name = serializers.CharField(
+        validators=[personal_name], max_length=80, required=False, allow_blank=True
+    )
     billing_country_id = serializers.PrimaryKeyRelatedField(
         source="billing_country",
         queryset=Country.objects.filter(active=True),

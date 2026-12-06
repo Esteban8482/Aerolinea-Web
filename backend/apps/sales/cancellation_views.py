@@ -5,11 +5,11 @@ from drf_spectacular.utils import extend_schema
 from rest_framework import serializers
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
-from rest_framework.views import APIView
 
 from apps.flights.models import Vuelo
 from apps.flights.serializers import VueloListSerializer
 from apps.users.permissions import HasVerifiedEmail, IsAdministrator, IsClient
+from apps.users.root_access import APIView
 
 from .cancellations import alternatives, refund_scope, resolve
 from .models import CancellationResolution, EstadoReserva, EstadoTiquete, Reserva, Tiquete

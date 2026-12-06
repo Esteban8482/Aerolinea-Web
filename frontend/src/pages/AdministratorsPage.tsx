@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
+import { Dialog } from '../components/UI'
 import { api, ApiError } from '../api'
 
 interface Admin {
@@ -9,6 +10,8 @@ interface Admin {
   last_name: string
   document_number?: string
   role: string
+  phone: string
+  is_active: boolean
 }
 
 interface AdminPage {
@@ -52,6 +55,13 @@ export default function AdministratorsPage({ session }: AdministratorsPageProps)
   const [pwBusy, setPwBusy] = useState(false)
 
   /* -------- Estado de la Lista Paginada -------- */
+  const [query, setQuery] = useState('')
+  const [activeFilter, setActiveFilter] = useState('all')
+  const originalEdit = useRef<Admin | null>(null)
+  const [editing, setEditing] = useState<Admin | null>(null)
+  const [changingStatus, setChangingStatus] = useState<Admin | null>(null)
+  const [manageBusy, setManageBusy] = useState(false)
+  const [manageError, setManageError] = useState('')
   const [list, setList] = useState<AdminPage | null>(null)
   const [page, setPage] = useState(1)
   const [listLoading, setListLoading] = useState(false)
@@ -61,7 +71,7 @@ export default function AdministratorsPage({ session }: AdministratorsPageProps)
     setListLoading(true)
     setListError('')
     try {
-      const data = await api.get(`/users/administrators/?page=${targetPage}`)
+      const data = await api.get(`/users/administrators/?${new URLSearchParams({page: String(targetPage), q: query, active: activeFilter})}`)
       setList(data as AdminPage)
       setPage(targetPage)
     } catch (err) {
@@ -73,7 +83,7 @@ export default function AdministratorsPage({ session }: AdministratorsPageProps)
     } finally {
       setListLoading(false)
     }
-  }, [])
+  }, [query, activeFilter])
 
   useEffect(() => {
     if (session.authenticated && session.role === 'ROOT') {
@@ -235,6 +245,22 @@ export default function AdministratorsPage({ session }: AdministratorsPageProps)
     }
   }
 
+  async function manage(mode: 'edit' | 'status') {
+    const target = mode === 'edit' ? editing : changingStatus
+    if (!target || manageBusy) return
+    setManageBusy(true); setManageError('')
+    try {
+      if (mode === 'edit') {
+        const fields = ['first_name', 'last_name', 'document_number', 'phone'] as const
+        const payload = Object.fromEntries(fields.filter(key => (target[key] ?? '') !== (originalEdit.current?.[key] ?? '')).map(key => [key, target[key] ?? '']))
+        if (Object.keys(payload).length) await api.patch(`/users/administrators/${target.id}/`, payload)
+      }
+      else await api.post(`/users/administrators/${target.id}/${target.is_active ? 'deactivate' : 'reactivate'}/`, {confirmed: true})
+      setEditing(null); setChangingStatus(null); await loadAdministrators(page)
+    } catch (err) { setManageError(err instanceof ApiError ? [err.message, ...Object.values(err.details).flat().map(String)].join(' ') : 'No se pudo actualizar el administrador.') }
+    finally { setManageBusy(false) }
+  }
+
   /* -------- Validación de Sesión y Rol -------- */
   if (!session.authenticated) {
     return (
@@ -274,6 +300,18 @@ export default function AdministratorsPage({ session }: AdministratorsPageProps)
   /* -------- Render Principal para ROOT -------- */
   return (
     <div className="page page--wide">
+      {editing && <Dialog title="Editar administrador" onClose={() => !manageBusy && setEditing(null)} closeDisabled={manageBusy}>
+        <p>{editing.email} · #{editing.id}</p>
+        <form onSubmit={e => {e.preventDefault(); void manage('edit')}}>
+          {(['first_name', 'last_name', 'document_number', 'phone'] as const).map((key, i) => <label key={key} className="form-group">{['Nombres', 'Apellidos', 'Documento', 'Teléfono'][i]}<input className="form-input" value={editing[key] || ''} maxLength={key === 'phone' ? 30 : key === 'document_number' ? 20 : 150} onChange={e => setEditing({...editing, [key]: e.target.value})} /></label>)}
+          {manageError && <p role="alert">{manageError}</p>}<button className="btn btn--primary" disabled={manageBusy}>Guardar cambios</button>
+        </form>
+      </Dialog>}
+      {changingStatus && <Dialog title={changingStatus.is_active ? 'Desactivar administrador' : 'Reactivar administrador'} onClose={() => !manageBusy && setChangingStatus(null)} closeDisabled={manageBusy}>
+        <p>¿Confirmas el cambio de estado de {changingStatus.email}? Las sesiones anteriores se invalidan; la cuenta deberá iniciar sesión de nuevo.</p>
+        {manageError && <p role="alert">{manageError}</p>}
+        <button className="btn btn--primary" disabled={manageBusy} onClick={() => void manage('status')}>Confirmar cambio de estado</button>
+      </Dialog>}
       <div className="form-container">
         <h1 className="form-title">Administradores</h1>
         <p className="form-subtitle">
@@ -549,6 +587,7 @@ export default function AdministratorsPage({ session }: AdministratorsPageProps)
             </div>
           )}
 
+          <div className="form-row"><label>Buscar administrador<input className="form-input" value={query} onChange={e => setQuery(e.target.value)} /></label><label>Estado<select className="form-select" value={activeFilter} onChange={e => setActiveFilter(e.target.value)}><option value="all">Todos</option><option value="true">Activos</option><option value="false">Inactivos</option></select></label></div>
           {listLoading ? (
             <p>Cargando administradores...</p>
           ) : (
@@ -562,7 +601,7 @@ export default function AdministratorsPage({ session }: AdministratorsPageProps)
                       <th>Nombres</th>
                       <th>Apellidos</th>
                       <th>Correo electrónico</th>
-                      <th style={{ width: '120px' }}>Rol</th>
+                      <th>Estado</th><th>Acciones</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -575,9 +614,10 @@ export default function AdministratorsPage({ session }: AdministratorsPageProps)
                         <td>{admin.email}</td>
                         <td>
                           <span className="badge badge--success" style={{ fontSize: '0.85rem' }}>
-                            {admin.role}
+                            {admin.is_active ? 'Activo' : 'Inactivo'}
                           </span>
                         </td>
+                        <td><button type="button" className="btn btn--secondary btn--small" onClick={async () => {setManageError(''); try {const data = await api.get(`/users/administrators/${admin.id}/`); originalEdit.current = data; setEditing(data)} catch {setListError('No se pudo consultar el administrador.')} }}>Ver / editar</button><button type="button" className="btn btn--secondary btn--small" onClick={() => {setManageError(''); setChangingStatus(admin)}}>{admin.is_active ? 'Desactivar' : 'Reactivar'}</button></td>
                       </tr>
                     ))}
                     {list && list.results.length === 0 && (
