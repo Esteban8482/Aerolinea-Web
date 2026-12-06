@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowRight, Compass, Newspaper, Plane, Search, Sparkles, Tag } from 'lucide-react'
-import { api } from '../api'
+import { api, ApiError } from '../api'
 import FlightCitySelect from '../components/FlightCitySelect'
 import type { Choice } from '../components/RemoteSelect'
 import type { Vuelo } from '../types/flight'
@@ -40,7 +40,9 @@ export default function HomePage({ session }: HomePageProps) {
   const [destinations, setDestinations] = useState<(Choice & { imagen_url?: string })[]>([])
   const [destinationError, setDestinationError] = useState(false)
   const [featuredNews, setFeaturedNews] = useState<HomeNewsItem[]>([])
+  const [featuredNewsError, setFeaturedNewsError] = useState('')
   const [recommendations, setRecommendations] = useState<HomeRecommendation[]>([])
+  const [recommendationsError, setRecommendationsError] = useState('')
 
   const navigate = useNavigate()
 
@@ -52,18 +54,38 @@ export default function HomePage({ session }: HomePageProps) {
 
     api
       .get('/sales/flight-news/')
-      .then((data) => setFeaturedNews((data.results || []).slice(0, 4)))
-      .catch(() => {})
+      .then((data) => {
+        setFeaturedNews((data.results || []).slice(0, 4))
+        setFeaturedNewsError('')
+      })
+      .catch((error) => {
+        setFeaturedNewsError(
+          error instanceof ApiError
+            ? error.message
+            : 'No fue posible cargar las noticias y promociones destacadas.'
+        )
+      })
   }, [])
 
   useEffect(() => {
     if (session?.authenticated && session.role === 'CLIENTE') {
+      setRecommendationsError('')
       api
         .get('/flights/recommendations/')
-        .then((data: HomeRecommendation[]) => setRecommendations((data || []).slice(0, 3)))
-        .catch(() => {})
+        .then((data: HomeRecommendation[]) => {
+          setRecommendations((data || []).slice(0, 3))
+          setRecommendationsError('')
+        })
+        .catch((error) => {
+          setRecommendationsError(
+            error instanceof ApiError
+              ? error.message
+              : 'No fue posible cargar tus recomendaciones.'
+          )
+        })
     } else {
       setRecommendations([])
+      setRecommendationsError('')
     }
   }, [session?.authenticated, session?.role])
 
@@ -236,6 +258,12 @@ export default function HomePage({ session }: HomePageProps) {
         </div>
       </section>
 
+      {featuredNewsError && (
+        <div className="alert alert--error" role="alert" style={{ margin: '1rem 0' }}>
+          <span className="alert__body">{featuredNewsError}</span>
+        </div>
+      )}
+
       {/* Vuelos programados y promociones con imagen alusiva (RF-ADM-15 / HU-018) */}
       {featuredNews.length > 0 && (
         <section className="alas-destinations" aria-label="Vuelos recientes y promociones">
@@ -311,6 +339,12 @@ export default function HomePage({ session }: HomePageProps) {
             })}
           </div>
         </section>
+      )}
+
+      {recommendationsError && (
+        <div className="alert alert--error" role="alert" style={{ margin: '1rem 0' }}>
+          <span className="alert__body">{recommendationsError}</span>
+        </div>
       )}
 
       {/* Recomendaciones personalizadas exclusivas para rol CLIENTE (HU-020) */}

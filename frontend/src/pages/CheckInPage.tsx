@@ -26,11 +26,8 @@ function isCheckInOpen(ticket: Tiquete) {
   return ticket.estado === 'ACTIVO' && ticket.vuelo.estado === 'PROGRAMADO' && now >= departure - 24 * 60 * 60 * 1000 && now < departure
 }
 
-function formatDeparture(value: string) {
-  return new Date(value).toLocaleString('es-CO', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  })
+function formatDeparture(flight: Tiquete['vuelo']) {
+  return `${flight.fecha_salida} ${flight.hora_salida.slice(0, 5)} (hora local de origen)`
 }
 
 export default function CheckInPage({ session }: CheckInPageProps) {
@@ -243,7 +240,7 @@ export default function CheckInPage({ session }: CheckInPageProps) {
             </div>
           ) : (
             <div className="journey-ticket-list">
-              <label>Compra y vuelo<select className="form-select" value={group} onChange={e => { setGroup(e.target.value); setSelectedIds([]) }}>{[...new Map(tickets.map(t => [`${t.purchase_id}:${t.vuelo.id}`, t])).entries()].map(([key, t]) => <option key={key} value={key}>{t.locator} · {t.vuelo.codigo_vuelo} · {formatDeparture(t.vuelo.salida_utc)}</option>)}</select></label>
+              <label>Compra y vuelo<select className="form-select" value={group} onChange={e => { setGroup(e.target.value); setSelectedIds([]) }}>{[...new Map(tickets.map(t => [`${t.purchase_id}:${t.vuelo.id}`, t])).entries()].map(([key, t]) => <option key={key} value={key}>{t.locator} · {t.vuelo.codigo_vuelo} · {formatDeparture(t.vuelo)}</option>)}</select></label>
               {tickets.filter(t => `${t.purchase_id}:${t.vuelo.id}` === group).map((ticket) => {
                 const checkInOpen = isCheckInOpen(ticket)
                 const confirmed = ticket.estado === 'ACTIVO' && ticket.vuelo.estado !== 'CANCELADO' && ticket.estado_checkin === 'CONFIRMADO'
@@ -283,7 +280,7 @@ export default function CheckInPage({ session }: CheckInPageProps) {
                       </div>
                       <div className="journey-ticket__details">
                         <span>Vuelo {ticket.vuelo.codigo_vuelo}</span>
-                        <span>Salida {formatDeparture(ticket.vuelo.salida_utc)}</span>
+                        <span>Salida {formatDeparture(ticket.vuelo)}</span>
                         <span>
                           {ticket.viajero.nombres} {ticket.viajero.apellidos}
                         </span>
