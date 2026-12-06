@@ -7,7 +7,8 @@ from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework.parsers import JSONParser, MultiPartParser
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
-from rest_framework.views import APIView
+
+from apps.users.root_access import APIView
 
 from .limits import (
     REGISTER_PER_ORIGIN,
@@ -22,6 +23,7 @@ from .serializers import (
     CsrfSerializer,
     PolicySerializer,
     ProfileSerializer,
+    ProfileUpdateSerializer,
     RegistrationErrorSerializer,
     RegistrationResultSerializer,
     RegistrationSerializer,
@@ -30,7 +32,7 @@ from .serializers import (
     VerificationResultSerializer,
     VerificationSerializer,
 )
-from .services import confirm_email, register_customer, resend_verification
+from .services import confirm_email, register_customer, resend_verification, update_user_profile
 
 CSRF_HEADER = OpenApiParameter(
     "X-CSRFToken",
@@ -68,9 +70,8 @@ class RegisterView(APIView):
         "Obtén política vigente con GET /api/v1/auth/registration-policy/. "
         "JSON sin imagen o multipart/form-data con image opcional JPEG/PNG/WebP, "
         "hasta 2 MiB y 4096×4096. Producción requiere política aprobada. "
-        "Configuración ausente: 503 registration_unavailable. Comprobación HTTPS por rango "
-        "Pwned Passwords (3 s, sin reintentos): fallo 503 password_check_unavailable; "
-        "reintentar más tarde. Contraseña comprometida: 400 invalid. "
+        "Configuración ausente: 503 registration_unavailable. Contraseña inválida: 400 invalid. "
+        "Validación local de Django, sin servicio externo de contraseñas. "
         "Límite excedido: 429 con Retry-After.",
     )
     def post(self, request):
@@ -177,8 +178,38 @@ class ConfirmEmailView(APIView):
         return Response({"status": "verified"})
 
 
+def serialize_profile(user):
+    balance = None if user.role != "CLIENTE" else "0.00"
+    if user.role == "CLIENTE" and hasattr(user, "wallet"):
+        balance = str(user.wallet.balance)
+    return {
+        "id": user.pk,
+        "username": user.username,
+        "email": user.email,
+        "first_name": user.first_name,
+        "last_name": user.last_name,
+        "document_number": user.document_number,
+        "document_type": user.document_type,
+        "birth_date": user.birth_date.isoformat() if user.birth_date else None,
+        "birth_place": user.birth_place,
+        "birth_city_id": user.birth_city_id,
+        "phone": user.phone,
+        "gender": user.gender,
+        "role": user.role,
+        "is_email_verified": user.is_email_verified,
+        "wallet_balance": balance,
+        "news_subscribed": user.news_subscribed,
+        "suscrito_noticias_en": (
+            user.suscrito_noticias_en.isoformat() if user.suscrito_noticias_en else None
+        ),
+        "has_profile_image": user.has_profile_image,
+        "profile_complete": user.profile_complete,
+    }
+
+
 class ProfileView(APIView):
     permission_classes = [IsAuthenticated]
+    parser_classes = [JSONParser, MultiPartParser]
 
     @extend_schema(
         responses={
@@ -189,23 +220,45 @@ class ProfileView(APIView):
         description="Obtiene los datos del usuario autenticado en la sesión actual.",
     )
     def get(self, request):
+        return Response(serialize_profile(request.user))
+
+    @extend_schema(
+        request=ProfileUpdateSerializer,
+        responses={
+            200: ProfileSerializer,
+            **{code: RegistrationErrorSerializer for code in [400, 401, 403, 415, 500]},
+        },
+        parameters=[CSRF_HEADER],
+        tags=["Perfil"],
+        description=(
+            "Actualiza el perfil personal de CLIENTE o ADMINISTRADOR, imagen opcional "
+            "validada y estado de suscripción a noticias."
+        ),
+    )
+    def patch(self, request):
+        updated = update_user_profile(actor=request.user, data=request.data)
+        return Response(serialize_profile(updated))
+
+
+class ProfileAvatarView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(
+        responses={(200, "image/png"): bytes, 404: RegistrationErrorSerializer},
+        tags=["Perfil"],
+        description="Descarga privada de la imagen de perfil del propio usuario autenticado.",
+    )
+    def get(self, request):
+        from rest_framework.exceptions import NotFound
+
         user = request.user
-        balance = "0.00"
-        if hasattr(user, "wallet"):
-            balance = str(user.wallet.balance)
-        return Response({
-            "id": user.pk,
-            "username": user.username,
-            "email": user.email,
-            "first_name": user.first_name,
-            "last_name": user.last_name,
-            "document_number": user.document_number,
-            "document_type": user.document_type,
-            "birth_date": user.birth_date.isoformat() if user.birth_date else None,
-            "birth_place": user.birth_place,
-            "billing_address": user.billing_address,
-            "gender": user.gender,
-            "role": user.role,
-            "is_email_verified": user.is_email_verified,
-            "wallet_balance": balance,
-        })
+        if not user.profile_image:
+            raise NotFound("No tienes una imagen de perfil cargada.")
+        try:
+            with user.profile_image.open("rb") as stream:
+                content = stream.read()
+        except OSError:
+            raise NotFound("La imagen de perfil no se encuentra disponible.") from None
+        response = HttpResponse(content, content_type="image/png")
+        response["Cache-Control"] = "private, no-store"
+        return response

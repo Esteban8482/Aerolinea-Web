@@ -66,6 +66,11 @@ def production_env():
         "DJANGO_ALLOWED_HOSTS": "api.example.invalid",
         "DJANGO_CSRF_TRUSTED_ORIGINS": "https://api.example.invalid",
         "DJANGO_SECURE_HSTS_SECONDS": "3600",
+        "EMAIL_BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+        "EMAIL_VERIFICATION_FRONTEND_URL": "https://web.example.invalid/verificar",
+        "PASSWORD_RECOVERY_FRONTEND_URL": "https://web.example.invalid/restablecer",
+        "GUEST_CHECKIN_FRONTEND_URL": "https://web.example.invalid/check-in",
+        "CANCELLATION_FRONTEND_URL": "https://web.example.invalid/cancelaciones",
         "EMAIL_HOST": "smtp.example.invalid",
         "EMAIL_PORT": "587",
         "EMAIL_HOST_USER": "test",
@@ -131,7 +136,7 @@ from django.test import Client
 from django.conf import settings
 issues = run_checks(include_deployment_checks=True)
 # Preload y todos los subdominios requieren una decisión real de despliegue.
-assert {issue.id for issue in issues} == {"security.W005", "security.W021"}
+assert {issue.id for issue in issues} == {"security.W005", "security.W021"}, issues
 call_command("check", deploy=True, fail_level="ERROR")
 client = Client(HTTP_HOST="api.example.invalid")
 assert client.get("/api/docs/", secure=True).status_code == 404
@@ -156,3 +161,35 @@ def test_test_settings_never_fall_back_to_development_database(production_env):
         "test_config", "aerolinea"
     )
     assert configure_in_subprocess(production_env).returncode != 0
+
+
+def test_development_empty_mail_environment_uses_local_backend():
+    """Compose passes empty strings: initialization must never import an empty path."""
+    env = {
+        **os.environ,
+        "DJANGO_SETTINGS_MODULE": "config.settings.development",
+        "DATABASE_URL": "postgresql://synthetic:synthetic@127.0.0.1/test_config",
+        "DJANGO_SECRET_KEY": "synthetic-development-key",
+        "EMAIL_BACKEND": "",
+        "DEFAULT_FROM_EMAIL": "",
+    }
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            (
+                "import django; django.setup(); "
+                "from django.core.mail import get_connection; "
+                "from django.conf import settings; "
+                "assert get_connection().__class__.__module__ == "
+                "'django.core.mail.backends.console'; "
+                "assert settings.DEFAULT_FROM_EMAIL == 'no-reply@example.invalid'"
+            ),
+        ],
+        cwd=Path(__file__).resolve().parents[2],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr

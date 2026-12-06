@@ -27,4 +27,4 @@ COPY --chown=app:app . /app
 USER app
 ENV DJANGO_SETTINGS_MODULE=config.settings.production
 EXPOSE 8000
-CMD ["gunicorn", "config.wsgi:application", "--config", "config/gunicorn.py"]
+CMD ["sh", "scripts/start-production.sh"]

@@ -1,5 +1,6 @@
 import logging
 
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.http import JsonResponse
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
@@ -9,6 +10,8 @@ logger = logging.getLogger(__name__)
 
 
 def api_exception_handler(exc, context):
+    if isinstance(exc, DjangoValidationError):
+        exc = ValidationError(exc.message_dict if hasattr(exc, "message_dict") else exc.messages)
     response = exception_handler(exc, context)
     if response is None:
         set_rollback()
@@ -45,9 +48,6 @@ def api_exception_handler(exc, context):
             "method_not_allowed": "Método no permitido.",
             "parse_error": "El cuerpo de la solicitud no es válido.",
             "registration_unavailable": "El registro aún no está habilitado. Intenta más tarde.",
-            "password_check_unavailable": (
-                "No se pudo comprobar la contraseña. Intenta de nuevo más tarde."
-            ),
             "email_already_registered": (
                 "El correo ya está registrado. Recupera el acceso cuando esté disponible."
             ),
@@ -90,7 +90,8 @@ def api_exception_handler(exc, context):
             ),
             "invalid_amount": "El monto debe ser un valor positivo.",
             "reservation_window_closed": (
-                "Ya no es posible realizar reservas para este vuelo debido a la proximidad de la salida."
+                "Ya no es posible realizar reservas para este vuelo "
+                "debido a la proximidad de la salida."
             ),
             "flight_not_available_for_sale": (
                 "El vuelo no se encuentra disponible para venta o reserva."
@@ -122,11 +123,12 @@ def api_exception_handler(exc, context):
             "checkin_already_confirmed": (
                 "No es posible cambiar de silla debido a que el check-in ya fue confirmado."
             ),
-            "purchase_not_cancellable": (
-                "La compra no se encuentra en estado cancelable."
-            ),
+            "purchase_not_cancellable": ("La compra no se encuentra en estado cancelable."),
         }
         message, details = messages.get(code, "No se pudo procesar la solicitud."), {}
+    if hasattr(exc, "current_total"):
+        details = {"current_total": exc.current_total}
+        message = "El precio cambió. Confirma el nuevo total antes de comprar."
     response.data = {"code": code, "message": message, "details": details}
     return response
 

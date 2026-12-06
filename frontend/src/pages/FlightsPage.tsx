@@ -1,8 +1,14 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Dialog } from '../components/UI'
+import CatalogueSelect from '../components/CatalogueSelect'
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import { Check, Info, Plane, PlaneLanding, Search, Settings2, X } from 'lucide-react'
 import { api, ApiError } from '../api'
-import type { Ciudad, Ruta, Vuelo, VueloDetalle } from '../types/flight'
+import CancellationPanel from '../components/CancellationPanel'
+import FlightCitySelect from '../components/FlightCitySelect'
+import type { Ciudad, FlightSearchResult, Ruta, Vuelo, VueloDetalle } from '../types/flight'
 import ColumnFilter from '../components/ColumnFilter'
+import BookingModal from '../components/BookingModal'
 import CatalogPage from './CatalogPage'
 
 interface FlightsPageProps {
@@ -14,9 +20,11 @@ interface FlightsPageProps {
 }
 
 export default function FlightsPage({ session }: FlightsPageProps) {
-  const isAdmin = session.authenticated && (session.role === 'ADMINISTRADOR' || session.role === 'ROOT')
+  const location = useLocation()
+  const isAdmin = session.authenticated && session.role === 'ADMINISTRADOR'
 
   // Catálogos y datos
+  const [panelFlightId, setPanelFlightId] = useState<number | null>(null)
   const [cities, setCities] = useState<Ciudad[]>([])
   const [routes, setRoutes] = useState<Ruta[]>([])
   const [flights, setFlights] = useState<Vuelo[]>([])
@@ -28,11 +36,36 @@ export default function FlightsPage({ session }: FlightsPageProps) {
   const [filterTipo, setFilterTipo] = useState<string>('')
   const [searchTerm, setSearchTerm] = useState<string>('')
 
+  // Búsqueda interactiva (HU-005) y Catálogo por Ciudad (HU-006)
+  const [searchTipoTrayecto, setSearchTipoTrayecto] = useState<'UNICO' | 'COMPLETO'>('UNICO')
+  const [searchOrigenId, setSearchOrigenId] = useState<number | ''>('')
+  const [searchDestinoId, setSearchDestinoId] = useState<number | ''>('')
+  const [searchFechaSalida, setSearchFechaSalida] = useState('')
+  const [searchFechaRegreso, setSearchFechaRegreso] = useState('')
+  const [searchPasajeros, setSearchPasajeros] = useState<number>(1)
+  const [searchClase, setSearchClase] = useState<string>('')
+  const [searchMaxPrecio, setSearchMaxPrecio] = useState<string>('')
+  const [searchMinPrecio, setSearchMinPrecio] = useState<string>('')
+  const [searchOrden, setSearchOrden] = useState<'precio_asc' | 'precio_desc' | 'salida_asc' | 'salida_desc'>('salida_asc')
+  const [selectedOutbound, setSelectedOutbound] = useState<Vuelo | null>(null)
+  const [selectedReturn, setSelectedReturn] = useState<Vuelo | null>(null)
+  const searchGeneration = useRef(0)
+  const [searchCityOriginId, setSearchCityOriginId] = useState<number | ''>('')
+  const [catalogueResults, setCatalogueResults] = useState<Vuelo[]>([])
+  const [searchResults, setSearchResults] = useState<FlightSearchResult | null>(null)
+  const [searching, setSearching] = useState(false)
+  const [searchError, setSearchError] = useState('')
+
+  // Estado para BookingModal (HU-012, HU-013)
+  const [bookingFlight, setBookingFlight] = useState<Vuelo | null>(null)
+  const [bookingFlightRegreso, setBookingFlightRegreso] = useState<Vuelo | null>(null)
+  const [bookingClase, setBookingClase] = useState<'ECONOMICA' | 'PRIMERA_CLASE'>('ECONOMICA')
+
   // Modos de vista
   const [view, setView] = useState<'LIST' | 'CREATE' | 'EDIT'>('LIST')
   // Pestañas de la ventana unificada: 'PUBLIC' (lo que ve el cliente) y
   // 'ADMIN' (gestión: programar, editar, cancelar y catálogo de rutas).
-  const [tab, setTab] = useState<'PUBLIC' | 'ADMIN'>('PUBLIC')
+  const [tab, setTab] = useState<'PUBLIC' | 'ADMIN'>('ADMIN')
   const effectiveTab = isAdmin ? tab : 'PUBLIC'
   const [selectedFlight, setSelectedFlight] = useState<VueloDetalle | null>(null)
   const [flightToCancel, setFlightToCancel] = useState<Vuelo | null>(null)
@@ -53,14 +86,41 @@ export default function FlightsPage({ session }: FlightsPageProps) {
   const [editHoraSalida, setEditHoraSalida] = useState('')
   const [editCostoEconomica, setEditCostoEconomica] = useState('')
   const [editCostoPrimera, setEditCostoPrimera] = useState('')
+  const [editMotivo, setEditMotivo] = useState('')
   const [editBusy, setEditBusy] = useState(false)
   const [editError, setEditError] = useState('')
 
   // Estado modal cancelación
   const [cancelMotivo, setCancelMotivo] = useState('')
-  const [cancelAlternativa, setCancelAlternativa] = useState<'REINTEGRO' | 'REUBICACION'>('REINTEGRO')
+  const [impact, setImpact] = useState<{ passengers: number; purchases: number; reservations: number } | null>(null)
+  const [performed, setPerformed] = useState<Vuelo | null>(null)
+  const [performBusy, setPerformBusy] = useState(false)
+  const [editReview, setEditReview] = useState(false)
+  const [sortDescending, setSortDescending] = useState(false)
   const [cancelBusy, setCancelBusy] = useState(false)
   const [cancelError, setCancelError] = useState('')
+
+  // Estado modal de promoción
+  const [promotionFlight, setPromotionFlight] = useState<Vuelo | null>(null)
+  const [promotionClase, setPromotionClase] = useState<'ECONOMICA' | 'PRIMERA_CLASE'>('ECONOMICA')
+  const [promotions, setPromotions] = useState<{id: number; clase: string; price: string; starts_at: string; ends_at: string; active: boolean}[] | null>(null)
+  const [promotionListError, setPromotionListError] = useState(false)
+  useEffect(() => {
+    if (!promotionFlight) return
+    let active = true
+    setPromotions(null)
+    setPromotionListError(false)
+    api.get(`/sales/flights/${promotionFlight.id}/promotions/`)
+      .then(data => { if (active) setPromotions(data) })
+      .catch(() => { if (active) setPromotionListError(true) })
+    return () => { active = false }
+  }, [promotionFlight])
+  const [promotionPrice, setPromotionPrice] = useState('')
+  const [promotionStartsImmediately, setPromotionStartsImmediately] = useState(true)
+  const [promotionStartsAt, setPromotionStartsAt] = useState('')
+  const [promotionEndsAt, setPromotionEndsAt] = useState('')
+  const [promotionBusy, setPromotionBusy] = useState(false)
+  const [promotionError, setPromotionError] = useState('')
 
   // Cargar catálogos: al montar y cada vez que la ventana recupera el foco,
   // para que las rutas creadas en el Catálogo aparezcan sin recargar a mano.
@@ -74,6 +134,17 @@ export default function FlightsPage({ session }: FlightsPageProps) {
     window.addEventListener('focus', loadCatalogos)
     return () => window.removeEventListener('focus', loadCatalogos)
   }, [loadCatalogos])
+
+  useEffect(() => {
+    if (!searchCityOriginId) {
+      setCatalogueResults([])
+      return
+    }
+    api
+      .get(`/flights/catalogue/?origen_id=${searchCityOriginId}`)
+      .then((data) => setCatalogueResults(data))
+      .catch(() => setCatalogueResults([]))
+  }, [searchCityOriginId])
 
   // Cargar vuelos
   const loadFlights = useCallback(async () => {
@@ -167,6 +238,165 @@ export default function FlightsPage({ session }: FlightsPageProps) {
     )
   }, [displayFlights, searchTerm])
 
+  // Ejecución de búsqueda de vuelos (HU-005)
+  const handleExecuteSearch = async (e?: FormEvent) => {
+    if (e) e.preventDefault()
+    if (searchOrigenId && searchDestinoId && searchOrigenId === searchDestinoId) {
+      setSearchError('El origen y el destino no pueden ser la misma ciudad.')
+      return
+    }
+    if (searchTipoTrayecto === 'COMPLETO' && (!searchFechaSalida || !searchFechaRegreso)) {
+      setSearchError('Para ida y regreso debes seleccionar fecha de salida y regreso.')
+      return
+    }
+    if (searchTipoTrayecto === 'COMPLETO' && searchFechaRegreso < searchFechaSalida) {
+      setSearchError('La fecha de regreso no puede ser anterior a la de salida.')
+      return
+    }
+    if (searchMinPrecio && searchMaxPrecio && Number(searchMinPrecio) > Number(searchMaxPrecio)) {
+      setSearchError('El precio mínimo no puede superar el precio máximo.')
+      return
+    }
+
+    setSearching(true)
+    setSearchError('')
+    const generation = ++searchGeneration.current
+    try {
+      const params = new URLSearchParams()
+      if (searchOrigenId) params.append('origen_id', String(searchOrigenId))
+      if (searchDestinoId) params.append('destino_id', String(searchDestinoId))
+      if (searchFechaSalida) params.append('fecha_salida', searchFechaSalida)
+      if (searchTipoTrayecto === 'COMPLETO' && searchFechaRegreso) {
+        params.append('fecha_regreso', searchFechaRegreso)
+      }
+      params.append('tipo_trayecto', searchTipoTrayecto)
+      params.append('pasajeros', String(searchPasajeros))
+      if (searchClase) params.append('clase', searchClase)
+      if (searchMinPrecio) params.append('precio_min', searchMinPrecio)
+      if (searchMaxPrecio) params.append('precio_max', searchMaxPrecio)
+      params.append('orden', searchOrden)
+
+      const data = await api.get(`/flights/search/?${params.toString()}`)
+      if (generation !== searchGeneration.current) return
+      setSearchResults(data)
+      const url = new URL(window.location.href)
+      url.search = params.toString()
+      window.history.replaceState({}, '', url)
+    } catch (err) {
+      if (generation !== searchGeneration.current) return
+      const msg = err instanceof ApiError ? err.message : 'Error al buscar vuelos.'
+      setSearchError(msg)
+    } finally {
+      if (generation === searchGeneration.current) setSearching(false)
+    }
+  }
+
+  const handleClearSearch = () => {
+    setSearchOrigenId('')
+    setSearchDestinoId('')
+    setSearchFechaSalida('')
+    setSearchFechaRegreso('')
+    setSearchPasajeros(1)
+    setSearchClase('')
+    setSearchMinPrecio('')
+    setSearchMaxPrecio('')
+    setSearchOrden('salida_asc')
+    setSearchCityOriginId('')
+    setCatalogueResults([])
+    setSearchResults(null)
+    setSearchError('')
+  }
+
+  const handleSelectOutbound = async (flight: Vuelo) => {
+    setSelectedOutbound(flight)
+    setSelectedReturn(null)
+    setBookingClase(flight.clase_aplicable === 'PRIMERA_CLASE' ? 'PRIMERA_CLASE' : 'ECONOMICA')
+    if (!searchResults || searchResults.tipo_trayecto !== 'COMPLETO') {
+      setBookingFlight(flight)
+      setBookingFlightRegreso(null)
+      return
+    }
+    try {
+      const params = new URLSearchParams({
+        tipo_trayecto: 'COMPLETO',
+        fecha_salida: searchFechaSalida,
+        fecha_regreso: searchFechaRegreso,
+        pasajeros: String(searchPasajeros),
+        orden: searchOrden,
+        selected_outbound_id: String(flight.id),
+      })
+      if (searchOrigenId) params.set('origen_id', String(searchOrigenId))
+      if (searchDestinoId) params.set('destino_id', String(searchDestinoId))
+      if (searchClase) params.set('clase', searchClase)
+      if (searchMinPrecio) params.set('precio_min', searchMinPrecio)
+      if (searchMaxPrecio) params.set('precio_max', searchMaxPrecio)
+      const data = await api.get(`/flights/search/?${params.toString()}`)
+      setSearchResults(data)
+    } catch (error) {
+      setSearchError(error instanceof ApiError ? error.message : 'No fue posible validar los vuelos de regreso.')
+    }
+  }
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search)
+    if (!params.toString()) return
+    const origin = Number(params.get('origen_id'))
+    const destination = Number(params.get('destino_id'))
+    const departure = params.get('fecha_salida') || ''
+    const returnDate = params.get('fecha_regreso') || ''
+    const passengers = Number(params.get('pasajeros'))
+    const trip = params.get('tipo_trayecto')
+    const travelClass = params.get('clase') || ''
+    const minPrice = params.get('precio_min') || ''
+    const maxPrice = params.get('precio_max') || ''
+    const order = params.get('orden')
+
+    setSearchOrigenId(origin || '')
+    setSearchDestinoId(destination || '')
+    setSearchFechaSalida(departure)
+    setSearchFechaRegreso(returnDate)
+    setSearchPasajeros(passengers >= 1 && passengers <= 5 ? passengers : 1)
+    setSearchTipoTrayecto(trip === 'COMPLETO' ? 'COMPLETO' : 'UNICO')
+    setSearchClase(travelClass)
+    setSearchMinPrecio(minPrice)
+    setSearchMaxPrecio(maxPrice)
+    if (order === 'precio_asc' || order === 'precio_desc' || order === 'salida_asc' || order === 'salida_desc') {
+      setSearchOrden(order)
+    }
+
+    const generation = ++searchGeneration.current
+    setSearching(true)
+    setSearchError('')
+    api
+      .get(`/flights/search/?${params.toString()}`)
+      .then((data) => {
+        if (generation === searchGeneration.current) setSearchResults(data)
+      })
+      .catch((error) => {
+        if (generation === searchGeneration.current) {
+          setSearchError(error instanceof ApiError ? error.message : 'No fue posible cargar la búsqueda.')
+        }
+      })
+      .finally(() => {
+        if (generation === searchGeneration.current) setSearching(false)
+      })
+  }, [location.search, location.key])
+
+  // Lista visible: según búsqueda activa (HU-005), catálogo por ciudad (HU-006) o tabla general
+  const currentList = useMemo(() => {
+    if (effectiveTab === 'ADMIN') return [...filteredFlights].sort((a, b) => (sortDescending ? -1 : 1) * a.salida_utc.localeCompare(b.salida_utc))
+
+    if (searchResults !== null) {
+      return searchResults.vuelos_ida
+    }
+
+    if (searchCityOriginId) {
+      return catalogueResults
+    }
+
+    return filteredFlights
+  }, [sortDescending, effectiveTab, filteredFlights, searchResults, searchCityOriginId, catalogueResults])
+
   // Manejo de: Programar Vuelo
   const handleCreateSubmit = async (e: FormEvent) => {
     e.preventDefault()
@@ -216,6 +446,7 @@ export default function FlightsPage({ session }: FlightsPageProps) {
       setEditHoraSalida(detail.hora_salida.slice(0, 5))
       setEditCostoEconomica(detail.costo_persona_economica)
       setEditCostoPrimera(detail.costo_persona_primera)
+      setEditMotivo('')
       setEditError('')
       setView('EDIT')
     } catch (err) {
@@ -230,8 +461,16 @@ export default function FlightsPage({ session }: FlightsPageProps) {
 
     setEditBusy(true)
     setEditError('')
+    if (!editMotivo.trim()) {
+      setEditError('Debes indicar el motivo de la modificación.')
+      setEditBusy(false)
+      return
+    }
+    if (!editReview) { setEditReview(true); setEditBusy(false); return }
+    setEditReview(false)
     try {
       await api.patch(`/flights/${selectedFlight.id}/`, {
+        motivo: editMotivo.trim(),
         fecha_salida: editFechaSalida,
         hora_salida: editHoraSalida.length === 5 ? `${editHoraSalida}:00` : editHoraSalida,
         costo_persona_economica: editCostoEconomica,
@@ -259,23 +498,29 @@ export default function FlightsPage({ session }: FlightsPageProps) {
   const handleCancelSubmit = async (e: FormEvent) => {
     e.preventDefault()
     if (!flightToCancel) return
-    if (!cancelMotivo.trim()) {
-      setCancelError('Debes indicar el motivo de la cancelación.')
+    if (cancelMotivo.trim().length < 3) {
+      setCancelError('Indica un motivo de al menos tres caracteres.')
       return
     }
 
     setCancelBusy(true)
+    if (!impact) {
+      try { setImpact(await api.get(`/sales/flights/${flightToCancel.id}/cancellation-panel/`)); setCancelError('') }
+      catch { setCancelError('No se pudo consultar el impacto. Reintenta.') }
+      finally { setCancelBusy(false) }
+      return
+    }
     setCancelError('')
     try {
       await api.post(`/flights/${flightToCancel.id}/cancel/`, {
         motivo: cancelMotivo.trim(),
-        alternativa: cancelAlternativa,
+        confirmed: true,
       })
       setFlightToCancel(null)
       setCancelMotivo('')
       setNotification({
         type: 'success',
-        message: '¡Vuelo cancelado exitosamente! Notificación oficial y reintegros procesados.',
+        message: 'Vuelo cancelado. Se notificó la gestión pendiente a los compradores; no se realizaron reembolsos automáticos.',
       })
       loadFlights()
     } catch (err) {
@@ -288,6 +533,75 @@ export default function FlightsPage({ session }: FlightsPageProps) {
       setCancelBusy(false)
     }
   }
+
+  const handlePromotionSubmit = async (e: FormEvent) => {
+    e.preventDefault()
+    if (!promotionFlight) return
+
+    const basePrice =
+      promotionClase === 'ECONOMICA'
+        ? Number(promotionFlight.costo_persona_economica)
+        : Number(promotionFlight.costo_persona_primera)
+    const start = promotionStartsImmediately ? new Date() : new Date(promotionStartsAt)
+    const end = new Date(promotionEndsAt)
+    const departure = new Date(promotionFlight.salida_utc)
+
+    if (Number(promotionPrice) <= 0 || Number(promotionPrice) >= basePrice) {
+      setPromotionError('El precio promocional debe ser positivo y menor que la tarifa base.')
+      return
+    }
+    if (
+      Number.isNaN(start.getTime()) ||
+      Number.isNaN(end.getTime()) ||
+      (!promotionStartsImmediately && start <= new Date()) ||
+      end <= start ||
+      end > departure
+    ) {
+      setPromotionError('Indica un periodo futuro válido que finalice antes de la salida del vuelo.')
+      return
+    }
+
+    setPromotionBusy(true)
+    setPromotionError('')
+    try {
+      await api.post(`/sales/flights/${promotionFlight.id}/promotions/`, {
+        clase: promotionClase,
+        price: promotionPrice,
+        starts_at: start.toISOString(),
+        ends_at: end.toISOString(),
+      })
+      setPromotionFlight(null)
+      setNotification({
+        type: 'success',
+        message: `Promoción creada para el vuelo ${promotionFlight.codigo_vuelo}.`,
+      })
+      loadFlights()
+    } catch (err) {
+      setPromotionError(
+        err instanceof ApiError ? err.message : 'No fue posible crear la promoción.',
+      )
+    } finally {
+      setPromotionBusy(false)
+    }
+  }
+
+  if (bookingFlight) return (
+      <BookingModal
+          vuelo={bookingFlight}
+          vueloRegreso={bookingFlightRegreso}
+          session={session}
+          initialClase={bookingClase}
+          initialPasajeros={searchPasajeros}
+          onClose={() => {
+            setBookingFlight(null)
+            setBookingFlightRegreso(null)
+          }}
+          onSuccess={(msg) => {
+            setNotification({ type: 'success', message: msg })
+            loadFlights()
+          }}
+        />
+  )
 
   return (
     <div className="page-shell">
@@ -319,17 +633,20 @@ export default function FlightsPage({ session }: FlightsPageProps) {
               type="button"
               onClick={() => setNotification(null)}
               style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontWeight: 700 }}
+              aria-label="Cerrar notificación"
             >
-              ✕
+              <X aria-hidden="true" size={18} />
             </button>
           </div>
         )}
+
+        {panelFlightId && isAdmin && <div className="form-container"><button type="button" onClick={() => setPanelFlightId(null)}>Cerrar consulta</button><CancellationPanel key={panelFlightId} flightId={panelFlightId} /></div>}
 
         {/* ============================================================
             VISTA: CREACIÓN
             ============================================================ */}
         {view === 'CREATE' && (
-          <form onSubmit={handleCreateSubmit} noValidate>
+          <form onSubmit={handleCreateSubmit}>
             {createError && (
               <div className="alert alert--error" style={{ marginBottom: '1.25rem' }}>
                 <span className="alert__body">{createError}</span>
@@ -466,8 +783,8 @@ export default function FlightsPage({ session }: FlightsPageProps) {
                   <input
                     id="create-costo-eco"
                     type="number"
-                    min="1000"
-                    step="1000"
+                    min="0.01"
+                    step="0.01"
                     className="form-input"
                     value={createCostoEconomica}
                     onChange={(e) => {
@@ -488,8 +805,8 @@ export default function FlightsPage({ session }: FlightsPageProps) {
                   <input
                     id="create-costo-prim"
                     type="number"
-                    min="1000"
-                    step="1000"
+                    min="0.01"
+                    step="0.01"
                     className="form-input"
                     value={createCostoPrimera}
                     onChange={(e) => setCreateCostoPrimera(e.target.value)}
@@ -500,7 +817,10 @@ export default function FlightsPage({ session }: FlightsPageProps) {
             </div>
 
             <div className="flight-calc-box">
-              <div className="flight-calc-box__title">⚙️ Calculado automáticamente por el sistema</div>
+              <div className="flight-calc-box__title">
+                <Settings2 aria-hidden="true" size={16} />
+                <span>Calculado automáticamente por el sistema</span>
+              </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem' }}>
                 <div>
                   <strong>Código de vuelo:</strong>
@@ -553,7 +873,14 @@ export default function FlightsPage({ session }: FlightsPageProps) {
             VISTA: EDICIÓN
             ============================================================ */}
         {view === 'EDIT' && selectedFlight && (
-          <form onSubmit={handleEditSubmit} noValidate>
+          <form onSubmit={handleEditSubmit}>
+            {editReview && selectedFlight && <Dialog title="Revisar modificación" onClose={() => setEditReview(false)}>
+              <p>{selectedFlight.codigo_vuelo} · {selectedFlight.origen} → {selectedFlight.destino}</p>
+              <p>Salida actual {selectedFlight.fecha_salida} {selectedFlight.hora_salida}. Nueva salida {editFechaSalida} {editHoraSalida}.</p>
+              <p>Tarifas propuestas: económica ${editCostoEconomica} y primera clase ${editCostoPrimera} COP.</p>
+              <p>Motivo: {editMotivo}. Al reprogramar se recalculan la llegada y los plazos de reserva. Los pasajeros con check-in deberán confirmarlo nuevamente. Los tiquetes conservan su precio pagado.</p>
+              <button type="button" className="btn btn--primary" onClick={handleEditSubmit}>Confirmar modificación</button>
+            </Dialog>}
             {editError && (
               <div className="alert alert--error" style={{ marginBottom: '1.25rem' }}>
                 <span className="alert__body">{editError}</span>
@@ -616,8 +943,8 @@ export default function FlightsPage({ session }: FlightsPageProps) {
                   <input
                     id="edit-costo-eco"
                     type="number"
-                    min="1000"
-                    step="1000"
+                    min="0.01"
+                    step="0.01"
                     className="form-input"
                     value={editCostoEconomica}
                     onChange={(e) => setEditCostoEconomica(e.target.value)}
@@ -632,8 +959,8 @@ export default function FlightsPage({ session }: FlightsPageProps) {
                   <input
                     id="edit-costo-prim"
                     type="number"
-                    min="1000"
-                    step="1000"
+                    min="0.01"
+                    step="0.01"
                     className="form-input"
                     value={editCostoPrimera}
                     onChange={(e) => setEditCostoPrimera(e.target.value)}
@@ -643,8 +970,25 @@ export default function FlightsPage({ session }: FlightsPageProps) {
               </div>
             </div>
 
-            <p className="form-hint" style={{ margin: '1rem 0' }}>
-              ℹ️ La fecha y hora de llegada se recalcularán automáticamente en la hora local del destino al confirmar los cambios.
+            <div className="form-group" style={{ marginTop: '1rem' }}>
+              <label className="form-label" htmlFor="edit-motivo">
+                Motivo de la modificación<span className="form-label__required">*</span>
+              </label>
+              <textarea
+                id="edit-motivo"
+                className="form-input"
+                rows={3}
+                maxLength={500}
+                value={editMotivo}
+                onChange={(e) => setEditMotivo(e.target.value)}
+                placeholder="Explica el motivo del cambio de horario o tarifa..."
+                required
+              />
+            </div>
+
+            <p className="form-hint flight-info-hint" style={{ margin: '1rem 0' }}>
+              <Info aria-hidden="true" size={16} />
+              <span>La fecha y hora de llegada se recalcularán automáticamente en la hora local del destino al confirmar los cambios.</span>
             </p>
 
             <div style={{ display: 'flex', gap: '1rem', marginTop: '1.5rem' }}>
@@ -719,17 +1063,453 @@ export default function FlightsPage({ session }: FlightsPageProps) {
 
         {view === 'LIST' && (
           <>
+            {/* PANEL DE BÚSQUEDA Y FILTRADO (HU-005) Y CATÁLOGO POR CIUDAD (HU-006) */}
+            {effectiveTab === 'PUBLIC' && (
+              <div
+                className="admin-card-panel"
+                style={{
+                  marginBottom: '2rem',
+                  background: '#fdf9fc',
+                  border: '1px solid var(--color-border)',
+                }}
+              >
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    marginBottom: '1rem',
+                    flexWrap: 'wrap',
+                    gap: '1rem',
+                  }}
+                >
+                  <div>
+                    <h2 className="flight-search-heading" style={{ fontSize: '1.25rem', margin: 0, color: 'var(--color-primary)' }}>
+                      <Search aria-hidden="true" size={20} />
+                      <span>Encuentra tu próximo vuelo</span>
+                    </h2>
+                    <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--color-text-secondary)' }}>
+                      Consulta itinerarios, disponibilidad de cupos y tarifas en tiempo real.
+                    </p>
+                  </div>
+
+                  {/* Selector de trayecto: Solo ida / Ida y regreso */}
+                  <div
+                    style={{
+                      display: 'flex',
+                      gap: '1rem',
+                      background: '#ffffff',
+                      padding: '0.35rem 0.8rem',
+                      border: '1px solid var(--color-border)',
+                      borderRadius: '0.25rem',
+                    }}
+                  >
+                    <label
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '0.4rem',
+                        cursor: 'pointer',
+                        fontSize: '0.9rem',
+                        fontWeight: 600,
+                      }}
+                    >
+                      <input
+                        type="radio"
+                        name="trayecto"
+                        checked={searchTipoTrayecto === 'UNICO'}
+                        onChange={() => setSearchTipoTrayecto('UNICO')}
+                      />
+                      Solo ida
+                    </label>
+                    <label
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '0.4rem',
+                        cursor: 'pointer',
+                        fontSize: '0.9rem',
+                        fontWeight: 600,
+                      }}
+                    >
+                      <input
+                        type="radio"
+                        name="trayecto"
+                        checked={searchTipoTrayecto === 'COMPLETO'}
+                        onChange={() => setSearchTipoTrayecto('COMPLETO')}
+                      />
+                      Ida y regreso
+                    </label>
+                  </div>
+                </div>
+
+                {searchError && (
+                  <div className="alert alert--error" style={{ marginBottom: '1rem' }}>
+                    <span className="alert__body">{searchError}</span>
+                  </div>
+                )}
+
+                <form onSubmit={handleExecuteSearch} noValidate>
+                  <div className="flight-search-grid">
+                    <FlightCitySelect preserveSelection={Number(new URLSearchParams(location.search).get("origen_id")) === searchOrigenId} side="origin" value={searchOrigenId} opposite={searchDestinoId} date={searchFechaSalida} passengers={searchPasajeros} travelClass={searchClase} onChange={setSearchOrigenId} />
+                    <FlightCitySelect preserveSelection={Number(new URLSearchParams(location.search).get("destino_id")) === searchDestinoId} side="destination" value={searchDestinoId} opposite={searchOrigenId} date={searchFechaSalida} passengers={searchPasajeros} travelClass={searchClase} onChange={setSearchDestinoId} />
+
+                    <div className="form-group">
+                      <label className="form-label" htmlFor="search-outbound-date">
+                        Fecha de ida
+                      </label>
+                      <input
+                        id="search-outbound-date"
+                        type="date"
+                        className="form-input"
+                        value={searchFechaSalida}
+                        onChange={(e) => setSearchFechaSalida(e.target.value)}
+                      />
+                    </div>
+
+                    {searchTipoTrayecto === 'COMPLETO' && (
+                      <div className="form-group">
+                        <label className="form-label" htmlFor="search-return-date">
+                          Fecha de regreso
+                        </label>
+                        <input
+                          id="search-return-date"
+                          type="date"
+                          className="form-input"
+                          value={searchFechaRegreso}
+                          min={searchFechaSalida || undefined}
+                          onChange={(e) => setSearchFechaRegreso(e.target.value)}
+                        />
+                      </div>
+                    )}
+
+                    <div className="form-group">
+                      <label className="form-label" htmlFor="search-passengers">
+                        Pasajeros (máx. 5)
+                      </label>
+                      <select
+                        id="search-passengers"
+                        className="form-select"
+                        value={searchPasajeros}
+                        onChange={(e) => setSearchPasajeros(Number(e.target.value))}
+                      >
+                        <option value={1}>1 pasajero</option>
+                        <option value={2}>2 pasajeros</option>
+                        <option value={3}>3 pasajeros</option>
+                        <option value={4}>4 pasajeros</option>
+                        <option value={5}>5 pasajeros</option>
+                      </select>
+                    </div>
+
+                    <CatalogueSelect category="travel_class" label="Clase de viaje" value={searchClase} onChange={value => setSearchClase(value as string)} />
+                  </div>
+
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      flexWrap: 'wrap',
+                      gap: '1rem',
+                      paddingTop: '0.75rem',
+                      borderTop: '1px solid #e2e8f0',
+                    }}
+                  >
+                    {/* HU-006: Catálogo rápido por ciudad */}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                      <span style={{ fontSize: '0.85rem', color: '#64748b' }}>
+                        O consultar catálogo por ciudad:
+                      </span>
+                      <FlightCitySelect side="origin" label="Ciudad del catálogo" value={searchCityOriginId} opposite="" date="" passengers={1} travelClass="" onChange={setSearchCityOriginId} />
+                    </div>
+
+                    <div style={{ display: 'flex', gap: '0.75rem' }}>
+                      {(searchResults !== null ||
+                        searchCityOriginId ||
+                        searchOrigenId ||
+                        searchDestinoId ||
+                        searchFechaSalida) && (
+                        <button
+                          type="button"
+                          className="btn btn--secondary"
+                          style={{ padding: '0.45rem 0.9rem', fontSize: '0.9rem' }}
+                          onClick={handleClearSearch}
+                        >
+                          Limpiar búsqueda
+                        </button>
+                      )}
+                      <button
+                        type="submit"
+                        className="btn btn--primary"
+                        style={{ padding: '0.45rem 1.25rem', fontSize: '0.9rem' }}
+                        disabled={searching}
+                      >
+                        {searching ? 'Buscando vuelos...' : <><Search aria-hidden="true" size={16} /> Buscar vuelos</>}
+                      </button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            )}
+
+            {/* AVISO DE RESULTADOS DE BÚSQUEDA */}
+            {searchResults !== null && (
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  marginBottom: '1rem',
+                  padding: '0.75rem 1rem',
+                  background: '#f0fdf4',
+                  border: '1px solid #bbf7d0',
+                  borderRadius: '0.35rem',
+                }}
+              >
+                <span className="flight-search-summary" style={{ fontWeight: 600, color: '#166534', fontSize: '0.95rem' }}>
+                  <Check aria-hidden="true" size={16} />
+                  <span>
+                    {searchResults.vuelos_ida.length}{' '}
+                    {searchResults.vuelos_ida.length === 1 ? 'vuelo encontrado' : 'vuelos encontrados'}{' '}
+                    para tu búsqueda de ida
+                    {searchResults.tipo_trayecto === 'COMPLETO' &&
+                      ` (${searchResults.vuelos_regreso.length} de regreso)`}
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  onClick={handleClearSearch}
+                  style={{
+                    background: 'transparent',
+                    border: 'none',
+                    color: '#166534',
+                    textDecoration: 'underline',
+                    cursor: 'pointer',
+                    fontSize: '0.85rem',
+                  }}
+                >
+                  Ver todos los vuelos
+                </button>
+              </div>
+            )}
+
+            {searchResults !== null && effectiveTab === 'PUBLIC' && (
+              <section className="flight-results-layout" aria-label="Resultados y filtros">
+                <aside className="card flight-results-filter">
+                  <h2>Filtros</h2>
+                  <div className="form-group">
+                    <label className="form-label" htmlFor="flight-price-min">Precio mínimo por persona</label>
+                    <input id="flight-price-min" className="form-input" type="number" min="0" step="1000" value={searchMinPrecio} onChange={(event) => setSearchMinPrecio(event.target.value)} />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label" htmlFor="flight-price-max">Precio máximo por persona</label>
+                    <input id="flight-price-max" className="form-input" type="number" min="0" step="1000" value={searchMaxPrecio} onChange={(event) => setSearchMaxPrecio(event.target.value)} />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label" htmlFor="flight-order">Ordenar por</label>
+                    <select id="flight-order" className="form-select" value={searchOrden} onChange={(event) => setSearchOrden(event.target.value as typeof searchOrden)}>
+                      <option value="precio_asc">Menor precio</option>
+                      <option value="precio_desc">Mayor precio</option>
+                      <option value="salida_asc">Salida más temprana</option>
+                      <option value="salida_desc">Salida más tarde</option>
+                    </select>
+                  </div>
+                  <button type="button" className="btn btn--primary" disabled={searching} onClick={() => void handleExecuteSearch()}>
+                    Aplicar filtros
+                  </button>
+                  {(searchMinPrecio || searchMaxPrecio || searchOrden !== 'salida_asc') && (
+                    <button
+                      type="button"
+                      className="btn btn--secondary"
+                      onClick={() => {
+                        setSearchMinPrecio('')
+                        setSearchMaxPrecio('')
+                        setSearchOrden('salida_asc')
+                        window.setTimeout(() => void handleExecuteSearch(), 0)
+                      }}
+                    >
+                      Limpiar filtros
+                    </button>
+                  )}
+                </aside>
+                <div className="flight-results-list">
+                  <p className="small" aria-live="polite">{searchResults.vuelos_ida.length} vuelos disponibles</p>
+                  {searchResults.vuelos_ida.map((flight) => (
+                    <article className="card flight-commercial-card" key={flight.id}>
+                      <div className="flight-commercial-card__head">
+                        <strong className="flight-airline"><Plane aria-hidden="true" size={18} /> Alas</strong>
+                        <span>{flight.codigo_vuelo}</span>
+                        {flight.tiene_promocion && <span className="badge badge--warning">Oferta</span>}
+                      </div>
+                      <div className="flight-route-display">
+                        <div>
+                          <strong className="flight-time">{flight.hora_salida}</strong>
+                          <span>{flight.origen}</span>
+                          <small>{flight.fecha_salida}</small>
+                        </div>
+                        <div className="flight-route-line">
+                          <small>{flight.tiempo_vuelo_min} min</small>
+                          <Plane aria-hidden="true" size={18} />
+                          <small>Directo</small>
+                        </div>
+                        <div className="flight-route-arrival">
+                          <strong className="flight-time">{flight.hora_llegada}</strong>
+                          <span>{flight.destino}</span>
+                          <small>{flight.fecha_llegada}</small>
+                        </div>
+                      </div>
+                      <div className="flight-commercial-card__foot">
+                        <div>
+                          <small>Precio por persona · {flight.clase_aplicable === 'PRIMERA_CLASE' ? 'Primera clase' : 'Económica'}</small>
+                          {flight.tiene_promocion && (
+                            <small className="flight-original-price">
+                              Antes {new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(Number(flight.precio_original))}
+                            </small>
+                          )}
+                          <strong className="flight-fare">
+                            {new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(Number(flight.precio_por_persona))}
+                          </strong>
+                          <small>{flight.asientos_disponibles ?? 0} asientos disponibles</small>
+                        </div>
+                        <button
+                          type="button"
+                          className="btn btn--primary"
+                          onClick={() => {
+                            void handleSelectOutbound(flight)
+                          }}
+                        >
+                          {searchResults.tipo_trayecto === 'COMPLETO' ? 'Seleccionar ida' : 'Seleccionar vuelo'}
+                        </button>
+                      </div>
+                    </article>
+                  ))}
+                  {searchResults.vuelos_ida.length === 0 && (
+                    <div className="empty-state">
+                      <strong>No hay vuelos dentro del rango seleccionado.</strong>
+                      <button type="button" className="btn btn--secondary" onClick={handleClearSearch}>Modificar o limpiar búsqueda</button>
+                    </div>
+                  )}
+                </div>
+              </section>
+            )}
+
+            {searchResults?.tipo_trayecto === 'COMPLETO' && effectiveTab === 'PUBLIC' && selectedOutbound && (
+              <section className="card" aria-label="Vuelos de regreso compatibles" style={{ marginBottom: '1.5rem' }}>
+                <h2>Vuelo de regreso</h2>
+                {searchResults.vuelos_regreso.length === 0 ? (
+                  <div className="empty-state">
+                    <strong>No hay vuelos de regreso compatibles con la hora de llegada.</strong>
+                    <button type="button" className="btn btn--secondary" onClick={handleClearSearch}>Modificar búsqueda</button>
+                  </div>
+                ) : (
+                  <div className="flight-results-list">
+                    {searchResults.vuelos_regreso.map((flight) => (
+                      <article className="card flight-commercial-card" key={flight.id}>
+                        <div className="flight-commercial-card__head">
+                          <strong className="flight-airline"><Plane aria-hidden="true" size={18} /> Alas</strong>
+                          <span>{flight.codigo_vuelo}</span>
+                        </div>
+                        <div className="flight-route-display">
+                          <div><strong className="flight-time">{flight.hora_salida}</strong><span>{flight.origen}</span><small>{flight.fecha_salida}</small></div>
+                          <div className="flight-route-line"><small>{flight.tiempo_vuelo_min} min</small><Plane aria-hidden="true" size={18} /><small>Directo</small></div>
+                          <div className="flight-route-arrival"><strong className="flight-time">{flight.hora_llegada}</strong><span>{flight.destino}</span><small>{flight.fecha_llegada}</small></div>
+                        </div>
+                        <div className="flight-commercial-card__foot">
+                          <div>
+                            <small>Precio por persona · {flight.clase_aplicable === 'PRIMERA_CLASE' ? 'Primera clase' : 'Económica'}</small>
+                            <strong className="flight-fare">
+                              {new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(Number(flight.precio_por_persona))}
+                            </strong>
+                          </div>
+                          <button
+                            type="button"
+                            className="btn btn--primary"
+                            onClick={() => {
+                              setSelectedReturn(flight)
+                              setBookingFlight(selectedOutbound)
+                              setBookingFlightRegreso(flight)
+                            }}
+                          >
+                            Seleccionar regreso
+                          </button>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                )}
+              </section>
+            )}
+
+            {selectedOutbound && searchResults?.tipo_trayecto === 'COMPLETO' && selectedReturn && (
+              <div className="card" aria-live="polite" style={{ marginBottom: '1.5rem' }}>
+                <h2>Resumen del itinerario</h2>
+                <p><strong>Vuelo de ida:</strong> {selectedOutbound.origen} → {selectedOutbound.destino} · {selectedOutbound.fecha_salida} · {selectedOutbound.hora_salida}</p>
+                <p><strong>Vuelo de regreso:</strong> {selectedReturn.origen} → {selectedReturn.destino} · {selectedReturn.fecha_salida} · {selectedReturn.hora_salida}</p>
+                <button type="button" className="btn btn--primary" onClick={() => setBookingFlight(selectedOutbound)}>Continuar</button>
+              </div>
+            )}
+
+            {searchResults === null && effectiveTab === 'PUBLIC' && (
+              <section className="flight-results-list" aria-label="Vuelos disponibles">
+                {currentList.map((flight) => (
+                  <article className="card flight-commercial-card" key={flight.id}>
+                    <div className="flight-commercial-card__head">
+                      <strong className="flight-airline"><Plane aria-hidden="true" size={18} /> Alas</strong>
+                      <span>{flight.codigo_vuelo}</span>
+                    </div>
+                    <div className="flight-route-display">
+                      <div>
+                        <strong className="flight-time">{flight.hora_salida}</strong>
+                        <span>{flight.origen}</span>
+                        <small>{flight.fecha_salida}</small>
+                      </div>
+                      <div className="flight-route-line">
+                        <small>{flight.tiempo_vuelo_min} min</small>
+                        <Plane aria-hidden="true" size={18} />
+                        <small>Directo</small>
+                      </div>
+                      <div className="flight-route-arrival">
+                        <strong className="flight-time">{flight.hora_llegada}</strong>
+                        <span>{flight.destino}</span>
+                        <small>{flight.fecha_llegada}</small>
+                      </div>
+                    </div>
+                    <div className="flight-commercial-card__foot">
+                      <div>
+                        <small>Precio por persona · Económica</small>
+                        <strong className="flight-fare">
+                          {new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(Number(flight.precio_vigente_economica))}
+                        </strong>
+                        <small>{flight.cupos_disponibles_economica + flight.cupos_disponibles_primera} asientos disponibles</small>
+                      </div>
+                      <button
+                        type="button"
+                        className="btn btn--primary"
+                        onClick={() => {
+                          setBookingFlight(flight)
+                          setBookingFlightRegreso(null)
+                          setBookingClase('ECONOMICA')
+                        }}
+                      >
+                        Seleccionar vuelo
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </section>
+            )}
+
             {loading ? (
               <div style={{ padding: '3rem', textAlign: 'center', color: 'var(--color-text-secondary)' }}>
                 Cargando itinerarios de vuelos...
               </div>
-            ) : filteredFlights.length === 0 ? (
+            ) : currentList.length === 0 ? (
               <div style={{ padding: '3rem', textAlign: 'center', color: 'var(--color-text-secondary)' }}>
                 No se encontraron vuelos que coincidan con los criterios seleccionados.
               </div>
-            ) : (
+            ) : effectiveTab === 'ADMIN' ? (
               <div className="table-wrap">
-                <table className="admin-table">
+                <table className="admin-table flight-table">
                   <thead>
                     <tr>
                       <ColumnFilter label="Código" active={Boolean(searchTerm.trim())}>
@@ -743,19 +1523,10 @@ export default function FlightsPage({ session }: FlightsPageProps) {
                         />
                       </ColumnFilter>
                       <ColumnFilter label="Tipo" active={Boolean(filterTipo)}>
-                        <select
-                          className="form-select"
-                          style={{ width: '100%' }}
-                          value={filterTipo}
-                          onChange={(e) => setFilterTipo(e.target.value)}
-                        >
-                          <option value="">Todos</option>
-                          <option value="NACIONAL">Nacional</option>
-                          <option value="INTERNACIONAL">Internacional</option>
-                        </select>
+                        <CatalogueSelect category="flight_type" label="Tipo de vuelo" value={filterTipo} onChange={value => setFilterTipo(value as string)} />
                       </ColumnFilter>
                       <th>Ruta</th>
-                      <th>Salida</th>
+                      <th><button type="button" className="btn btn--secondary btn--small" onClick={() => setSortDescending(!sortDescending)}>Salida {sortDescending ? '↓' : '↑'}</button></th>
                       <th>Llegada</th>
                       {isAdmin && effectiveTab === 'ADMIN' ? (
                         <ColumnFilter label="Estado" active={Boolean(filterEstado)}>
@@ -776,11 +1547,11 @@ export default function FlightsPage({ session }: FlightsPageProps) {
                       )}
                       <th>Cupos</th>
                       <th>Tarifa Económica</th>
-                      {isAdmin && effectiveTab === 'ADMIN' && <th>Acciones</th>}
+                      <th>Acciones</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {filteredFlights.map((f) => {
+                    {currentList.map((f) => {
                       const isProgramado = f.estado === 'PROGRAMADO'
                       const badgeClass =
                         f.estado === 'PROGRAMADO'
@@ -794,7 +1565,7 @@ export default function FlightsPage({ session }: FlightsPageProps) {
                           <td>
                             <strong>{f.codigo_vuelo}</strong>
                           </td>
-                          <td>{f.tipo_vuelo}</td>
+                          <td>{f.tipo_vuelo === 'NACIONAL' ? 'Nacional' : 'Internacional'}</td>
                           <td>
                             <strong>{f.origen}</strong> → <strong>{f.destino}</strong>
                           </td>
@@ -807,16 +1578,19 @@ export default function FlightsPage({ session }: FlightsPageProps) {
                             <small style={{ color: 'var(--color-text-secondary)' }}>{f.hora_llegada}</small>
                           </td>
                           <td>
-                            <span className={`badge ${badgeClass}`}>{f.estado}</span>
+                            <span className={`badge ${badgeClass}`}>{({ PROGRAMADO: 'Programado', REALIZADO: 'Realizado', CANCELADO: 'Cancelado' })[f.estado]}</span>
                           </td>
                           <td>
                             {f.cupos_disponibles_economica + f.cupos_disponibles_primera} / {f.capacidad_total}
                           </td>
-                          <td>${Number(f.costo_persona_economica).toLocaleString('es-CO')}</td>
-                          {isAdmin && effectiveTab === 'ADMIN' && (
-                            <td>
-                              {isProgramado ? (
-                                <div style={{ display: 'flex', gap: '0.5rem' }}>
+                          <td>Económica ${Number(f.costo_persona_economica).toLocaleString('es-CO')}<br />Primera ${Number(f.costo_persona_primera).toLocaleString('es-CO')}</td>
+                          <td>
+                            {isAdmin && effectiveTab === 'ADMIN' && <button type="button" className="btn btn--secondary btn--small" onClick={() => setPanelFlightId(f.id)}>Pasajeros / resolución</button>}
+                            {isAdmin && effectiveTab === 'ADMIN' ? (
+                              isProgramado ? (
+                                <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                                  {new Date(f.salida_utc).getTime() <= Date.now() && <button type="button" className="btn btn--secondary" onClick={() => setPerformed(f)}>Confirmar realizado</button>}
+
                                   <button
                                     type="button"
                                     className="btn btn--secondary"
@@ -825,11 +1599,29 @@ export default function FlightsPage({ session }: FlightsPageProps) {
                                   >
                                     Editar
                                   </button>
+                                  {Date.parse(f.salida_utc) > Date.now() && <>
+                                  <button
+                                    type="button"
+                                    className="btn btn--secondary"
+                                    style={{ padding: '0.3rem 0.6rem', fontSize: '0.85rem' }}
+                                    onClick={() => {
+                                      setPromotionFlight(f)
+                                      setPromotionClase('ECONOMICA')
+                                      setPromotionPrice('')
+                                      setPromotionStartsImmediately(true)
+                                      setPromotionStartsAt('')
+                                      setPromotionEndsAt('')
+                                      setPromotionError('')
+                                    }}
+                                  >
+                                    Promoción
+                                  </button>
                                   <button
                                     type="button"
                                     className="btn btn--danger"
                                     style={{ padding: '0.3rem 0.6rem', fontSize: '0.85rem' }}
                                     onClick={() => {
+                                      setImpact(null)
                                       setFlightToCancel(f)
                                       setCancelMotivo('')
                                       setCancelError('')
@@ -837,17 +1629,88 @@ export default function FlightsPage({ session }: FlightsPageProps) {
                                   >
                                     Cancelar
                                   </button>
+                                  </>}
                                 </div>
                               ) : (
                                 <span style={{ color: 'var(--color-text-secondary)', fontSize: '0.85rem' }}>—</span>
-                              )}
-                            </td>
-                          )}
+                              )
+                            ) : (
+                              <button
+                                type="button"
+                                className="btn btn--primary"
+                                style={{ padding: '0.35rem 0.75rem', fontSize: '0.85rem' }}
+                                onClick={() => {
+                                  setBookingFlight(f)
+                                  setBookingClase(searchClase === 'PRIMERA_CLASE' ? 'PRIMERA_CLASE' : 'ECONOMICA')
+                                  if (searchResults && searchResults.vuelos_regreso.length > 0) {
+                                    setBookingFlightRegreso(searchResults.vuelos_regreso[0])
+                                  } else {
+                                    setBookingFlightRegreso(null)
+                                  }
+                                }}
+                              >
+                                <Plane aria-hidden="true" size={16} />
+                                Reservar / Comprar
+                              </button>
+                            )}
+                          </td>
                         </tr>
                       )
                     })}
                   </tbody>
                 </table>
+              </div>
+            ) : null}
+
+            {/* SECCIÓN DE VUELOS DE REGRESO SI BÚSQUEDA COMPLETA (HU-005) */}
+            {searchResults && searchResults.tipo_trayecto === 'COMPLETO' && searchResults.vuelos_regreso.length > 0 && (
+              <div style={{ marginTop: '2.5rem' }}>
+                <h3 className="flight-search-heading" style={{ fontSize: '1.25rem', color: 'var(--color-primary)', marginBottom: '0.75rem' }}>
+                  <PlaneLanding aria-hidden="true" size={20} />
+                  <span>Vuelos de regreso disponibles ({searchResults.vuelos_regreso.length})</span>
+                </h3>
+                <div className="table-wrap">
+                  <table className="admin-table flight-table flight-table--returns">
+                    <thead>
+                      <tr>
+                        <th>Código</th>
+                        <th>Tipo</th>
+                        <th>Ruta</th>
+                        <th><button type="button" className="btn btn--secondary btn--small" onClick={() => setSortDescending(!sortDescending)}>Salida {sortDescending ? '↓' : '↑'}</button></th>
+                        <th>Llegada</th>
+                        <th>Cupos</th>
+                        <th>Tarifa Económica</th>
+                        <th>Acción</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {searchResults.vuelos_regreso.map((rf) => (
+                        <tr key={rf.id}>
+                          <td><strong>{rf.codigo_vuelo}</strong></td>
+                          <td>{rf.tipo_vuelo}</td>
+                          <td><strong>{rf.origen}</strong> → <strong>{rf.destino}</strong></td>
+                          <td>{rf.fecha_salida} <br /><small style={{ color: 'var(--color-text-secondary)' }}>{rf.hora_salida}</small></td>
+                          <td>{rf.fecha_llegada} <br /><small style={{ color: 'var(--color-text-secondary)' }}>{rf.hora_llegada}</small></td>
+                          <td>{rf.cupos_disponibles_economica + rf.cupos_disponibles_primera} / {rf.capacidad_total}</td>
+                          <td>${Number(rf.precio_vigente_economica).toLocaleString('es-CO')}</td>
+                          <td>
+                            <button
+                              type="button"
+                              className="btn btn--secondary"
+                              style={{ padding: '0.35rem 0.65rem', fontSize: '0.85rem' }}
+                              onClick={() => {
+                                setBookingFlightRegreso(rf)
+                                setNotification({ type: 'success', message: `Vuelo de regreso ${rf.codigo_vuelo} seleccionado.` })
+                              }}
+                            >
+                              {bookingFlightRegreso?.id === rf.id ? <><Check aria-hidden="true" size={16} /> Seleccionado</> : 'Seleccionar regreso'}
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             )}
 
@@ -865,95 +1728,183 @@ export default function FlightsPage({ session }: FlightsPageProps) {
       {/* ============================================================
           MODAL: CANCELACIÓN DE VUELO
           ============================================================ */}
+      {performed && <Dialog title="Confirmar vuelo realizado" onClose={() => setPerformed(null)} closeDisabled={performBusy}>
+        <p>{performed.codigo_vuelo} · {performed.origen} → {performed.destino}. Confirma que el vuelo operó. Al marcarlo como realizado se cierra su gestión como vuelo programado.</p>
+        <button type="button" disabled={performBusy} className="btn btn--primary" onClick={async () => {
+          setPerformBusy(true)
+          try { await api.post(`/sales/flights/${performed.id}/performed/`, {}); setNotification({type:'success',message:'Vuelo marcado como realizado.'}); await loadFlights() }
+          catch (err) { setNotification({type:'error',message:err instanceof ApiError ? err.message : 'No fue posible confirmar el vuelo.'}) }
+          finally { setPerformBusy(false); setPerformed(null) }
+        }}>Confirmar realizado</button>
+      </Dialog>}
       {flightToCancel && (
-        <div className="modal-backdrop" role="dialog" aria-modal="true">
-          <div className="modal-box">
-            <h2 className="modal-box__title">¿Cancelar vuelo {flightToCancel.codigo_vuelo}?</h2>
+        <Dialog title={`¿Cancelar vuelo ${flightToCancel.codigo_vuelo}?`} onClose={() => setFlightToCancel(null)} closeDisabled={cancelBusy}>
+          <div className="flight-details-summary">
+            <p>
+              <strong>Ruta:</strong> {flightToCancel.origen} → {flightToCancel.destino} ({flightToCancel.tipo_vuelo})
+            </p>
+            <p>
+              <strong>Salida programada:</strong> {flightToCancel.fecha_salida} a las {flightToCancel.hora_salida}
+            </p>
+            <p>
+              <strong>Cupos ocupados a proteger:</strong>{' '}
+              {flightToCancel.capacidad_total -
+                (flightToCancel.cupos_disponibles_economica + flightToCancel.cupos_disponibles_primera)}
+            </p>
+          </div>
 
-            <div className="flight-details-summary">
-              <p>
-                <strong>Ruta:</strong> {flightToCancel.origen} → {flightToCancel.destino} ({flightToCancel.tipo_vuelo})
-              </p>
-              <p>
-                <strong>Salida programada:</strong> {flightToCancel.fecha_salida} a las {flightToCancel.hora_salida}
-              </p>
-              <p>
-                <strong>Cupos ocupados a proteger:</strong>{' '}
-                {flightToCancel.capacidad_total -
-                  (flightToCancel.cupos_disponibles_economica + flightToCancel.cupos_disponibles_primera)}
+          {cancelError && (
+            <div className="alert alert--error" style={{ marginBottom: '1.25rem' }}>
+              <span className="alert__body">{cancelError}</span>
+            </div>
+          )}
+
+          {impact && <div className="notice notice--warning"><strong>Confirmación final</strong><p>{impact.passengers} pasajeros, {impact.purchases} compras y {impact.reservations} reservas afectadas. Se invalidarán los pasabordos del vuelo.</p></div>}
+          <form onSubmit={handleCancelSubmit} noValidate>
+            <div className="form-group" style={{ marginBottom: '1.25rem' }}>
+              <label className="form-label" htmlFor="cancel-motivo">
+                Motivo de la cancelación<span className="form-label__required">*</span>
+              </label>
+              <textarea
+                id="cancel-motivo"
+                className="form-input"
+                rows={3}
+                placeholder="Detalle el motivo técnico, meteorológico u operacional que justifica la cancelación..."
+                readOnly={Boolean(impact)}
+                value={cancelMotivo}
+                onChange={(e) => setCancelMotivo(e.target.value)}
+                required
+              />
+            </div>
+
+            <div className="form-group" style={{ marginBottom: '1.5rem' }}>
+              <p className="journey-inline-note">
+                Al confirmar, se liberan las reservas impagadas. Cada comprador selecciona después reubicación o reembolso para sus tiquetes pagados.
               </p>
             </div>
 
-            {cancelError && (
-              <div className="alert alert--error" style={{ marginBottom: '1.25rem' }}>
-                <span className="alert__body">{cancelError}</span>
+            <div style={{ display: 'flex', gap: '1rem', justifyContent: 'flex-end' }}>
+              <button
+                type="button"
+                className="btn btn--secondary"
+                onClick={() => setFlightToCancel(null)}
+                disabled={cancelBusy}
+              >
+                Volver
+              </button>
+              <button type="submit" className="btn btn--danger" disabled={cancelBusy}>
+                {cancelBusy ? 'Procesando…' : impact ? 'Cancelar vuelo definitivamente' : 'Revisar impacto'}
+              </button>
+            </div>
+          </form>
+        </Dialog>
+      )}
+
+      {promotionFlight && (
+        <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="promotion-title">
+          <div className="modal-box">
+            <h2 className="modal-box__title" id="promotion-title">
+              Crear promoción · {promotionFlight.codigo_vuelo}
+            </h2>
+            <p className="form-subtitle">
+              Define un precio temporal para una clase. Solo aplica a nuevas reservas y compras
+              dentro del periodo indicado.
+            </p>
+            <h3>Promociones existentes</h3>
+            {promotionListError ? <p role="alert">No se pudieron consultar las promociones.</p> : !promotions ? <p>Consultando…</p> : !promotions.length ? <p>Este vuelo aún no tiene promociones.</p> :
+              <ul>{promotions.map(p => <li key={p.id}>
+                {p.clase === 'ECONOMICA' ? 'Económica' : 'Primera clase'} · ${Number(p.price).toLocaleString('es-CO')} COP · {new Date(p.starts_at).toLocaleString('es-CO')} – {new Date(p.ends_at).toLocaleString('es-CO')} · {!p.active ? 'Desactivada' : Date.parse(p.ends_at) <= Date.now() ? 'Finalizada' : Date.parse(p.starts_at) > Date.now() ? 'Programada' : 'Vigente'}
+              </li>)}</ul>}
+            {promotionError && (
+              <div className="alert alert--error" role="alert">
+                <span className="alert__body">{promotionError}</span>
               </div>
             )}
-
-            <form onSubmit={handleCancelSubmit} noValidate>
-              <div className="form-group" style={{ marginBottom: '1.25rem' }}>
-                <label className="form-label" htmlFor="cancel-motivo">
-                  Motivo de la cancelación<span className="form-label__required">*</span>
-                </label>
-                <textarea
-                  id="cancel-motivo"
-                  className="form-input"
-                  rows={3}
-                  placeholder="Detalle el motivo técnico, meteorológico u operacional que justifica la cancelación..."
-                  value={cancelMotivo}
-                  onChange={(e) => setCancelMotivo(e.target.value)}
-                  required
-                />
-              </div>
-
-              <div className="form-group" style={{ marginBottom: '1.5rem' }}>
-                <label className="form-label">Alternativa aplicable para los pasajeros afectados:</label>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginTop: '0.5rem' }}>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer' }}>
+            <form onSubmit={handlePromotionSubmit}>
+              <div className="journey-form__grid">
+                <div className="form-group">
+                  <label className="form-label" htmlFor="promotion-class">Clase</label>
+                  <CatalogueSelect category="travel_class" label="Clase de promoción" value={promotionClase} onChange={value => setPromotionClase(value as 'ECONOMICA' | 'PRIMERA_CLASE')} />
+                </div>
+                <div className="form-group">
+                  <label className="form-label" htmlFor="promotion-price">Precio promocional (COP)</label>
+                  <input
+                    id="promotion-price"
+                    className="form-input"
+                    type="number"
+                    min="0.01"
+                    step="0.01"
+                    value={promotionPrice}
+                    onChange={(event) => setPromotionPrice(event.target.value)}
+                    required
+                  />
+                  <span className="form-hint">
+                    Tarifa base:{' '}
+                    {promotionClase === 'ECONOMICA'
+                      ? promotionFlight.costo_persona_economica
+                      : promotionFlight.costo_persona_primera}{' '}
+                    COP
+                  </span>
+                </div>
+                <div className="form-group">
+                  <label className="form-checkbox" style={{ marginTop: '1.8rem' }}>
                     <input
-                      type="radio"
-                      name="cancel-alternativa"
-                      value="REINTEGRO"
-                      checked={cancelAlternativa === 'REINTEGRO'}
-                      onChange={() => setCancelAlternativa('REINTEGRO')}
+                      type="checkbox"
+                      checked={promotionStartsImmediately}
+                      onChange={(event) => setPromotionStartsImmediately(event.target.checked)}
                     />
-                    <span>
-                      <strong>Reintegro directo</strong> a la billetera virtual del comprador (Recomendado)
-                    </span>
+                    <span className="form-checkbox__text">Iniciar inmediatamente</span>
                   </label>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer' }}>
-                    <input
-                      type="radio"
-                      name="cancel-alternativa"
-                      value="REUBICACION"
-                      checked={cancelAlternativa === 'REUBICACION'}
-                      onChange={() => setCancelAlternativa('REUBICACION')}
-                    />
-                    <span>
-                      <strong>Reubicación</strong> en el próximo vuelo disponible de la misma ruta (o reintegro si no hay cupos)
-                    </span>
-                  </label>
+                  {!promotionStartsImmediately && (
+                    <div style={{ marginTop: '.75rem' }}>
+                      <label className="form-label" htmlFor="promotion-start">Inicio (hora local del dispositivo)</label>
+                      <input
+                        id="promotion-start"
+                        className="form-input"
+                        type="datetime-local"
+                        value={promotionStartsAt}
+                        onChange={(event) => setPromotionStartsAt(event.target.value)}
+                        required
+                      />
+                    </div>
+                  )}
+                </div>
+                <div className="form-group">
+                  <label className="form-label" htmlFor="promotion-end">Fin (hora local del dispositivo)</label>
+                  <input
+                    id="promotion-end"
+                    className="form-input"
+                    type="datetime-local"
+                    value={promotionEndsAt}
+                    onChange={(event) => setPromotionEndsAt(event.target.value)}
+                    required
+                  />
                 </div>
               </div>
-
-              <div style={{ display: 'flex', gap: '1rem', justifyContent: 'flex-end' }}>
+              <p className="form-hint">
+                La promoción puede iniciar ahora o programarse; no puede superar la tarifa base
+                y debe terminar antes de la salida. Los periodos de la misma clase no pueden cruzarse.
+              </p>
+              <div className="modal-actions">
                 <button
                   type="button"
                   className="btn btn--secondary"
-                  onClick={() => setFlightToCancel(null)}
-                  disabled={cancelBusy}
+                  onClick={() => setPromotionFlight(null)}
+                  disabled={promotionBusy}
                 >
                   Volver
                 </button>
-                <button type="submit" className="btn btn--danger" disabled={cancelBusy}>
-                  {cancelBusy ? 'Cancelando vuelo...' : 'Confirmar cancelación'}
+                <button type="submit" className="btn btn--primary" disabled={promotionBusy}>
+                  {promotionBusy ? 'Guardando…' : 'Crear promoción'}
                 </button>
               </div>
             </form>
           </div>
         </div>
       )}
+
+      {/* MODAL DE RESERVA Y COMPRA (HU-012, HU-013) */}
+
     </div>
   )
 }
-

@@ -9,6 +9,8 @@ from django.db import transaction
 from django.db.models import F, Q
 from django.utils import timezone
 
+from config.email_backends.retry import provider_retry_delay
+
 from .models import EmailVerification, RegistrationEvent, User
 from .services import verification_token
 
@@ -65,6 +67,7 @@ def process_verification_emails(*, batch_size=100):
             job.save(update_fields=["lease_id", "lease_until", "attempts"])
         # Fragmento: el navegador no lo envía como URL ni Referer al servidor.
         link = target + "#" + urlencode({"token": verification_token(job)})
+        retry_delay = 0
         try:
             result = send_mail(
                 "Verifica tu correo",
@@ -76,7 +79,8 @@ def process_verification_emails(*, batch_size=100):
                 fail_silently=False,
             )
             delivered = result == 1
-        except Exception:
+        except Exception as error:
+            retry_delay = provider_retry_delay(error)
             # Nunca persistir excepciones SMTP: pueden contener credenciales o destinatarios.
             delivered = False
         with transaction.atomic():
@@ -89,7 +93,9 @@ def process_verification_emails(*, batch_size=100):
                 current.sent_at = timezone.now()
             else:
                 delay = min(3600, 60 * 2 ** min(current.attempts - 1, 6))
-                current.next_attempt_at = timezone.now() + timedelta(seconds=delay)
+                current.next_attempt_at = timezone.now() + timedelta(
+                    seconds=max(delay, retry_delay)
+                )
             current.save(
                 update_fields=[
                     "lease_until",

@@ -18,6 +18,54 @@ class PrivateProfileStorage(FileSystemStorage):
     def location(self):
         return str(settings.PRIVATE_MEDIA_ROOT)
 
+    def _open(self, name, mode="rb"):
+        if settings.PRIVATE_PROFILE_STORAGE == "postgresql":
+            from .models import PrivateProfileImage
+
+            try:
+                image = PrivateProfileImage.objects.get(name=name)
+            except PrivateProfileImage.DoesNotExist:
+                raise FileNotFoundError("Private profile image not found") from None
+            return ContentFile(bytes(image.content), name=name)
+        return super()._open(name, mode)
+
+    def _save(self, name, content):
+        if settings.PRIVATE_PROFILE_STORAGE == "postgresql":
+            from .models import PrivateProfileImage
+
+            # Sanitized PNGs can be larger than their original uploads.
+            raw = content.read(64 * 1024 * 1024 + 1)
+            if len(raw) > 64 * 1024 * 1024:
+                raise ValueError("Private profile image too large")
+            PrivateProfileImage.objects.create(name=name, content=raw)
+            return name
+        return super()._save(name, content)
+
+    def exists(self, name):
+        if settings.PRIVATE_PROFILE_STORAGE == "postgresql":
+            from .models import PrivateProfileImage
+
+            return PrivateProfileImage.objects.filter(name=name).exists()
+        return super().exists(name)
+
+    def delete(self, name):
+        if settings.PRIVATE_PROFILE_STORAGE == "postgresql":
+            from .models import PrivateProfileImage
+
+            PrivateProfileImage.objects.filter(name=name).delete()
+            return
+        return super().delete(name)
+
+    def size(self, name):
+        if settings.PRIVATE_PROFILE_STORAGE == "postgresql":
+            return len(self._open(name).read())
+        return super().size(name)
+
+    def path(self, name):
+        if settings.PRIVATE_PROFILE_STORAGE == "postgresql":
+            raise NotImplementedError("Database images have no filesystem path")
+        return super().path(name)
+
     def url(self, name):
         raise ValueError("Las imágenes privadas no tienen URL pública.")
 

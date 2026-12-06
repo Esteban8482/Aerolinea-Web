@@ -25,6 +25,7 @@ class EstadoCompra(models.TextChoices):
 
 
 class EstadoTiquete(models.TextChoices):
+    PENDIENTE_RESOLUCION = "PENDIENTE_RESOLUCION", "Pendiente de resolución"
     ACTIVO = "ACTIVO", "Activo"
     CANCELADO = "CANCELADO", "Cancelado"
 
@@ -54,6 +55,26 @@ class Viajero(models.Model):
     def __str__(self):
         return f"{self.nombres} {self.apellidos} ({self.tipo_documento}: {self.documento})"
 
+    def clean(self):
+        from apps.users.validators import clean_model_values, traveler_data
+
+        normalized = traveler_data(
+            {
+                f: getattr(self, f)
+                for f in (
+                    "documento",
+                    "nombres",
+                    "apellidos",
+                    "fecha_nacimiento",
+                    "telefono",
+                    "telefono_contacto",
+                    "nombre_contacto",
+                )
+            }
+        )
+        for field, value in clean_model_values(type(self), normalized).items():
+            setattr(self, field, value)
+
     def calcular_edad(self, fecha_referencia: date) -> int:
         born = self.fecha_nacimiento
         if isinstance(born, str):
@@ -74,9 +95,7 @@ class Reserva(models.Model):
     cliente = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="reservas"
     )
-    vuelo = models.ForeignKey(
-        Vuelo, on_delete=models.PROTECT, related_name="reservas_ida"
-    )
+    vuelo = models.ForeignKey(Vuelo, on_delete=models.PROTECT, related_name="reservas_ida")
     vuelo_regreso = models.ForeignKey(
         Vuelo, on_delete=models.PROTECT, null=True, blank=True, related_name="reservas_regreso"
     )
@@ -100,9 +119,7 @@ class Reserva(models.Model):
 
 
 class ReservaViajero(models.Model):
-    reserva = models.ForeignKey(
-        Reserva, on_delete=models.CASCADE, related_name="viajeros_reserva"
-    )
+    reserva = models.ForeignKey(Reserva, on_delete=models.CASCADE, related_name="viajeros_reserva")
     viajero = models.ForeignKey(
         Viajero, on_delete=models.PROTECT, related_name="reservas_asociadas"
     )
@@ -118,6 +135,10 @@ class ReservaViajero(models.Model):
 
 
 class Compra(models.Model):
+    disrupted = models.BooleanField(default=False)
+    debit = models.OneToOneField(
+        "wallets.MovimientoBilletera", null=True, on_delete=models.PROTECT, related_name="purchase"
+    )
     cliente = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="compras"
     )
@@ -144,19 +165,62 @@ class Compra(models.Model):
         return f"Compra {self.localizador} - {self.cliente.email} (${self.valor_pagado})"
 
 
+class CancellationResolution(models.Model):
+    class Status(models.TextChoices):
+        PENDING = "PENDING", "Pendiente"
+        RELOCATED = "RELOCATED", "Reubicado"
+        REFUNDED = "REFUNDED", "Reembolsado"
+
+    purchase = models.ForeignKey(Compra, on_delete=models.PROTECT, related_name="cancellations")
+    flight = models.ForeignKey(
+        Vuelo, on_delete=models.PROTECT, related_name="cancellation_resolutions"
+    )
+    cause = models.CharField(
+        max_length=12,
+        choices=[("CANCELLATION", "Cancelación"), ("RESCHEDULING", "Reprogramación")],
+        default="CANCELLATION",
+    )
+    status = models.CharField(max_length=12, choices=Status.choices, default=Status.PENDING)
+    destination = models.ForeignKey(
+        Vuelo, null=True, on_delete=models.PROTECT, related_name="resolved_cancellations"
+    )
+    created_at = models.DateTimeField(default=timezone.now)
+    resolved_at = models.DateTimeField(null=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["purchase", "flight"],
+                condition=models.Q(status="PENDING"),
+                name="pending_resolution_purchase_flight",
+            )
+        ]
+
+
 class Tiquete(models.Model):
-    compra = models.ForeignKey(
-        Compra, on_delete=models.PROTECT, related_name="tiquetes"
+    cancellation_resolution = models.ForeignKey(
+        CancellationResolution, null=True, on_delete=models.PROTECT, related_name="tickets"
     )
-    vuelo = models.ForeignKey(
-        Vuelo, on_delete=models.PROTECT, related_name="tiquetes"
+    refund_resolution = models.ForeignKey(
+        CancellationResolution,
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="credited_tickets",
     )
-    viajero = models.ForeignKey(
-        Viajero, on_delete=models.PROTECT, related_name="tiquetes"
+    refund = models.OneToOneField(
+        "wallets.MovimientoBilletera",
+        null=True,
+        on_delete=models.PROTECT,
+        related_name="refunded_ticket",
     )
-    silla = models.ForeignKey(
-        Silla, on_delete=models.PROTECT, related_name="tiquetes"
+    replacement_of = models.OneToOneField(
+        "self", null=True, on_delete=models.PROTECT, related_name="replacement"
     )
+    compra = models.ForeignKey(Compra, on_delete=models.PROTECT, related_name="tiquetes")
+    vuelo = models.ForeignKey(Vuelo, on_delete=models.PROTECT, related_name="tiquetes")
+    viajero = models.ForeignKey(Viajero, on_delete=models.PROTECT, related_name="tiquetes")
+    silla = models.ForeignKey(Silla, on_delete=models.PROTECT, related_name="tiquetes")
     clase = models.CharField(max_length=20, choices=ClaseTiquete.choices)
     precio_pagado = models.DecimalField(max_digits=12, decimal_places=2)
     codigo_tiquete = models.CharField(max_length=25, unique=True, db_index=True)
@@ -178,7 +242,12 @@ class Tiquete(models.Model):
             models.CheckConstraint(
                 condition=models.Q(numero_cambios_silla__lte=1),
                 name="check_maximo_un_cambio_silla",
-            )
+            ),
+            models.UniqueConstraint(
+                fields=["silla"],
+                condition=models.Q(estado="ACTIVO"),
+                name="unique_active_ticket_seat",
+            ),
         ]
 
     def __str__(self):
@@ -224,6 +293,20 @@ class HistorialBusqueda(models.Model):
     usuario = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="busquedas_historial"
     )
+    origen_ciudad = models.ForeignKey(
+        "flights.Ciudad",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="historial_busquedas_origen",
+    )
+    destino_ciudad = models.ForeignKey(
+        "flights.Ciudad",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="historial_busquedas_destino",
+    )
     origen = models.CharField(max_length=80)
     destino = models.CharField(max_length=80)
     tipo_trayecto = models.CharField(max_length=20, default=TipoTrayecto.UNICO)
@@ -237,3 +320,64 @@ class HistorialBusqueda(models.Model):
         verbose_name = "Historial de Búsqueda"
         verbose_name_plural = "Historial de Búsquedas"
         ordering = ["-creado_en"]
+
+
+class OperationAudit(models.Model):
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.PROTECT)
+    action = models.CharField(max_length=50)
+    resource_id = models.BigIntegerField()
+    details = models.JSONField(default=dict)
+    created_at = models.DateTimeField(default=timezone.now)
+
+
+class OperationRequest(models.Model):
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    action = models.CharField(max_length=50)
+    key = models.CharField(max_length=128)
+    fingerprint = models.CharField(max_length=64)
+    result = models.JSONField(default=dict)
+    created_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["actor", "action", "key"], name="unique_operation_request"
+            )
+        ]
+
+
+class JourneyNotification(models.Model):
+    guest_access = models.ForeignKey("GuestAccess", null=True, on_delete=models.PROTECT)
+    cancelled_at = models.DateTimeField(null=True)
+    recipient = models.EmailField()
+    subject = models.CharField(max_length=200)
+    body = models.TextField()
+    ticket = models.ForeignKey(Tiquete, null=True, on_delete=models.PROTECT)
+    boarding_pass = models.BooleanField(default=False)
+    created_at = models.DateTimeField(default=timezone.now)
+    sent_at = models.DateTimeField(null=True)
+    attempts = models.PositiveIntegerField(default=0)
+    next_attempt_at = models.DateTimeField(default=timezone.now)
+    lease_id = models.UUIDField(null=True)
+    lease_until = models.DateTimeField(null=True)
+    last_error = models.CharField(max_length=40, blank=True)
+
+
+class GuestAccess(models.Model):
+    """Access is indexed by digest and restricted to one traveler/locator."""
+
+    token_digest = models.CharField(max_length=64, unique=True)
+    compra = models.ForeignKey(Compra, on_delete=models.PROTECT)
+    viajero = models.ForeignKey(Viajero, on_delete=models.PROTECT)
+    created_at = models.DateTimeField(default=timezone.now)
+    revoked_at = models.DateTimeField(null=True)
+
+
+class RelocationOffer(models.Model):
+    ticket = models.ForeignKey(Tiquete, on_delete=models.PROTECT, related_name="relocation_offers")
+    destination = models.ForeignKey(Vuelo, on_delete=models.PROTECT)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    accepted_at = models.DateTimeField(null=True)
+    resolved_at = models.DateTimeField(null=True)
+    decision = models.CharField(max_length=20, blank=True)
+    created_at = models.DateTimeField(default=timezone.now)

@@ -7,6 +7,8 @@ from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 
+from config.email_backends.retry import provider_retry_delay
+
 from .models import NotificacionCompra
 
 
@@ -63,6 +65,7 @@ def process_purchase_emails(*, batch_size=100):
             "tiquete__silla",
         ).get(pk=job.pk)
         subject, body = render_notificacion_compra(job)
+        retry_delay = 0
         try:
             result = send_mail(
                 subject,
@@ -72,7 +75,8 @@ def process_purchase_emails(*, batch_size=100):
                 fail_silently=False,
             )
             delivered = result == 1
-        except Exception:
+        except Exception as error:
+            retry_delay = provider_retry_delay(error)
             # Nunca persistir excepciones SMTP: pueden contener credenciales o destinatarios.
             delivered = False
         with transaction.atomic():
@@ -85,7 +89,9 @@ def process_purchase_emails(*, batch_size=100):
                 current.sent_at = timezone.now()
             else:
                 delay = min(3600, 60 * 2 ** min(current.attempts - 1, 6))
-                current.next_attempt_at = timezone.now() + timedelta(seconds=delay)
+                current.next_attempt_at = timezone.now() + timedelta(
+                    seconds=max(delay, retry_delay)
+                )
             current.save(
                 update_fields=[
                     "lease_until",

@@ -58,7 +58,7 @@
 .check { display: flex; gap: 9px; align-items: center; font-size: 14px; color: #2a3242; }
 .check input { width: 16px; height: 16px; accent-color: #0a6e8b; }
 
-.btn {
+.demo .btn {
   display: inline-flex;
   justify-content: center;
   background: #0b7a96;
@@ -70,11 +70,11 @@
   font-weight: 600;
   cursor: pointer;
 }
-.btn:hover:not(:disabled) { background: #09637a; }
-.btn:disabled { opacity: .55; cursor: not-allowed; }
-.btn--small { padding: 7px 16px; font-size: 13px; }
+.demo .btn:hover:not(:disabled) { background: #09637a; }
+.demo .btn:disabled { opacity: .55; cursor: not-allowed; }
+.demo .btn--small { padding: 7px 16px; font-size: 13px; }
 
-.btn--ghost {
+.demo .btn--ghost {
   background: transparent;
   border: 1px solid rgba(255, 255, 255, .6);
   color: #fff;
@@ -83,8 +83,8 @@
   font-size: 13px;
   cursor: pointer;
 }
-.btn--ghost:hover:not(:disabled) { background: rgba(255, 255, 255, .12); }
-.btn--ghost:disabled { opacity: .5; cursor: not-allowed; }
+.demo .btn--ghost:hover:not(:disabled) { background: rgba(255, 255, 255, .12); }
+.demo .btn--ghost:disabled { opacity: .5; cursor: not-allowed; }
 
 .result { margin-top: 16px; border-radius: 6px; padding: 12px 16px; font-size: 13.5px; }
 .result pre { margin: 6px 0 0; white-space: pre-wrap; word-break: break-word; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }

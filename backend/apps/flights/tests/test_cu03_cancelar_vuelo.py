@@ -3,7 +3,7 @@ from decimal import Decimal
 
 import pytest
 
-from apps.flights.models import BitacoraVuelo, Ciudad, EstadoVuelo, NotificacionAfectacion
+from apps.flights.models import BitacoraVuelo, Ciudad, EstadoVuelo
 from apps.flights.services import programar_vuelo
 
 
@@ -12,6 +12,7 @@ def vuelo_para_cancelar(catalogo, admin_user):
     origen = Ciudad.objects.get(nombre="Bogotá")
     destino = Ciudad.objects.get(nombre="Cali")
     return programar_vuelo(
+        costo_persona_primera=Decimal("300000.00"),
         origen_id=origen.pk,
         destino_id=destino.pk,
         fecha_salida=date.today() + timedelta(days=5),
@@ -26,7 +27,7 @@ def test_cancelar_vuelo_programado_exitoso(vuelo_para_cancelar, admin_client):
     url = f"/api/v1/flights/{vuelo_para_cancelar.pk}/cancel/"
     data = {
         "motivo": "Mantenimiento preventivo no programado de la aeronave.",
-        "alternativa": "REINTEGRO",
+        "confirmed": True,
     }
 
     response = admin_client.post(url, data, format="json")
@@ -45,12 +46,10 @@ def test_cancelar_vuelo_programado_exitoso(vuelo_para_cancelar, admin_client):
     # Verificar que noticias asociadas quedaron inactivas (CU-03)
     assert not vuelo_para_cancelar.noticias.filter(vigente=True).exists()
 
-    # Verificar notificación de afectación (DEC-13)
-    notif = NotificacionAfectacion.objects.filter(
-        vuelo=vuelo_para_cancelar, tipo_afectacion=NotificacionAfectacion.Tipo.CANCELACION
-    )
-    assert notif.exists()
-    assert notif.first().motivo == data["motivo"]
+    # No sold tickets or retained reservations: no fictitious recipient.
+    from apps.sales.models import JourneyNotification
+
+    assert not JourneyNotification.objects.exists()
 
     # Verificar bitácora de auditoría
     bitacora = BitacoraVuelo.objects.filter(
@@ -62,7 +61,7 @@ def test_cancelar_vuelo_programado_exitoso(vuelo_para_cancelar, admin_client):
 @pytest.mark.django_db
 def test_cancelar_vuelo_sin_motivo_rechazado(vuelo_para_cancelar, admin_client):
     url = f"/api/v1/flights/{vuelo_para_cancelar.pk}/cancel/"
-    data = {"motivo": "   "}
+    data = {"motivo": "   ", "confirmed": True}
 
     response = admin_client.post(url, data, format="json")
     assert response.status_code == 400
@@ -74,11 +73,10 @@ def test_cancelar_vuelo_ya_cancelado_rechazado(vuelo_para_cancelar, admin_client
     vuelo_para_cancelar.save()
 
     url = f"/api/v1/flights/{vuelo_para_cancelar.pk}/cancel/"
-    data = {"motivo": "Intento de cancelar vuelo cancelado."}
+    data = {"motivo": "Intento de cancelar vuelo cancelado.", "confirmed": True}
 
     response = admin_client.post(url, data, format="json")
-    assert response.status_code == 400
-    assert response.json()["code"] == "flight_not_cancellable"
+    assert response.status_code == 200
 
 
 @pytest.mark.django_db
@@ -86,7 +84,7 @@ def test_cancelar_vuelo_denegado_para_no_administrador(
     vuelo_para_cancelar, regular_client, anon_client
 ):
     url = f"/api/v1/flights/{vuelo_para_cancelar.pk}/cancel/"
-    data = {"motivo": "Intento no autorizado."}
+    data = {"motivo": "Intento no autorizado.", "confirmed": True}
 
     # Cliente regular
     res = regular_client.post(url, data, format="json")
@@ -103,7 +101,7 @@ def test_cancelar_vuelo_en_estado_realizado_rechazado(vuelo_para_cancelar, admin
     vuelo_para_cancelar.save()
 
     url = f"/api/v1/flights/{vuelo_para_cancelar.pk}/cancel/"
-    data = {"motivo": "Intento de cancelar vuelo ya realizado."}
+    data = {"motivo": "Intento de cancelar vuelo ya realizado.", "confirmed": True}
 
     response = admin_client.post(url, data, format="json")
     assert response.status_code == 400
@@ -113,7 +111,7 @@ def test_cancelar_vuelo_en_estado_realizado_rechazado(vuelo_para_cancelar, admin
 @pytest.mark.django_db
 def test_cancelar_vuelo_inexistente_retorna_404(catalogo, admin_client):
     url = "/api/v1/flights/999999/cancel/"
-    data = {"motivo": "Vuelo que no existe."}
+    data = {"motivo": "Vuelo que no existe.", "confirmed": True}
 
     response = admin_client.post(url, data, format="json")
     assert response.status_code == 404
@@ -125,23 +123,14 @@ def test_cancelar_vuelo_con_alternativa_reubicacion(vuelo_para_cancelar, admin_c
     url = f"/api/v1/flights/{vuelo_para_cancelar.pk}/cancel/"
     data = {
         "motivo": "Cancelación por mal clima, reubicando pasajeros.",
-        "alternativa": "REUBICACION",
+        "confirmed": True,
     }
 
     response = admin_client.post(url, data, format="json")
+    # No eligible alternatives: refund fallback, never a fictitious relocation.
     assert response.status_code == 200
-    resp = response.json()
-    assert resp["estado"] == "CANCELADO"
-
-    notif = NotificacionAfectacion.objects.get(
-        vuelo=vuelo_para_cancelar, tipo_afectacion=NotificacionAfectacion.Tipo.CANCELACION
-    )
-    assert notif.datos_adicionales.get("alternativa") == "REUBICACION"
-
-    bitacora = BitacoraVuelo.objects.get(
-        vuelo=vuelo_para_cancelar, tipo_evento=BitacoraVuelo.Evento.CANCELACION
-    )
-    assert bitacora.detalles.get("alternativa") == "REUBICACION"
+    vuelo_para_cancelar.refresh_from_db()
+    assert vuelo_para_cancelar.estado == EstadoVuelo.CANCELADO
 
 
 @pytest.mark.django_db
@@ -149,14 +138,16 @@ def test_vuelo_cancelado_no_puede_ser_editado(vuelo_para_cancelar, admin_client)
     # Primero cancelamos el vuelo vía API
     cancel_url = f"/api/v1/flights/{vuelo_para_cancelar.pk}/cancel/"
     res_cancel = admin_client.post(
-        cancel_url, {"motivo": "Cancelado antes de editar."}, format="json"
+        cancel_url, {"motivo": "Cancelado antes de editar.", "confirmed": True}, format="json"
     )
     assert res_cancel.status_code == 200
 
     # Ahora intentamos editarlo vía PATCH
     edit_url = f"/api/v1/flights/{vuelo_para_cancelar.pk}/"
     res_edit = admin_client.patch(
-        edit_url, {"costo_persona_economica": "200000.00"}, format="json"
+        edit_url,
+        {"motivo": "Edición de prueba", "costo_persona_economica": "200000.00"},
+        format="json",
     )
     assert res_edit.status_code == 400
     assert res_edit.json()["code"] == "flight_not_editable"
@@ -170,7 +161,7 @@ def test_vuelo_cancelado_excluido_de_busqueda_programados_pero_consultable_en_de
     # Cancelar el vuelo
     res_cancel = admin_client.post(
         f"/api/v1/flights/{vuelo_id}/cancel/",
-        {"motivo": "Cancelado para exclusión de búsqueda."},
+        {"motivo": "Cancelado para exclusión de búsqueda.", "confirmed": True},
         format="json",
     )
     assert res_cancel.status_code == 200

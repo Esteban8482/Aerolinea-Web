@@ -2,11 +2,36 @@
 
 **Proyecto:** Sistema de Gestión de Compra y Reserva de Tiquetes Aéreos en Línea  
 **Asignatura:** Laboratorio de Software — Universidad Tecnológica de Pereira  
-**Versión:** 1.0.5
-**Fecha:** 2026-10-20
+**Versión:** 1.0.7
+**Fecha:** 2026-11-27
 **Ubicación propuesta:** `docs/ACLARACIONES_Y_LINEAMIENTOS_DEL_PROYECTO.md`  
 **Destinatarios:** backend, frontend, integración/despliegue y herramientas de IA del equipo.  
 **Estado:** complemento consolidado para revisión e incorporación al repositorio mediante el flujo de trabajo del equipo. No acredita aprobación del profesor ni implementación del código.
+
+**Current cumulative delivery — 2026-11-27:** the user's consolidation request makes the
+current repository, recent reports and updated four-iteration story distribution the primary
+working references. Original ERS/use cases/diagrams are historical aids, not a mandate to
+restore obsolete behavior. This explicitly supersedes conflicting source-precedence text
+below for the cumulative backend task. Read [the consolidated delivery report](backend/consolidacion-iteraciones-01-03.md)
+for the current 15-story scope, contracts and evidence. No professor/team approval is inferred.
+
+**DEC-27 — explicit user instruction, 2026-11-27:** compromised-password database checks
+are no longer required. Remove the Pwned Passwords network client and its timeout/error
+contract from registration, recovery and administrator/password workflows. This supersedes
+only the password-provider parts of DEC-17 §9.4/9.5 and the references in §9.6/9.7.
+Django minimum 12, similarity, common-password and numeric validators, Argon2, verification,
+CSRF, login/recovery limits and session revocation remain. No password corpus or external
+provider needs provisioning. Earlier provider tests/results remain historical evidence only.
+
+**HU-010 implementation convention:** simulated methods retain only last four digits,
+owner-scoped HMAC fingerprint and descriptive/expiry metadata. Full numbers are discarded;
+CVV is rejected. This data-minimization choice replaces reversible encrypted-number storage
+for this simulation; it is not a real payment gateway token or a claim of PCI compliance.
+Deposits retain the existing API minimum 1000.00 COP, require an owned active unexpired
+method and `Idempotency-Key`, and cannot exceed the existing DecimalField balance capacity
+999999999999.99. No new discretionary banking ceiling, fees, withdrawals or second factor
+are introduced. P-05 remains open for a separately agreed business ceiling/withdrawals;
+it does not prevent the existing simulated deposits under their documented storage limits.
 
 **Índice de consulta**
 
@@ -116,6 +141,41 @@ La revisión parte de los adjuntos compartidos. La captura `image.png` únicamen
 | DEC-21 | C | HU-009: alta de administradores máximo 10 solicitudes por ROOT/hora y 20/origen/hora, tras sesión, CSRF y permiso ROOT; ventana móvil y PostgreSQL (§9.7). |
 | DEC-22 | C | HU-009: cambio propio de clave ROOT con contraseña actual/nueva/confirmación, bloqueo separado del login y revocación de todas sus sesiones (§9.7). |
 
+## 3.1. Iteration 03 decisions — 2026-11-26 (DEC-23–26)
+
+**Agreement and provenance:** the user responsible for this task explicitly authorized
+repairing started backend stories and implementing HU-002/003/004/014/016/017 together on
+`iteracion-03`. They approved the report's proposals, then clarified promotion eligibility,
+relocation choice and magic-link lifetime, and approved the request limits below. Backend
+tests and isolated checks are explicitly authorized. This does not attribute team PR review,
+academic approval, deployment, or permission to push/commit.
+
+These decisions supersede only the affected P-01/P-03/P-04 proposals and contradictory
+implementation defaults. Existing unrelated requirements and P-05/P-06/P-07 remain in force.
+
+| ID | Adopted rule | Affected artifacts / acceptance |
+|---|---|---|
+| DEC-23 | Flight performance is explicitly confirmed by an administrator after scheduled departure; time alone does not confirm operation. Rescheduling retains paid prices, recomputes reservation cutoffs without extending original 24 h, invalidates confirmed check-in and requires new confirmation. Incompatible itineraries are explicitly flagged/notified and handled through release, relocation or refund. | P-01; HU-002/003/016; RF-ADM-10/12/13/20; audit and boarding-pass validity. |
+| DEC-24 | Administrators schedule discounts for a specific flight/class until no later than departure. Independent class fares are entered explicitly, without a multiplier. Only new reservations/purchases are eligible; a reservation predating promotion creation/start is excluded. No consumable promotion quota. One nonoverlapping scheduled interval per flight/class; confirmation uses the currently valid price and never modifies paid history. | P-04; HU-004/012/013; quote, display, news, price acceptance and interval boundaries. |
+| DEC-25 | Guest access uses a traveler-scoped passwordless magic link for tickets within one purchase. Access lasts until each flight's check-in closing time (departure in the current common rule), rather than an arbitrary 15-minute expiry. A new link revokes prior links for that traveler/purchase. Request limits: wait 60 s, 5 per traveler/hour, 20 per origin/hour, persisted shared counters and generic unknown-traveler response. Require CSRF on public mutations. | P-03 and partial P-05; HU-016/017; no cross-traveler or financial access; exact departure cutoff, privacy and limits. |
+| DEC-26 | Relocation requires recorded buyer acceptance. The buyer may select refund; no suitable destination capacity also leads to refund. Relocation preserves paid price, adds no charge, checks route/class/capacity/traveler identity and group adulthood, links original/replacement tickets and preserves voluntary seat-change usage. Resolve offers before cancelling the source flight; final cancellation refunds remaining active tickets. | P-01; HU-003/014/016/017; no simultaneous replacement and full refund for the same payment; rollback and concurrency. |
+
+**Implementation conventions:** session access remains separate from magic-link access.
+The token is carried in a fragment then a dedicated header; it grants no general account
+session. Inventory services share a transaction-scoped PostgreSQL advisory lock and row
+locks. Refunds link to the original debit and the affected ticket. Durable workers process
+email and PDF after commit; provider failure never reverses a confirmed business operation.
+These are reviewable implementation details, not new stack components.
+
+**Scope of closure:** P-01 is resolved for explicit performance confirmation, rescheduling
+invalidation and accepted relocation/refund in these stories; live delay monitoring and
+external operational integrations are not introduced. P-03 and P-04 are resolved for the
+rules above. P-05 remains open for unrelated monetary limits/withdrawal second factor and
+other controls. P-06 international return-route expansion is not approved.
+
+**Evidence:** see [iteration-03 report](backend/iteracion-03.md) for source mapping, commands,
+test environment/results, migrations, consumer changes and remaining integration work.
+
 ## 4. Identificadores y códigos
 
 ### 4.1. DEC-01 — Código de vuelo
@@ -207,6 +267,7 @@ La ERS asocia el espacio financiero a cada usuario registrado. Eso no habilita a
 - Los movimientos confirmados se conservan. Una corrección financiera requiere una operación compensatoria trazable, no editar el historial para ocultar el cambio.
 - Rechazar compras o retiros sin fondos, sin dejar cambios parciales.
 - El reembolso vuelve a la billetera del **cliente que pagó**, aunque los viajeros sean otras personas.
+- El acceso personal a billetera, movimientos, depósitos y medios de pago se limita a `CLIENTE`. La exclusión de `ADMINISTRADOR` fue aprobada expresamente por el usuario y se conserva; `ROOT` tampoco tiene acceso personal a esas funciones.
 - Cancelar una reserva sin pago no genera un reembolso ficticio. Solo se devuelve dinero previamente debitado y todavía no reembolsado.
 - La prevención de duplicados debe identificar la operación concreta. No imponer una unicidad global «compra + tipo REEMBOLSO» que impida varios reembolsos legítimos de tiquetes diferentes de una misma compra.
 
@@ -268,7 +329,7 @@ En S5, HU-004 exige que el valor promocional sea positivo e inferior al precio r
 
 Al cambiar la tarifa base, revisar promociones activas. Desactivar para futuras operaciones aquellas que dejen de representar un descuento y registrar la causa. Las compras ya confirmadas no se recalculan.
 
-**Pendiente P-04:** concretar el significado de `cupos_afectados`, la elegibilidad de reservas anteriores a una promoción y la política de promociones superpuestas. Hasta resolverlo, no implementar algoritmos distintos de selección de promociones.
+**P-04 resolved by DEC-24 (§3.1):** no consumable quota; scheduled nonoverlapping intervals per flight/class; only new operations are eligible. Earlier reservations are excluded. This replaces the former pending selection rule.
 
 El ER almacena precios por clase (`vuelo_clase`). No se ha definido un multiplicador para primera clase: ninguna IA debe inventar porcentajes. Ver P-04 para el contrato de entrada de esas tarifas.
 
@@ -276,7 +337,7 @@ El ER almacena precios por clase (`vuelo_clase`). No se ha definido un multiplic
 
 No confundir «hora programada alcanzada» con «operación efectivamente realizada». RF-ADM-13 y parte de RNF-DIS-02 usan el paso de la hora de salida para marcar `REALIZADO`, lo que puede impedir reprogramar retrasos.
 
-El mecanismo definitivo de transición está en **P-01**. Se mantiene la exigencia de conservar vuelos realizados/cancelados y excluirlos de nuevas operaciones, pero no se implementa una transición automática incompatible con la administración de retrasos sin cerrar esa decisión.
+The transition for this iteration is resolved by **DEC-23 (§3.1)**: explicit administrator confirmation after scheduled departure. Se mantiene la exigencia de conservar vuelos realizados/cancelados y excluirlos de nuevas operaciones, pero no se implementa una transición automática incompatible con la administración de retrasos sin cerrar esa decisión.
 
 Independientemente del nombre del estado, búsqueda, reserva y compra deben comprobar la salida vigente y los límites temporales. Un registro desactualizado como `PROGRAMADO` no autoriza vender una salida que ya quedó en el pasado.
 
@@ -285,9 +346,11 @@ Independientemente del nombre del estado, búsqueda, reserva y compra deben comp
 - HU-003 exige resolver cada tiquete vendido mediante reembolso o reubicación y registrar la alternativa aplicada. Si no hay vuelos alternativos con cupos suficientes, corresponde el reembolso.
 - El destinatario del reembolso es el comprador que realizó el débito. La referencia de algunos textos a «billetera del pasajero» no exige crear una cuenta a un viajero sin registro.
 - La reubicación comprueba capacidad, clase, identidad del viajero y coherencia de los trayectos en el vuelo de destino. Conserva una relación trazable entre tiquete original y sustituto; no puede producir simultáneamente un reembolso completo y un tiquete sustituto activo por el mismo pago.
-- No inventar cobros adicionales, reglas de consentimiento ni criterios de selección del vuelo alternativo. Acordar ese flujo y el tratamiento del pasabordo junto con P-01 antes de completar la reubicación. Esto no impide implementar el reembolso previsto.
+- No inventar cobros adicionales, reglas de consentimiento ni criterios de selección del vuelo alternativo. The accepted-buyer relocation/refund and boarding-pass treatment are now defined by DEC-23/26 (§3.1).
 - Cancelar el vuelo libera también las reservas sin pago afectadas; estas no reciben abonos. El vuelo y las operaciones originales se conservan como historial.
 - HU-003 exige revertir la cancelación si falla un abono obligatorio. La falla posterior de un correo se recupera mediante reintento y no revierte los movimientos confirmados.
+- **Acuerdo confirmado por el usuario para HU-014 en `iteracion-03`:** una cancelación voluntaria respeta siempre los plazos nacional/internacional, sin excepciones por `purchase.disrupted`. Si quedan tiquetes `PENDIENTE_RESOLUCION`, la cancelación voluntaria de la compra completa se bloquea hasta resolverlos por el flujo dirigido al comprador; no se permiten reembolsos parciales. El indicador `disrupted` refleja si aún hay resoluciones pendientes.
+- En ida/regreso, la reubicación de la ida debe conservar una secuencia temporal compatible y salir antes del regreso. Si el comprador elige reembolso de la ida, se reembolsan/cancelan también los tiquetes de regreso del itinerario; si no existe alternativa compatible para el grupo, se ofrece el reembolso del itinerario completo. La resolución continúa siendo una decisión del comprador.
 
 ## 7. Reservas, viajeros, cupos y sillas
 
@@ -365,7 +428,7 @@ La protección de identidad debe cubrir conjuntamente reservas y compras. Dos re
 - Los cambios impuestos por reubicación no deben confundirse con el cambio voluntario; el nuevo tiquete y su relación con el original deben quedar trazados.
 - Generar un pasabordo por viajero y vuelo, y registrar el envío o la necesidad de reintento.
 - El check-in grupal valida cada tiquete. Si una selección contiene tiquetes no habilitados, informar el motivo y pedir una selección válida, sin confirmar parcialmente y en silencio la selección original.
-- El acceso rápido sin cuenta es una excepción funcional al enunciado general de RNF-SEG-01. Su mecanismo de verificación está en P-03; no tratar el documento o localizador como autorización universal.
+- El acceso rápido sin cuenta es una excepción funcional al enunciado general de RNF-SEG-01. Its verification is resolved by DEC-25 (§3.1); document or locator alone never authorizes access.
 
 ## 8. DEC-09 — Transacciones, concurrencia e idempotencia
 
@@ -403,7 +466,7 @@ Una reserva conserva su historia al convertirse en compra; una cancelación cons
 | Crear administradores | Solo root. |
 | Gestionar vuelos/promociones | Administrador. |
 | Reservar/comprar | Cliente autenticado y con correo verificado. |
-| Ver historial, billetera y medios | Titular autorizado; comprobar propiedad. |
+| Ver historial, billetera y medios | `CLIENTE` autorizado; comprobar propiedad. `ADMINISTRADOR` y `ROOT` no tienen acceso personal a billetera. |
 | Búsqueda y catálogo públicos | Visitante o usuario; conservar restricciones de acciones por rol. |
 | Recomendaciones personales | Cliente autenticado. |
 | Mensajería | Usuario registrado; clientes consultan sus conversaciones y administradores atienden las permitidas. |
@@ -420,7 +483,7 @@ Las sesiones persistidas permiten compartir el estado entre instancias: el requi
 - Implementar y probar cierre tras 30 minutos de inactividad; una duración absoluta de token no equivale por sí sola a ese comportamiento.
 - Revocar sesión al cerrar sesión. La actividad vigente de HU-008 se concreta en DEC-20 (§9.6): renovación explícita, excluyendo sondeos automáticos de fondo.
 - Configurar Argon2id mediante los mecanismos de Django; no implementar hashing propio ni almacenar contraseñas reversibles.
-- Aplicar la política de la ERS: mínimo 12 caracteres, control de contraseñas comprometidas y ausencia de expiración periódica obligatoria. Esa cifra se cita como requisito del proyecto; no demuestra por sí sola conformidad con una edición vigente de NIST.
+- Aplicar la política de la ERS: mínimo 12 caracteres, validadores locales de Django (DEC-27) y ausencia de expiración periódica obligatoria. Esa cifra se cita como requisito del proyecto; no demuestra por sí sola conformidad con una edición vigente de NIST.
 - Verificación de correo de un solo uso, con vigencia máxima de 24 horas. Una cuenta sin verificar puede iniciar sesión, pero no reservar, comprar ni operar su billetera.
 - Recuperación de contraseña mediante enlace de un solo uso y vigencia limitada.
 - Limitar intentos por cuenta y origen y aplicar bloqueo temporal; DEC-18/19 (§9.6) concretan los parámetros de HU-008 y P-05 mantiene los demás controles pendientes.
@@ -475,7 +538,7 @@ Los pendientes de intentos/bloqueo y recuperación de este acuerdo histórico se
 posteriormente en §9.6 para HU-008. P-05 mantiene abiertos otros controles sensibles,
 contratos de imágenes, segundo factor y operaciones financieras.
 
-### 9.5. Sustitución parcial de DEC-17 — contraseñas de HU-007
+### 9.5. Historical provider rule — superseded by DEC-27 (2026-11-27)
 
 **Fecha y procedencia:** 2026-10-20, autorización expresa del usuario en el encargo
 «Completa el backend de HU-007». Sustituye únicamente el acuerdo histórico de corpus
@@ -527,8 +590,8 @@ siguientes son decisiones vigentes limitadas a esta historia. No cierran P-05 gl
   procedimiento alternativo inventado. Restablecer no inicia sesión ni verifica correo;
   todas las sesiones previas, incluida la del solicitante, dejan de autenticar en su
   siguiente petición por el hash de autenticación de Django. No conservar ninguna con
-  `update_session_auth_hash`. La comprobación de Pwned Passwords conserva DEC-17 §9.5;
-  si falla, contraseña y token permanecen intactos. Red fuera de bloqueos; revalidación
+  `update_session_auth_hash`. La validación local conserva la política Django (DEC-27);
+  si falla, contraseña y token permanecen intactos. Revalidación
   atómica posterior de token, cuenta y contraseña vigente.
 - **DEC-20 — Inactividad:** login inicia los 30 minutos. Solo el POST autenticado
   `/api/v1/auth/session/activity/` renueva el plazo; frontend lo envía tras interacción
@@ -567,9 +630,11 @@ imágenes, segundo factor y operaciones financieras.
   mediante el hash de autenticación de Django, efectivo en su siguiente petición; no se
   inicia sesión automáticamente. Una petición ya autenticada y en curso no se deshace.
   Un fallo de validación, persistencia o del proveedor conserva contraseña y sesiones.
-- Se mantiene la política de contraseñas y API por rango de DEC-11/17: comprobación externa
-  fuera de transacciones/bloqueos; TLS, padding, presupuesto total 3 s y fallo cerrado
-  503 `password_check_unavailable`. Revalidar estado y credenciales antes del cambio atómico.
+- El perfil web ofrece esta acción exclusivamente a `ROOT`: pide contraseña actual, nueva
+  y confirmación; tras éxito limpia los campos, borra el estado autenticado local y redirige
+  a login. ROOT debe autenticarse manualmente con la nueva contraseña; no hay login automático.
+- Se mantiene la política local de contraseñas Django (DEC-27), sin comprobación externa.
+  Revalidar estado y credenciales antes del cambio atómico.
 
 **Trazabilidad:** HU-009/CU-09, RF-USU-02/03/04/06/07/13/14/15, RN-01/02/03/19 y
 RNF-SEG-04/05/08/09/10; complementa DEC-03/10/11/13/15. Contratos, implementación y
@@ -728,16 +793,17 @@ Los objetivos de rendimiento de S2 se presentan como iniciales y pendientes de c
 
 ## 14. Decisiones pendientes: registro único
 
-Los siguientes puntos permanecen abiertos; no son permiso para inventar una respuesta individual. La propuesta ayuda a resolverlos, pero **no equivale a una decisión ya aprobada**. Bloquear únicamente el comportamiento afectado, no el proyecto completo.
+This register retains historical issues and marks those resolved by DEC-23–26. Only unresolved rows remain open; they are not permission to invent a private rule. La propuesta ayuda a resolverlos, pero **no equivale a una decisión ya aprobada**. Bloquear únicamente el comportamiento afectado, no el proyecto completo.
 
 | ID | Punto por cerrar | Propuesta o criterio de resolución | Área afectada |
 |---|---|---|---|
-| **P-01** | Evento que marca `REALIZADO`, tratamiento de retrasos, check-ins/pasabordos al reprogramar y flujo de reubicación. | Separar hora prevista de confirmación de operación; considerar confirmación administrativa o evento explícito. Definir conservación o invalidación de check-in y documentos, selección/aceptación de vuelo sustituto y tratamiento de diferencias de tarifa, sin cobros silenciosos. Actualizar RF-ADM-12/13/RNF-DIS-02 y HU-002/003. | Vuelos, tareas automáticas, reubicación y check-in. |
-| **P-03** | Check-in rápido por documento/localizador frente a privacidad y autorización. | Mantener acceso sin cuenta, pero proponer un código de un solo uso enviado al correo registrado antes de mostrar datos o confirmar cambios. No revelar destinatarios completos ni permitir acceso a información financiera. Acordar el flujo exacto. | API pública, check-in y frontend. |
-| **P-04** | Promociones, `cupos_afectados`, reservas previas y tarifa por clase. | Definir si cupos es cuota consumible o instantánea; elegibilidad de reservas ya retenidas; tratamiento de superposición; y cómo se ingresan precios de ambas clases. Propuesta de simplicidad: una promoción activa por vuelo/clase. No inventar recargos de primera clase. | Vuelos, promociones, cotización, reserva/compra. |
-| **P-05 (parcial)** | Siguen abiertos límites monetarios, segundo factor, otros controles de seguridad y contratos de imágenes. | DEC-16 resuelve únicamente tasas de registro/reenvío de HU-007. DEC-17 aprueba imagen y consulta API por rango para HU-007 (§9.5). DEC-18/19/20 resuelven HU-008 (§9.6); DEC-21/22 resuelven límites de alta y cambio propio de contraseña de HU-009 (§9.7). No extenderlos a otras operaciones. | Seguridad, billetera, perfil. |
-| **P-06** | Ida y regreso internacional frente a rutas autorizadas solo Colombia → exterior. | Aclarar si se autorizan rutas inversas del mismo conjunto o si esa modalidad queda limitada. Hasta resolverlo, no ampliar el catálogo silenciosamente. | Rutas, búsqueda y compra internacional. |
+| **P-01 — resolved for iteration 03 by DEC-23/26** | Historical issue: evento que marca `REALIZADO`, tratamiento de retrasos, check-ins/pasabordos al reprogramar y flujo de reubicación. | Separar hora prevista de confirmación de operación; considerar confirmación administrativa o evento explícito. Definir conservación o invalidación de check-in y documentos, selección/aceptación de vuelo sustituto y tratamiento de diferencias de tarifa, sin cobros silenciosos. Actualizar RF-ADM-12/13/RNF-DIS-02 y HU-002/003. | Vuelos, tareas automáticas, reubicación y check-in. |
+| **P-03 — resolved by DEC-25** | Historical issue: check-in rápido por documento/localizador frente a privacidad y autorización. | Mantener acceso sin cuenta, pero proponer un código de un solo uso enviado al correo registrado antes de mostrar datos o confirmar cambios. No revelar destinatarios completos ni permitir acceso a información financiera. Acordar el flujo exacto. | API pública, check-in y frontend. |
+| **P-04 — resolved by DEC-24** | Historical issue: promociones, `cupos_afectados`, reservas previas y tarifa por clase. | Definir si cupos es cuota consumible o instantánea; elegibilidad de reservas ya retenidas; tratamiento de superposición; y cómo se ingresan precios de ambas clases. Propuesta de simplicidad: una promoción activa por vuelo/clase. No inventar recargos de primera clase. | Vuelos, promociones, cotización, reserva/compra. |
+| **P-05 — resolved for HU-011 by DEC-29** | Resueltos segundo factor y límites de retiro en `iteracion-04` (OTP de 6 dígitos por correo, vigencia 10 min, máx. 5 intentos, mínimo `1000.00 COP` y tope igual al saldo disponible). | DEC-16..22 y DEC-29 cubren controles de HU-007/008/009/010/011. | Seguridad, billetera, perfil. |
+| **P-06 — resolved by DEC-30** | Ida y regreso internacional frente a rutas autorizadas. | DEC-30 habilita las 25 rutas inversas (`Madrid/Londres/NY/Buenos Aires/Miami -> Pereira/Bogotá/Medellín/Cali/Cartagena`) para soportar el trayecto completo internacional del enunciado. | Rutas, búsqueda y compra internacional. |
 | **P-07** | Rama/PR para tareas técnicas o documentación transversal sin HU propia. | Registrar una convención explícita en S8, manteniendo revisión y squash. No crear historias ficticias. | Integración y todo el equipo. |
+| **P-08 — open** | Deposits can consume refund storage headroom. | Decide the approved headroom/settlement policy; retain atomic controlled failure without new ceilings or wider storage. See [reproducer](backend/FINAL_INTEGRITY_REVIEW.md#unresolved-financial-decision-refund-headroom). | Wallet funding, cancellation and refunds. |
 
 **P-02 — Base del modelo resuelta (16 de octubre de 2026; DEC-15):** se aprobó que root use su ID para iniciar sesión y no requiera correo ni datos personales; clientes y administradores usan un correo obligatorio, único sin distinguir mayúsculas. `ROOT` es un rol de negocio independiente de `is_staff` e `is_superuser`. Esta decisión no define permisos financieros ni cambia los flujos de las HU.
 
@@ -868,6 +934,10 @@ Cada encargo debe indicar HU, alcance, decisiones aplicables, dependencias, crit
 
 | Versión | Fecha | Cambio |
 |---|---|---|
+| 1.0.9 | 2026-12-03 | Incorpora `iteracion-04` autorizada por el usuario (excluyendo HU-021 chatbot): registra DEC-29 (retiros HU-011 con OTP por correo), DEC-30 (rutas internacionales de regreso P-06), edición de perfil/suscripción, mapa gráfico de cabina, historial unificado HU-015, noticias HU-018, mensajería HU-019 y recomendaciones HU-020. |
+| 1.0.8 | 2026-11-27 | Registra las decisiones confirmadas para HU-014 (bloqueo ante resolución pendiente, límites ordinarios, cascada ida/regreso) y conserva el acceso a billetera solo para CLIENTE; documenta el cambio propio de clave ROOT en el perfil. |
+| 1.0.7 | 2026-11-27 | User-authorized cumulative scope/source precedence; DEC-27 retires breach-provider checks; documents HU-010 simulation and inherited deposit minimum/storage limits. |
+| 1.0.6 | 2026-11-26 | Records user-approved DEC-23–26 for iteration 03, promotion eligibility, explicit operation, accepted relocation/refund and scoped magic-link access; preserves unrelated pending decisions. |
 | 1.0.5 | 2026-10-20 | Registra DEC-21/22 aprobadas para altas de administradores y cambio propio de contraseña ROOT, límites independientes y revocación de sesiones; conserva P-05 parcial. |
 | 1.0.4 | 2026-10-20 | Registra DEC-18/19/20 aprobadas para login, recuperación e inactividad de HU-008; P-05 continúa abierto para los demás controles. |
 | 1.0.3 | 2026-10-20 | Sustituye exclusivamente el corpus local de DEC-17 por API oficial por rango, con presupuesto 3 s, fallo cerrado y limpieza sin borrar datos; conserva trazabilidad y política pendiente. |
@@ -922,3 +992,58 @@ efca50a4dbf752c84c0f08ff40140b8a0bfd931d00210d2ebdd2b4ad405df1c4
 is714-laboratorio-de-software(1).pdf
 b664db5f0562b24fa6327b93a7cbba45937230030ae9724f3d3fbadd03555ebb
 ```
+
+### DEC-28 — Opciones controladas y alcance financiero de ROOT (2026-11-27)
+
+El usuario solicita catálogos persistidos y selectores buscables para datos enumerables,
+incluida geografía mundial dependiente país/división/localidad. La cobertura comercial es un
+catálogo distinto: los selectores de búsqueda de vuelos ofrecen conexiones directas disponibles,
+filtran ambos sentidos y devuelven vacío si no existen opciones. No admiten ciudades de texto libre.
+La aclaración posterior del usuario para ROOT es «remove wallet access, retain everything else»:
+se elimina únicamente el acceso financiero y se conservan sus funciones existentes de cuenta y
+seguridad de administradores. Contratos, migraciones y trazabilidad frontend:
+[catálogos y ROOT](backend/catalogues-and-root.md).
+
+### DEC-29 y DEC-30 — Entrega de Iteración 04 (2026-12-03)
+
+Por instrucción expresa del usuario sobre la rama `iteracion-04` (todas las fases del plan
+salvo el chatbot HU-021):
+
+- **DEC-29 (resolución de P-05 para HU-011):** el retiro hacia medios propios activos y no
+  vencidos exige validar un código OTP numérico de 6 dígitos enviado al correo verificado
+  (vigencia 10 minutos, máximo 5 intentos de validación, espera de 60 s y cuotas compartidas
+  en PostgreSQL), monto mínimo `1000.00 COP`, tope igual al saldo disponible y cabecera
+  obligatoria `Idempotency-Key`.
+- **DEC-30 (resolución de P-06):** se habilitan en `Ruta` las 25 conexiones internacionales
+  inversas desde los cinco destinos exteriores autorizados hacia los cinco orígenes colombianos
+  autorizados para soportar el trayecto completo internacional del enunciado.
+- **HU-021 (Chatbot de apoyo):** queda explícitamente excluida de esta entrega por indicación
+  del usuario. Contratos y verificación en [iteracion-04](backend/iteracion-04.md).
+
+## Final integrity decisions — 2026-12-06
+
+Provenance: explicit user implementation request on `deploy/render`, reference `59e4985`.
+These decisions supersede only the affected earlier behavior; no team/professor approval
+or production acceptance is attributed.
+
+- **DEC-31 — ROOT and administrator lifecycle:** ROOT is restricted to its own identity/session/
+  security and administrator management (health checks preserved). Commercial, operational,
+  guest-token and unrelated profile/registration capabilities are denied in backend and React.
+  Administrators use logical deactivation/reactivation, locked role/status revalidation,
+  transactional access revocation and administration audit. Supplied phone is retained; no
+  new administrator wallet is created. Historical noncustomer wallets are audited, not deleted.
+- **DEC-32 — Semantic and commercial integrity:** shared calendar-correct birth ages are
+  18–120 for customers/supplied administrator dates and 0–120 for travelers; adult companion
+  rules still apply to each departure. Personal information and money are validated in
+  shared domain helpers. Decimal price ordering replaces string comparison. Duplicate route
+  creation returns conflict; route mutations share inventory transactions and cannot close
+  over live reservations. Direct purchase/quote cabin selection is explicit; conversion uses
+  reservation data and rejects conflicting fields. Paid price/history and existing financial
+  and time limits are preserved. Chatbot round trips require compatible UTC flight pairs.
+- **P-08 — Refund storage headroom:** valid deposits can consume room required for later
+  refunds in the existing wallet field. Refund failure is controlled and atomically leaves
+  the ticket/payment unresolved; no wider storage or new discretionary ceiling is approved.
+  The exact reproducer and required business decision are in
+  [the integrity report](backend/FINAL_INTEGRITY_REVIEW.md#unresolved-financial-decision-refund-headroom).
+
+[Current contracts, audit command, verification and limitations](backend/FINAL_INTEGRITY_REVIEW.md).

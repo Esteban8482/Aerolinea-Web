@@ -1,7 +1,7 @@
 import os
 
-bind = "0.0.0.0:8000"
-workers = int(os.environ.get("WEB_CONCURRENCY", "2"))
+bind = f"0.0.0.0:{os.environ.get('PORT', '8000')}"
+workers = int(os.environ.get("WEB_CONCURRENCY", "1"))
 timeout = 30
 # Sin query strings, direcciones, cookies ni cabeceras en los access logs.
 accesslog = "-"

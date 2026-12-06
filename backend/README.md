@@ -1,3 +1,29 @@
+Production deployment: [Render and Brevo guide](../docs/deployment/RENDER_BREVO.md).
+
+# Cumulative backend delivery — Iterations 01–03
+
+Read [the consolidated delivery report](../docs/backend/consolidacion-iteraciones-01-03.md)
+for all 15 stories, HU-010 payment-method/deposit contracts, current verification and operational
+handoff. It supersedes historical scope exclusions below. Wallet deposits now require
+`medio_pago_id` and `Idempotency-Key`; the former arbitrary manual-deposit HTTP path is closed.
+Password breach-provider checks are retired; local Django password policy remains.
+
+# Iteration 03 backend update
+
+The current backend work extends flight/reservation/purchase workflows and adds promotions,
+relocation decisions, cancellation safeguards, check-in and boarding passes. Read the
+[iteration-03 diagnosis, API contract and handoff](../docs/backend/iteracion-03.md) before
+integrating consumers or migrating an existing database. It records verification status;
+the historical iteration-01 text below is not a description of current coverage.
+
+- Migrate after installing the hashed requirements; ReportLab is now required.
+- Schedule `process_journey_emails` in addition to existing user/purchase mail processors.
+- User verification/recovery create durable jobs; HTTP requests do not run SMTP processors.
+- Configure `GUEST_CHECKIN_FRONTEND_URL` for passwordless check-in.
+- New reservations/purchases require `Idempotency-Key`; purchases require `accepted_total`.
+- Flight creation requires both class fares; editing requires `motivo`.
+- Check-in closes at departure; magic-link access has the same per-flight cutoff.
+
 # Backend de Aerolínea Web
 
 Punto de entrada para el equipo: [entrega de iteración 1](../docs/backend/ITERACION-01.md),
@@ -7,12 +33,10 @@ Base técnica del monolito Django/DRF con PostgreSQL. El estado y la evidencia d
 están en [la revisión técnica](../docs/BASE-01_VERIFICACION.md). Las reglas de negocio
 siguen en [el complemento](../docs/ACLARACIONES_Y_LINEAMIENTOS_DEL_PROYECTO.md).
 HU-007 incorpora un núcleo de registro y verificación con correo persistente y pruebas.
-El registro en desarrollo admite una política identificada como prueba y requiere salida
-HTTPS a la API oficial de Pwned Passwords. El registro público en producción queda deshabilitado sin política
-real aprobada. Consulta [contrato, estado y evidencia de HU-007](../docs/backend/HU-007.md)
-y [comprobación de contraseñas](../docs/backend/HU-007_COMPROBACION_CONTRASENAS.md).
-La consulta tiene tres segundos de espera total y falla con 503 `password_check_unavailable`;
-no necesita API key, corpus, importador, volúmenes adicionales ni dependencias nuevas.
+El registro en desarrollo admite una política identificada como prueba. El registro público
+en producción queda deshabilitado sin política real aprobada. La política de contraseñas
+usa los validadores locales de Django y Argon2; DEC-27 elimina la consulta externa de
+contraseñas comprometidas y su anterior error 503. No requiere salida HTTPS a ese proveedor.
 La evidencia histórica del usuario y la nueva ejecución del agente se atribuyen en la guía.
 HU-008 incorpora login/logout, actividad explícita, bloqueo y recuperación; consulta
 [contratos y operación de HU-008](../docs/backend/HU-008.md). Ventas y operaciones de billetera
@@ -95,7 +119,7 @@ docker compose exec backend python manage.py create_root --root-id root
 ```
 
 Solicita la contraseña dos veces; no existe una contraseña predeterminada. Admite
-`--email` opcional. Crea root y billetera en una transacción, valida la contraseña y es
+`--email` opcional. Crea ROOT sin billetera comercial, valida la contraseña y es
 idempotente incluso ante dos ejecuciones simultáneas. Una repetición conserva las
 credenciales existentes. No se creó ninguna cuenta real durante la revisión.
 `createsuperuser` y Django Admin no son los flujos de administración del negocio.
@@ -123,7 +147,7 @@ docker compose stop
 | `DB_CONN_MAX_AGE` | Reutilización de conexiones en producción; desarrollo/pruebas usan 0. |
 | `DJANGO_SECURE_HSTS_SECONDS` | Obligatoria y positiva en producción. |
 | `DJANGO_TRUST_PROXY` | `false` por defecto; habilitar solo detrás de un proxy que reemplace las cabeceras recibidas. |
-| `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` | SMTP obligatorio en producción. |
+| `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` | SMTP solo si se selecciona explícitamente; Brevo usa HTTPS. |
 | `EMAIL_USE_TLS`, `EMAIL_USE_SSL`, `DEFAULT_FROM_EMAIL` | SMTP: exactamente uno de TLS/SSL; remitente explícito. |
 | `EMAIL_VERIFICATION_FRONTEND_URL` | HU-007: pantalla de verificación, sin query ni fragmento; HTTPS fuera de DEBUG. Vacía mientras no se configure; necesaria para procesar correo. |
 | `PASSWORD_RECOVERY_FRONTEND_URL` | HU-008: pantalla de restablecimiento, sin query/fragmento; HTTPS fuera de DEBUG. Necesaria para procesar correo de recuperación. |
@@ -131,7 +155,7 @@ docker compose stop
 | `REGISTRATION_POLICY_APPROVED`, `REGISTRATION_POLICY_IS_TEST` | Producción exige aprobación real y documento no sintético; pendiente documental. |
 | `PRIVATE_MEDIA_ROOT` | Almacenamiento privado de imágenes; Compose monta su volumen, sin URL pública. |
 | `REGISTRATION_TRUSTED_PROXIES` | Peers autorizados para X-Real-IP, compartidos por los controles de origen de HU-007/HU-008/HU-009; vacía por defecto. |
-| `WEB_CONCURRENCY` | Procesos Gunicorn; 2 por defecto, ajustar con mediciones al desplegar. |
+| `WEB_CONCURRENCY` | Procesos Gunicorn; 1 por defecto, ajustar con mediciones al desplegar. |
 
 Desarrollo lee `.env` de la raíz, sin sustituir variables ya exportadas; fuerza correo de
 consola. Pruebas **no leen `.env`**, usan correo en memoria y mantienen Argon2. Producción
@@ -347,3 +371,26 @@ para sus errores. No sustituye la futura bitácora.
   propietario para esa operación. Revisar siempre el diff de las migraciones generadas.
 - PyPI/CDN inaccesible: comprobar conectividad. No fabricar locks, quitar hashes ni sustituir
   PostgreSQL por SQLite para aparentar una verificación exitosa.
+
+### Geography and controlled form options
+
+After migrations and airline catalogue initialization run `python manage.py load_reference_catalogues`.
+This imports the checked-in worldwide snapshot offline and links existing service cities.
+See [API contracts and frontend handoff](../docs/backend/catalogues-and-root.md).
+New registration requires catalogue city IDs; ROOT wallet access is disabled.
+
+### Correo vacío en Compose de desarrollo
+
+En `config.settings.development`, un `EMAIL_BACKEND` ausente o vacío utiliza el backend
+local de consola; `DEFAULT_FROM_EMAIL` vacío utiliza `no-reply@example.invalid`. Esto
+resuelve el `ImportError` que producía la variable vacía inyectada por Compose. La
+configuración de producción no cambia. Después de cambiar settings, reiniciar el worker
+para que cargue la configuración. No confundir salida local de consola con entrega SMTP.
+
+## HU-021 support assistant
+
+The deterministic Spanish chatbot, API, navigation integration, security policies and actual
+verification evidence are documented in [HU-021](../docs/backend/HU-021.md).
+
+Final ROOT isolation, administrator lifecycle, semantic validation, API changes and integrity
+audit evidence: [Final integrity review](../docs/backend/FINAL_INTEGRITY_REVIEW.md).

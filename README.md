@@ -1,3 +1,5 @@
+Production deployment: [Render and Brevo guide](docs/deployment/RENDER_BREVO.md).
+
 # Aerolínea Web
 
 **Sistema de Gestión de Compra y Reserva de Tiquetes Aéreos en Línea**
@@ -16,6 +18,20 @@ El registro productivo permanece deshabilitado sin política de datos aprobada. 
 correo real e integración operativa siguen pendientes. El alcance funcional descrito más
 abajo incluye historias futuras. La evidencia histórica de infraestructura se conserva en
 [BASE-01](docs/BASE-01_VERIFICACION.md).
+
+**Iteration 03 update (2026-11-26):** the integrated branch now contains flights,
+reservations, purchases and wallet movements. The current backend changes, adopted decisions,
+verification status and frontend handoff are in
+[iteracion-03](docs/backend/iteracion-03.md). Earlier iteration-01 status statements below
+are historical; they do not describe the complete current branch.
+
+**Cumulative delivery update (2026-11-27):** Iterations 01–03 cover 15 backend stories,
+including HU-010 simulated payment methods and deposits. Current status, contracts, tests,
+frontend work and deployment limitations are in the
+[consolidated backend report](docs/backend/consolidacion-iteraciones-01-03.md).
+The [updated user stories](docs/Historias_Usuario_Sistema_Tiquetes_Aereos_Actualizadas.pdf)
+provide the four-iteration distribution. Breach-password provider checks have been retired
+by the user's current instruction (DEC-27); Django's local password policy remains.
 
 ## Contenido
 
@@ -290,7 +306,65 @@ git status
 
 Quien ya tenga el clon debe trabajar dentro de esa raíz y conservar su rama y entorno existentes. No debe inicializar otro repositorio alrededor del clon.
 
-La preparación debe seguir este orden:
+### Inicio rápido del entorno de desarrollo
+
+El repositorio incluye scripts automatizados para levantar el backend (PostgreSQL + Django) y el frontend (Vite) de forma sincronizada:
+
+- **En Windows (PowerShell):**
+  ```powershell
+  # Iniciar entorno con datos de prueba (usuarios y vuelos precargados):
+  .\dev.ps1
+
+  # Iniciar con base de datos limpia (sin datos de prueba):
+  .\dev.ps1 -Clean
+
+  # Reiniciar contenedores desde cero (borra volumenes previos) y arrancar limpio:
+  .\dev.ps1 -Clean -ResetDatabase
+  ```
+
+- **En Linux / macOS / WSL (Bash):**
+  ```bash
+  # Iniciar con datos de prueba:
+  ./dev.sh
+
+  # Iniciar limpio sin datos de prueba:
+  ./dev.sh --clean
+
+  # Reiniciar volumenes desde cero:
+  ./dev.sh --clean --reset
+  ```
+
+### Datos de prueba preconfigurados para desarrollo
+
+Para facilitar las pruebas manuales y la navegación en desarrollo local, el comando `python manage.py seed_dev_data` genera de manera segura e idempotente las siguientes cuentas y vuelos:
+
+#### Cuentas de usuario de prueba
+
+| Rol | Identificador / Correo | Contraseña | Estado / Saldo Billetera |
+|---|---|---|---|
+| **ROOT** | `root` (correo: `root@alas.com`) | Configurada por el inicializador; no se publica aquí | Sin billetera personal. Puede crear administradores y cambiar su propia contraseña. |
+| **Administrador** | `admin@alas.com` | `Admin12345!` | Administrador activo (Carlos Administrador, CC 1000000001). Permite programar (CU-01), editar (CU-02) y cancelar (CU-03) vuelos. |
+| **Cliente** | `cliente@alas.com` | `Cliente12345!` | Correo verificado (Mariana Ríos, CC 1088123456). **Billetera con \$5.000.000 COP** disponible para compras y reservas. |
+
+#### Vuelos de prueba comerciales
+
+| Código | Tipo | Ruta | Horario Salida | Tarifa Económica | Tarifa Primera | Estado | Notas |
+|---|---|---|---|---|---|---|---|
+| **XX0001** | Nacional | Bogotá $\rightarrow$ Pereira | Salida en 2 días (09:00) | \$150.000 COP | \$225.000 COP | `PROGRAMADO` | 150 sillas generadas; noticia oficial activa. |
+| **XX0002** | Nacional | Pereira $\rightarrow$ Bogotá | Salida en 3 días (15:30) | \$155.000 COP | \$230.000 COP | `PROGRAMADO` | Ruta de regreso habilitada. |
+| **XX0003** | Internacional | Bogotá $\rightarrow$ Madrid | Salida en 5 días (20:00) | \$1.249.000 COP | \$1.990.000 COP | `PROGRAMADO` | 250 sillas generadas; llegada UTC calculada. |
+| **XX0004** | Internacional | Medellín $\rightarrow$ Miami | Salida en 7 días (11:00) | \$980.000 COP | \$1.470.000 COP | `PROGRAMADO` | Vuelo internacional directo. |
+| **XX0005** | Nacional | Cartagena $\rightarrow$ Bogotá | Salida en 4 días (18:00) | \$160.000 COP | \$240.000 COP | `CANCELADO` | Cupos disponibles en 0. Motivo: *Mantenimiento preventivo de aeronave*. |
+| **XX0006** | Nacional | Bogotá $\rightarrow$ Medellín | Salida hace 1 día (08:00) | \$140.000 COP | \$210.000 COP | `REALIZADO` | Vuelo histórico para pruebas de visualización. |
+
+Para sembrar o volver a generar estos datos manualmente en cualquier momento:
+```bash
+docker compose exec backend python manage.py seed_dev_data
+```
+
+### Preparación manual paso a paso
+
+La preparación tradicional sin los scripts asistentes sigue este orden:
 
 1. Leer la documentación y comprobar la rama, los cambios locales y las versiones fijadas.
 2. Conservar el `.env` local existente; para un clon nuevo, generar valores con la guía del backend. `.env.example` contiene secretos vacíos y no sirve directamente para arrancar.
@@ -330,9 +404,9 @@ El registro detallado y vigente se mantiene en el complemento. Al preparar esta 
 
 | ID | Tema por resolver |
 |---|---|
-| P-01 | Transición a vuelo realizado; retrasos, reprogramaciones, reubicación y efectos sobre check-in y pasabordos. |
-| P-03 | Verificación del viajero para check-in rápido sin cuenta. |
-| P-04 | Cupos de promociones, superposición, reservas anteriores y entrada de tarifas por clase. |
+| P-01 | Resolved for iteration 03 by DEC-23/26: explicit operation confirmation, rescheduling invalidation and accepted relocation/refund. |
+| P-03 | Resolved by DEC-25: traveler-scoped magic-link access through each flight closing time. |
+| P-04 | Resolved by DEC-24: scheduled class discounts, no consumable quota, nonoverlapping intervals and new-operation eligibility. |
 | P-05 (parcial) | Siguen pendientes otros parámetros de seguridad, finanzas e imágenes. DEC-16/17 resuelven registro/reenvío, imagen y consulta por rango de HU-007; DEC-18/19/20 concretan login, recuperación e inactividad de HU-008; DEC-21/22 fijan límites de alta de administradores y cambio propio de contraseña ROOT en HU-009. No cierran P-05 globalmente. |
 | P-06 | Rutas internacionales de regreso frente a la restricción de origen y destino. |
 | P-07 | Convención general de ramas y PR para tareas técnicas sin HU. |
@@ -353,3 +427,11 @@ Después, el desarrollo avanza por paquetes de HU con dependencias explícitas. 
 Las dependencias cruzadas deben verificarse antes de cerrar una historia. Por ejemplo, cancelar un vuelo con ventas requiere el tratamiento financiero y de afectaciones correspondiente, aunque su numeración aparezca antes que las historias de compra.
 
 El avance real se registra en el seguimiento del equipo y en los PR. Este README debe actualizarse cuando cambien el alcance, los acuerdos, la estructura o los comandos de ejecución, conservando la documentación detallada como fuente de las reglas del negocio.
+
+## HU-021 support assistant
+
+The deterministic Spanish chatbot, API, navigation integration, security policies and actual
+verification evidence are documented in [HU-021](docs/backend/HU-021.md).
+
+Final ROOT isolation, administrator lifecycle, semantic validation, API changes and integrity
+audit evidence: [Final integrity review](docs/backend/FINAL_INTEGRITY_REVIEW.md).

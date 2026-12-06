@@ -26,9 +26,25 @@ class User(AbstractUser):
     document_type = models.CharField(max_length=20, blank=True)
     document_number = models.CharField(max_length=20, blank=True)
     birth_date = models.DateField(blank=True, null=True)
-    birth_place = models.CharField(max_length=100, blank=True)
+    birth_place = models.CharField(max_length=300, blank=True)
+    birth_city = models.ForeignKey(
+        "reference.Locality",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="born_users",
+    )
+    phone = models.CharField(max_length=30, blank=True)
+    billing_city = models.ForeignKey(
+        "reference.Locality",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="billing_users",
+    )
     billing_address = models.CharField(max_length=200, blank=True)
     gender = models.CharField(max_length=20, blank=True)
+    suscrito_noticias_en = models.DateTimeField(blank=True, null=True)
     profile_image_url = models.URLField(max_length=255, blank=True)
     profile_image = models.FileField(storage=PrivateProfileStorage(), blank=True, max_length=255)
 
@@ -112,12 +128,37 @@ class User(AbstractUser):
                 "document_number",
                 "birth_date",
                 "birth_place",
-                "billing_address",
                 "gender",
             ):
                 value = getattr(self, field)
                 if not value or (isinstance(value, str) and not value.strip()):
                     errors[field] = "Este dato es obligatorio para el cliente."
+        from .validators import birth_date, document_id, personal_name, phone_number
+
+        if self.role != self.Role.ROOT:
+            for field, validator in [
+                ("first_name", personal_name),
+                ("last_name", personal_name),
+                ("phone", phone_number),
+                ("document_number", document_id),
+            ]:
+                try:
+                    setattr(
+                        self,
+                        field,
+                        validator(
+                            getattr(self, field),
+                            optional=self.role == self.Role.ADMINISTRADOR or field == "phone",
+                        ),
+                    )
+                    self._meta.get_field(field).run_validators(getattr(self, field))
+                except ValidationError as exc:
+                    errors[field] = exc.messages
+            if self.birth_date:
+                try:
+                    self.birth_date = birth_date(self.birth_date, minimum=18)
+                except ValidationError as exc:
+                    errors["birth_date"] = exc.messages
         if errors:
             raise ValidationError(errors)
 
@@ -128,6 +169,30 @@ class User(AbstractUser):
     def save(self, *args, **kwargs):
         self._normalize_identifiers()
         return super().save(*args, **kwargs)
+
+    @property
+    def news_subscribed(self) -> bool:
+        return self.suscrito_noticias_en is not None
+
+    @property
+    def has_profile_image(self) -> bool:
+        return bool(self.profile_image or self.profile_image_url)
+
+    @property
+    def profile_complete(self) -> bool:
+        if self.role == self.Role.ROOT:
+            return True
+        required = (
+            self.username,
+            self.first_name,
+            self.last_name,
+            self.document_type,
+            self.document_number,
+            self.birth_date,
+            self.birth_place,
+            self.gender,
+        )
+        return all(bool(val and (not isinstance(val, str) or val.strip())) for val in required)
 
 
 class RegistrationConsent(models.Model):
@@ -272,6 +337,7 @@ class AdministratorNotification(models.Model):
 
 class AdministrationEvent(models.Model):
     class Kind(models.TextChoices):
+        UPDATED = "administrator_updated", "Administrador actualizado"
         CREATED = "administrator_created", "Administrador creado"
         DENIED = "access_denied", "Acceso denegado"
         PASSWORD_CHANGED = "root_password_changed", "Contraseña de ROOT cambiada"
@@ -281,6 +347,9 @@ class AdministrationEvent(models.Model):
         MAIL_FAILED = "mail_failed", "Fallo del aviso de alta"
 
     class Action(models.TextChoices):
+        UPDATE = "update_administrator", "Editar administrador"
+        DEACTIVATE = "deactivate_administrator", "Desactivar administrador"
+        REACTIVATE = "reactivate_administrator", "Reactivar administrador"
         CREATE = "create_administrator", "Crear administrador"
         LIST = "list_administrators", "Consultar administradores"
         PASSWORD = "change_root_password", "Cambiar contraseña propia de ROOT"
@@ -296,3 +365,10 @@ class AdministrationEvent(models.Model):
     action = models.CharField(max_length=30, choices=Action.choices)
     origin_key = models.CharField(max_length=64, blank=True)
     created_at = models.DateTimeField(default=timezone.now)
+
+
+class PrivateProfileImage(models.Model):
+    """Small, private profile images only; never exposed by a public media URL."""
+
+    name = models.CharField(max_length=255, unique=True)
+    content = models.BinaryField()

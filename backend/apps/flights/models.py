@@ -27,12 +27,20 @@ class EstadoSilla(models.TextChoices):
 
 
 class Ciudad(models.Model):
+    locality = models.OneToOneField(
+        "reference.Locality",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="airline_city",
+    )
     codigo_pais = models.CharField(max_length=2)
     nombre = models.CharField(max_length=80, unique=True)
     zona_horaria = models.CharField(max_length=64)
     es_capital_principal = models.BooleanField(default=False)
     origen_internacional = models.BooleanField(default=False)
     destino_internacional = models.BooleanField(default=False)
+    imagen_url = models.CharField(max_length=255, blank=True, default="")
     activa = models.BooleanField(default=True)
 
     class Meta:
@@ -110,6 +118,7 @@ class Vuelo(models.Model):
     cupos_disponibles_economica = models.PositiveIntegerField()
 
     # Estado y auditoría del vuelo
+    imagen_url = models.CharField(max_length=255, blank=True, default="")
     estado = models.CharField(
         max_length=20, choices=EstadoVuelo.choices, default=EstadoVuelo.PROGRAMADO, db_index=True
     )
@@ -158,6 +167,14 @@ class Vuelo(models.Model):
             f"({self.ruta.origen.nombre} -> {self.ruta.destino.nombre}) [{self.estado}]"
         )
 
+    @property
+    def imagen_efectiva(self) -> str:
+        if self.imagen_url:
+            return self.imagen_url
+        if self.ruta_id and self.ruta.destino.imagen_url:
+            return self.ruta.destino.imagen_url
+        return "/destinations/generic.svg"
+
 
 class Silla(models.Model):
     vuelo = models.ForeignKey(Vuelo, on_delete=models.CASCADE, related_name="sillas")
@@ -182,6 +199,13 @@ class Silla(models.Model):
 
 class NoticiaVuelo(models.Model):
     vuelo = models.ForeignKey(Vuelo, on_delete=models.CASCADE, related_name="noticias")
+    promotion = models.ForeignKey(
+        "Promotion",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="noticias",
+    )
     titulo = models.CharField(max_length=200)
     contenido = models.TextField()
     tipo = models.CharField(max_length=30, default="VUELO_PROGRAMADO")
@@ -231,3 +255,26 @@ class NotificacionAfectacion(models.Model):
         verbose_name = "Notificación de Afectación"
         verbose_name_plural = "Notificaciones de Afectación"
         ordering = ["-creada_en"]
+
+
+class Promotion(models.Model):
+    vuelo = models.ForeignKey(Vuelo, on_delete=models.PROTECT, related_name="promotions")
+    clase = models.CharField(max_length=20, choices=ClaseTiquete.choices)
+    price = models.DecimalField(max_digits=12, decimal_places=2)
+    starts_at = models.DateTimeField()
+    ends_at = models.DateTimeField()
+    active = models.BooleanField(default=True)
+    disabled_reason = models.CharField(max_length=100, blank=True)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(price__gt=0), name="promotion_price_positive"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(ends_at__gt=models.F("starts_at")),
+                name="promotion_interval_valid",
+            ),
+        ]

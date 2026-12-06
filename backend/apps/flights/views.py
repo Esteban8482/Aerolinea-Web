@@ -1,13 +1,14 @@
 from django.db.models import Q
 from django.utils import timezone
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import status
+from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
-from rest_framework.views import APIView
 
 from apps.users.limits import request_origin
 from apps.users.permissions import IsAdministrator
+from apps.users.root_access import APIView
 
 from .errors import FlightNotFound
 from .models import Ciudad, EstadoVuelo, Ruta, Vuelo
@@ -20,10 +21,11 @@ from .serializers import (
     FlightSearchResultSerializer,
     ProgramarVueloSerializer,
     RutaSerializer,
+    RutaUpdateSerializer,
     VueloDetalleSerializer,
     VueloListSerializer,
 )
-from .services import cancelar_vuelo, crear_ruta, editar_vuelo, programar_vuelo
+from .services import actualizar_ruta, cancelar_vuelo, crear_ruta, editar_vuelo, programar_vuelo
 
 
 class CitiesView(APIView):
@@ -31,8 +33,11 @@ class CitiesView(APIView):
 
     @extend_schema(responses={200: CiudadSerializer(many=True)})
     def get(self, request):
-        ciudades = Ciudad.objects.filter(activa=True).order_by("nombre")
-        return Response(CiudadSerializer(ciudades, many=True).data)
+        todos = request.query_params.get("todos") == "1"
+        queryset = Ciudad.objects.all().order_by("nombre")
+        if not (todos and request.user.is_authenticated and request.user.role == "ADMINISTRADOR"):
+            queryset = queryset.filter(activa=True)
+        return Response(CiudadSerializer(queryset, many=True).data)
 
 
 class RoutesView(APIView):
@@ -43,19 +48,46 @@ class RoutesView(APIView):
 
     @extend_schema(responses={200: RutaSerializer(many=True)})
     def get(self, request):
-        rutas = (
-            Ruta.objects.filter(activa=True)
+        todos = request.query_params.get("todos") == "1"
+        queryset = (
+            Ruta.objects.all()
             .select_related("origen", "destino")
             .order_by("origen__nombre", "destino__nombre")
         )
-        return Response(RutaSerializer(rutas, many=True).data)
+        if not (todos and request.user.is_authenticated and request.user.role == "ADMINISTRADOR"):
+            queryset = queryset.filter(activa=True)
+        return Response(RutaSerializer(queryset, many=True).data)
 
     @extend_schema(request=CrearRutaSerializer, responses={201: RutaSerializer})
     def post(self, request):
         serializer = CrearRutaSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        ruta = crear_ruta(**serializer.validated_data)
+        origen_id = serializer.validated_data["origen_id"]
+        destino_id = serializer.validated_data["destino_id"]
+        tipo_vuelo = serializer.validated_data["tipo_vuelo"]
+        duracion_min = serializer.validated_data["duracion_min"]
+        activa = serializer.validated_data.get("activa", True)
+
+        ruta = crear_ruta(
+            origen_id=origen_id,
+            destino_id=destino_id,
+            tipo_vuelo=tipo_vuelo,
+            duracion_min=duracion_min,
+            actor=request.user,
+            activa=activa,
+        )
         return Response(RutaSerializer(ruta).data, status=status.HTTP_201_CREATED)
+
+
+class RouteDetailView(APIView):
+    permission_classes = [IsAuthenticated, IsAdministrator]
+
+    @extend_schema(request=RutaUpdateSerializer, responses={200: RutaSerializer})
+    def patch(self, request, pk):
+        serializer = RutaUpdateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        ruta = actualizar_ruta(actor=request.user, ruta_id=pk, data=serializer.validated_data)
+        return Response(RutaSerializer(ruta).data)
 
 
 class FlightsView(APIView):
@@ -69,6 +101,14 @@ class FlightsView(APIView):
         queryset = Vuelo.objects.select_related("ruta__origen", "ruta__destino").order_by(
             "-salida_utc"
         )
+        if not (request.user.is_authenticated and request.user.role == "ADMINISTRADOR"):
+            queryset = queryset.filter(
+                estado=EstadoVuelo.PROGRAMADO,
+                salida_utc__gt=timezone.now(),
+                ruta__activa=True,
+                ruta__origen__activa=True,
+                ruta__destino__activa=True,
+            ).filter(Q(cupos_disponibles_economica__gt=0) | Q(cupos_disponibles_primera__gt=0))
         estado = request.query_params.get("estado")
         if estado:
             queryset = queryset.filter(estado=estado.upper())
@@ -96,6 +136,7 @@ class FlightsView(APIView):
             costo_persona_primera=serializer.validated_data.get("costo_persona_primera"),
             actor=request.user,
             ip_origen=request_origin(request),
+            imagen_url=serializer.validated_data.get("imagen_url", ""),
         )
         return Response(VueloDetalleSerializer(vuelo).data, status=status.HTTP_201_CREATED)
 
@@ -124,6 +165,7 @@ class FlightDetailView(APIView):
         serializer.is_valid(raise_exception=True)
         vuelo = editar_vuelo(
             vuelo_id=pk,
+            motivo=serializer.validated_data["motivo"],
             fecha_salida=serializer.validated_data.get("fecha_salida"),
             hora_salida=serializer.validated_data.get("hora_salida"),
             costo_persona_economica=serializer.validated_data.get("costo_persona_economica"),
@@ -155,88 +197,42 @@ class FlightSearchView(APIView):
     permission_classes = [AllowAny]
 
     def _execute_search(self, request, params):
-        serializer = FlightSearchRequestSerializer(data=params)
-        serializer.is_valid(raise_exception=True)
-        data = serializer.validated_data
+        from .search import search_flights
 
-        now = timezone.now()
-        base_qs = Vuelo.objects.filter(
-            estado=EstadoVuelo.PROGRAMADO,
-            salida_utc__gt=now,
-        ).select_related("ruta__origen", "ruta__destino")
-
+        data, now, vuelos_ida, vuelos_regreso = search_flights(params)
         pasajeros = data.get("pasajeros", 1)
         clase = data.get("clase", "")
-        tipo_vuelo = data.get("tipo_vuelo", "")
-        precio_max = data.get("precio_max")
-
-        def filtrar_qs(qs, orig_id, orig_str, dest_id, dest_str, f_salida):
-            if orig_id:
-                qs = qs.filter(ruta__origen_id=orig_id)
-            elif orig_str:
-                qs = qs.filter(ruta__origen__nombre__icontains=orig_str)
-
-            if dest_id:
-                qs = qs.filter(ruta__destino_id=dest_id)
-            elif dest_str:
-                qs = qs.filter(ruta__destino__nombre__icontains=dest_str)
-
-            if f_salida:
-                qs = qs.filter(fecha_salida=f_salida)
-
-            if tipo_vuelo:
-                qs = qs.filter(tipo_vuelo=tipo_vuelo)
-
-            if clase == "PRIMERA_CLASE":
-                qs = qs.filter(cupos_disponibles_primera__gte=pasajeros)
-                if precio_max:
-                    qs = qs.filter(costo_persona_primera__lte=precio_max)
-            elif clase == "ECONOMICA":
-                qs = qs.filter(cupos_disponibles_economica__gte=pasajeros)
-                if precio_max:
-                    qs = qs.filter(costo_persona_economica__lte=precio_max)
-            else:
-                qs = qs.filter(
-                    Q(cupos_disponibles_economica__gte=pasajeros)
-                    | Q(cupos_disponibles_primera__gte=pasajeros)
-                )
-                if precio_max:
-                    qs = qs.filter(
-                        Q(costo_persona_economica__lte=precio_max)
-                        | Q(costo_persona_primera__lte=precio_max)
-                    )
-            return qs.order_by("salida_utc")
-
-        vuelos_ida = filtrar_qs(
-            base_qs,
-            orig_id=data.get("origen_id"),
-            orig_str=data.get("origen"),
-            dest_id=data.get("destino_id"),
-            dest_str=data.get("destino"),
-            f_salida=data.get("fecha_salida"),
-        )
-
-        vuelos_regreso = []
         tipo_trayecto = data.get("tipo_trayecto", "UNICO")
-        if tipo_trayecto == "COMPLETO":
-            vuelos_regreso = filtrar_qs(
-                base_qs,
-                orig_id=data.get("destino_id"),
-                orig_str=data.get("destino"),
-                dest_id=data.get("origen_id"),
-                dest_str=data.get("origen"),
-                f_salida=data.get("fecha_regreso"),
-            )
 
-        # Historial de búsqueda si autenticado (RF-BSQ-09)
-        if request.user.is_authenticated:
+        # Historial de búsqueda si autenticado como CLIENTE (RF-BSQ-09 / RF-REC-01)
+        if (
+            request.user.is_authenticated
+            and getattr(request.user, "role", None) == "CLIENTE"
+            and not data.get("selected_outbound_id")
+        ):
             try:
                 from apps.sales.models import HistorialBusqueda
 
+                orig_obj = (
+                    Ciudad.objects.filter(pk=data["origen_id"]).first()
+                    if data.get("origen_id")
+                    else None
+                )
+                dest_obj = (
+                    Ciudad.objects.filter(pk=data["destino_id"]).first()
+                    if data.get("destino_id")
+                    else None
+                )
                 HistorialBusqueda.objects.create(
                     usuario=request.user,
-                    origen=str(data.get("origen") or data.get("origen_id") or ""),
-                    destino=str(data.get("destino") or data.get("destino_id") or ""),
+                    origen_ciudad=orig_obj,
+                    destino_ciudad=dest_obj,
+                    origen=orig_obj.nombre
+                    if orig_obj
+                    else str(data.get("origen") or data.get("origen_id") or ""),
+                    destino=dest_obj.nombre
+                    if dest_obj
+                    else str(data.get("destino") or data.get("destino_id") or ""),
                     tipo_trayecto=tipo_trayecto,
                     fecha_salida=data.get("fecha_salida"),
                     fecha_regreso=data.get("fecha_regreso"),
@@ -251,9 +247,17 @@ class FlightSearchView(APIView):
                 "tipo_trayecto": tipo_trayecto,
                 "pasajeros": pasajeros,
                 "clase": clase,
-                "vuelos_ida": VueloListSerializer(vuelos_ida, many=True).data,
+                "vuelos_ida": VueloListSerializer(
+                    vuelos_ida,
+                    many=True,
+                    context={"clase": clase, "pasajeros": pasajeros, "now": now},
+                ).data,
                 "vuelos_regreso": (
-                    VueloListSerializer(vuelos_regreso, many=True).data
+                    VueloListSerializer(
+                        vuelos_regreso,
+                        many=True,
+                        context={"clase": clase, "pasajeros": pasajeros, "now": now},
+                    ).data
                     if tipo_trayecto == "COMPLETO"
                     else []
                 ),
@@ -271,3 +275,44 @@ class FlightSearchView(APIView):
     def get(self, request):
         return self._execute_search(request, request.query_params)
 
+
+class CatalogueCitiesView(APIView):
+    permission_classes = [AllowAny]
+
+    @extend_schema(responses={200: CiudadSerializer(many=True)})
+    def get(self, request):
+        origins = Vuelo.objects.filter(
+            estado=EstadoVuelo.PROGRAMADO, salida_utc__gt=timezone.now()
+        ).values("ruta__origen_id")
+        cities = Ciudad.objects.filter(activa=True, pk__in=origins).order_by("nombre")
+        return Response(CiudadSerializer(cities, many=True).data)
+
+
+class FlightCatalogueView(APIView):
+    permission_classes = [AllowAny]
+
+    @extend_schema(
+        parameters=[OpenApiParameter("origen_id", int, required=True)],
+        responses={200: VueloListSerializer(many=True)},
+    )
+    def get(self, request):
+        try:
+            origin = int(request.query_params.get("origen_id", ""))
+            if origin < 1:
+                raise ValueError
+        except (ValueError, TypeError):
+            raise ValidationError({"origen_id": "Indica una ciudad válida."}) from None
+        flights = (
+            Vuelo.objects.filter(
+                ruta__origen_id=origin,
+                estado=EstadoVuelo.PROGRAMADO,
+                salida_utc__gt=timezone.now(),
+                ruta__activa=True,
+                ruta__origen__activa=True,
+                ruta__destino__activa=True,
+            )
+            .filter(Q(cupos_disponibles_economica__gt=0) | Q(cupos_disponibles_primera__gt=0))
+            .select_related("ruta__origen", "ruta__destino")
+            .order_by("salida_utc", "pk")
+        )
+        return Response(VueloListSerializer(flights, many=True).data)

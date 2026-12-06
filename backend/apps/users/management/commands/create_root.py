@@ -8,7 +8,7 @@ from apps.users.services import provision_root
 
 
 class Command(BaseCommand):
-    help = "Crear root y su billetera sin contraseña predeterminada."
+    help = "Crear root sin contraseña predeterminada."
 
     def add_arguments(self, parser):
         parser.add_argument("--root-id", required=True, help="Identificador de acceso de root.")
@@ -33,4 +33,4 @@ class Command(BaseCommand):
         except (ValueError, ValidationError) as exc:
             raise CommandError(str(exc)) from exc
 
-        self.stdout.write("Cuenta ROOT creada con su billetera." if created else "ROOT ya existe.")
+        self.stdout.write("Cuenta ROOT creada." if created else "ROOT ya existe.")

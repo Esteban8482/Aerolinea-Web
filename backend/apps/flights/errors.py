@@ -60,7 +60,8 @@ class RefundFailed(APIException):
     default_code = "refund_failed"
     default_detail = "Falla técnica durante el abono a las billeteras de los pasajeros afectados."
 
+
 class DuplicateRoute(APIException):
-    status_code = 400
+    status_code = 409
     default_code = "duplicate_route"
     default_detail = "Ya existe una ruta registrada entre estas ciudades."

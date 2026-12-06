@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
+import { Dialog } from '../components/UI'
 import { api, ApiError } from '../api'
 
 interface Admin {
@@ -9,6 +10,8 @@ interface Admin {
   last_name: string
   document_number?: string
   role: string
+  phone: string
+  is_active: boolean
 }
 
 interface AdminPage {
@@ -52,26 +55,40 @@ export default function AdministratorsPage({ session }: AdministratorsPageProps)
   const [pwBusy, setPwBusy] = useState(false)
 
   /* -------- Estado de la Lista Paginada -------- */
+  const [query, setQuery] = useState('')
+  const [activeFilter, setActiveFilter] = useState('all')
+  const originalEdit = useRef<Admin | null>(null)
+  const listGeneration = useRef(0)
+  const latestFilters = useRef({ query, activeFilter })
+  latestFilters.current = { query, activeFilter }
+  const [editing, setEditing] = useState<Admin | null>(null)
+  const [changingStatus, setChangingStatus] = useState<Admin | null>(null)
+  const [manageBusy, setManageBusy] = useState(false)
+  const [manageError, setManageError] = useState('')
   const [list, setList] = useState<AdminPage | null>(null)
   const [page, setPage] = useState(1)
   const [listLoading, setListLoading] = useState(false)
   const [listError, setListError] = useState('')
 
   const loadAdministrators = useCallback(async (targetPage: number) => {
+    const generation = ++listGeneration.current
+    const filters = latestFilters.current
     setListLoading(true)
     setListError('')
     try {
-      const data = await api.get(`/users/administrators/?page=${targetPage}`)
+      const data = await api.get(`/users/administrators/?${new URLSearchParams({page: String(targetPage), q: filters.query, active: filters.activeFilter})}`)
+      if (generation !== listGeneration.current) return
       setList(data as AdminPage)
       setPage(targetPage)
     } catch (err) {
+      if (generation !== listGeneration.current) return
       if (err instanceof ApiError) {
         setListError(err.message)
       } else {
         setListError('No fue posible cargar el listado de administradores.')
       }
     } finally {
-      setListLoading(false)
+      if (generation === listGeneration.current) setListLoading(false)
     }
   }, [])
 
@@ -79,7 +96,8 @@ export default function AdministratorsPage({ session }: AdministratorsPageProps)
     if (session.authenticated && session.role === 'ROOT') {
       void loadAdministrators(1)
     }
-  }, [session.authenticated, session.role, loadAdministrators])
+    return () => { listGeneration.current++ }
+  }, [session.authenticated, session.role, query, activeFilter, loadAdministrators])
 
   const update = (key: string, value: string) => {
     setForm((prev) => ({ ...prev, [key]: value }))
@@ -116,12 +134,8 @@ export default function AdministratorsPage({ session }: AdministratorsPageProps)
       setFormError('La contraseña inicial es obligatoria.')
       return
     }
-    if (form.password.length < 8) {
-      setFormError('La contraseña inicial debe tener al menos 8 caracteres.')
-      return
-    }
-    if (!/\d/.test(form.password)) {
-      setFormError('La contraseña inicial debe contener al menos un número.')
+    if (form.password.length < 12) {
+      setFormError('La contraseña inicial debe tener al menos 12 caracteres.')
       return
     }
 
@@ -187,12 +201,8 @@ export default function AdministratorsPage({ session }: AdministratorsPageProps)
       setPwFormError('La nueva contraseña es obligatoria.')
       return
     }
-    if (pwPassword.length < 8) {
-      setPwFormError('La nueva contraseña debe tener al menos 8 caracteres.')
-      return
-    }
-    if (!/\d/.test(pwPassword)) {
-      setPwFormError('La nueva contraseña debe contener al menos un número.')
+    if (pwPassword.length < 12) {
+      setPwFormError('La nueva contraseña debe tener al menos 12 caracteres.')
       return
     }
     if (!pwConfirmPassword) {
@@ -243,6 +253,22 @@ export default function AdministratorsPage({ session }: AdministratorsPageProps)
     }
   }
 
+  async function manage(mode: 'edit' | 'status') {
+    const target = mode === 'edit' ? editing : changingStatus
+    if (!target || manageBusy) return
+    setManageBusy(true); setManageError('')
+    try {
+      if (mode === 'edit') {
+        const fields = ['first_name', 'last_name', 'document_number', 'phone'] as const
+        const payload = Object.fromEntries(fields.filter(key => (target[key] ?? '') !== (originalEdit.current?.[key] ?? '')).map(key => [key, target[key] ?? '']))
+        if (Object.keys(payload).length) await api.patch(`/users/administrators/${target.id}/`, payload)
+      }
+      else await api.post(`/users/administrators/${target.id}/${target.is_active ? 'deactivate' : 'reactivate'}/`, {confirmed: true})
+      setEditing(null); setChangingStatus(null); await loadAdministrators(page)
+    } catch (err) { setManageError(err instanceof ApiError ? [err.message, ...Object.values(err.details).flat().map(String)].join(' ') : 'No se pudo actualizar el administrador.') }
+    finally { setManageBusy(false) }
+  }
+
   /* -------- Validación de Sesión y Rol -------- */
   if (!session.authenticated) {
     return (
@@ -282,17 +308,30 @@ export default function AdministratorsPage({ session }: AdministratorsPageProps)
   /* -------- Render Principal para ROOT -------- */
   return (
     <div className="page page--wide">
+      {editing && <Dialog title="Editar administrador" onClose={() => !manageBusy && setEditing(null)} closeDisabled={manageBusy}>
+        <p>{editing.email} · #{editing.id}</p>
+        <form onSubmit={e => {e.preventDefault(); void manage('edit')}}>
+          {(['first_name', 'last_name', 'document_number', 'phone'] as const).map((key, i) => <label key={key} className="form-group">{['Nombres', 'Apellidos', 'Documento', 'Teléfono'][i]}<input className="form-input" value={editing[key] || ''} maxLength={key === 'phone' ? 30 : key === 'document_number' ? 20 : 150} onChange={e => setEditing({...editing, [key]: e.target.value})} /></label>)}
+          {manageError && <p role="alert">{manageError}</p>}<button className="btn btn--primary" disabled={manageBusy}>Guardar cambios</button>
+        </form>
+      </Dialog>}
+      {changingStatus && <Dialog title={changingStatus.is_active ? 'Desactivar administrador' : 'Reactivar administrador'} onClose={() => !manageBusy && setChangingStatus(null)} closeDisabled={manageBusy}>
+        <p>¿Confirmas el cambio de estado de {changingStatus.email}? Las sesiones anteriores se invalidan; la cuenta deberá iniciar sesión de nuevo.</p>
+        {manageError && <p role="alert">{manageError}</p>}
+        <button className="btn btn--primary" disabled={manageBusy} onClick={() => void manage('status')}>Confirmar cambio de estado</button>
+      </Dialog>}
       <div className="form-container">
-        <h1 className="form-title">Gestión de Administradores y Credenciales</h1>
+        <h1 className="form-title">Administradores</h1>
         <p className="form-subtitle">
-          Panel exclusivo de ROOT. Registre nuevos administradores, modifique contraseñas de administradores existentes e inspeccione el equipo activo.
+          Consulta el equipo, crea cuentas operativas y gestiona sus credenciales.
         </p>
 
+        <nav className="form-actions" aria-label="Tareas de ROOT"><a href="#alta-administrador">Crear cuenta</a><a href="#clave-administrador">Cambiar credenciales</a><Link to="/perfil">Seguridad de mi cuenta</Link></nav>
         {/* --- Grilla de dos columnas (Izquierda: Crear, Derecha: Cambiar Contraseña) --- */}
         <div className="admin-forms-grid">
           {/* Columna Izquierda: Formulario Crear Administrador */}
           <div className="admin-card-panel">
-            <h2 className="form-section__title">Crear administrador</h2>
+            <h2 id="alta-administrador" className="form-section__title">Crear administrador</h2>
             <p className="form-hint" style={{ marginBottom: '1.25rem' }}>
               Todos los campos marcados con asterisco (*) son obligatorios.
             </p>
@@ -403,7 +442,7 @@ export default function AdministratorsPage({ session }: AdministratorsPageProps)
                     value={form.password}
                     onChange={(e) => update('password', e.target.value)}
                     autoComplete="new-password"
-                    placeholder="Mínimo 8 caracteres y 1 número"
+                    placeholder="Mínimo 12 caracteres y 1 número"
                     required
                   />
                   <button
@@ -415,7 +454,7 @@ export default function AdministratorsPage({ session }: AdministratorsPageProps)
                     {showPassword ? 'Ocultar' : 'Ver'}
                   </button>
                 </div>
-                <span className="form-hint">Mínimo 8 caracteres e incluir al menos un número.</span>
+                <span className="form-hint">Mínimo 12 caracteres, no ser exclusivamente numérica, común ni similar a tus datos.</span>
               </div>
 
               <button type="submit" className="btn btn--primary btn--full" disabled={busy}>
@@ -426,7 +465,7 @@ export default function AdministratorsPage({ session }: AdministratorsPageProps)
 
           {/* Columna Derecha: Formulario Cambiar Contraseña de Administrador Existente */}
           <div className="admin-card-panel">
-            <h2 className="form-section__title">Cambiar contraseña de administrador</h2>
+            <h2 id="clave-administrador" className="form-section__title">Cambiar contraseña de administrador</h2>
             <p className="form-hint" style={{ marginBottom: '1.25rem' }}>
               Seleccione un administrador existente de la lista para actualizar sus credenciales de acceso.
             </p>
@@ -488,7 +527,7 @@ export default function AdministratorsPage({ session }: AdministratorsPageProps)
                       setPwFormError('')
                     }}
                     autoComplete="new-password"
-                    placeholder="Mínimo 8 caracteres y 1 número"
+                    placeholder="Mínimo 12 caracteres y 1 número"
                     required
                   />
                   <button
@@ -500,7 +539,7 @@ export default function AdministratorsPage({ session }: AdministratorsPageProps)
                     {showPwPassword ? 'Ocultar' : 'Ver'}
                   </button>
                 </div>
-                <span className="form-hint">Mínimo 8 caracteres e incluir al menos un número.</span>
+                <span className="form-hint">Mínimo 12 caracteres, no ser exclusivamente numérica, común ni similar a tus datos.</span>
               </div>
 
               <div className="form-group" style={{ marginBottom: '1.25rem' }}>
@@ -556,6 +595,7 @@ export default function AdministratorsPage({ session }: AdministratorsPageProps)
             </div>
           )}
 
+          <div className="form-row"><label>Buscar administrador<input className="form-input" value={query} onChange={e => setQuery(e.target.value)} /></label><label>Estado<select className="form-select" value={activeFilter} onChange={e => setActiveFilter(e.target.value)}><option value="all">Todos</option><option value="true">Activos</option><option value="false">Inactivos</option></select></label></div>
           {listLoading ? (
             <p>Cargando administradores...</p>
           ) : (
@@ -569,7 +609,7 @@ export default function AdministratorsPage({ session }: AdministratorsPageProps)
                       <th>Nombres</th>
                       <th>Apellidos</th>
                       <th>Correo electrónico</th>
-                      <th style={{ width: '120px' }}>Rol</th>
+                      <th>Estado</th><th>Acciones</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -582,9 +622,10 @@ export default function AdministratorsPage({ session }: AdministratorsPageProps)
                         <td>{admin.email}</td>
                         <td>
                           <span className="badge badge--success" style={{ fontSize: '0.85rem' }}>
-                            {admin.role}
+                            {admin.is_active ? 'Activo' : 'Inactivo'}
                           </span>
                         </td>
+                        <td><button type="button" className="btn btn--secondary btn--small" onClick={async () => {setManageError(''); try {const data = await api.get(`/users/administrators/${admin.id}/`); originalEdit.current = data; setEditing(data)} catch {setListError('No se pudo consultar el administrador.')} }}>Ver / editar</button><button type="button" className="btn btn--secondary btn--small" onClick={() => {setManageError(''); setChangingStatus(admin)}}>{admin.is_active ? 'Desactivar' : 'Reactivar'}</button></td>
                       </tr>
                     ))}
                     {list && list.results.length === 0 && (

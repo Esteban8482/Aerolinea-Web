@@ -18,7 +18,7 @@ from .errors import (
 from .limits import initial_verification_cooldown
 from .models import EmailVerification, RegistrationConsent, RegistrationEvent, User
 from .policy import current_registration_policy
-from .serializers import RegistrationSerializer
+from .serializers import ProfileUpdateSerializer, RegistrationSerializer
 
 VERIFICATION_SALT = "users.HU007.email-verification.v1"
 
@@ -33,7 +33,6 @@ def provision_root(*, root_id, password, email=None):
     try:
         with transaction.atomic():
             root = User.objects.create_root(root_id=root_id, password=password, email=email)
-            Wallet.objects.create(user=root)
             return root, True
     except (IntegrityError, ValidationError):
         # La restricción de la cuenta inicial resuelve dos bootstrap simultáneos.
@@ -50,7 +49,6 @@ def register_customer(*, data):
     serializer.is_valid(raise_exception=True)
     attrs = dict(serializer.validated_data)
     password = attrs.pop("password")
-    attrs.pop("phone", "")
     attrs.pop("accepts_data_policy")
     attrs.pop("policy_reference")
     attrs.pop("policy_version")
@@ -101,10 +99,7 @@ def register_customer(*, data):
         }:
             raise EmailAlreadyRegistered() from None
         raise
-    
-    from .mail import process_verification_emails
-    transaction.on_commit(lambda: process_verification_emails(batch_size=1))
-    
+
     return user
 
 
@@ -199,3 +194,62 @@ def resend_verification(*, email):
             verification=verification,
             kind=RegistrationEvent.Kind.RESENT,
         )
+
+
+def update_user_profile(*, actor, data):
+    """Actualiza datos de perfil, imagen privada y suscripción a noticias (RF-USU-06/10/11/12)."""
+    from rest_framework.exceptions import PermissionDenied
+
+    if not actor or not actor.is_authenticated or not actor.is_active:
+        raise PermissionDenied("Debes iniciar sesión para editar tu perfil.")
+    if actor.role == User.Role.ROOT:
+        raise PermissionDenied("La cuenta ROOT no posee un perfil comercial editable.")
+
+    serializer = ProfileUpdateSerializer(data=data)
+    serializer.is_valid(raise_exception=True)
+    attrs = dict(serializer.validated_data)
+    image = attrs.pop("image", None)
+    news_subscribed = attrs.pop("news_subscribed", None)
+    now = timezone.now()
+
+    storage = User._meta.get_field("profile_image").storage
+    stored_image = None
+    try:
+        with transaction.atomic():
+            user = User.objects.select_for_update().get(pk=actor.pk)
+            previous_image = user.profile_image.name if user.profile_image else None
+
+            for field, value in attrs.items():
+                setattr(user, field, value)
+
+            if news_subscribed is not None:
+                if news_subscribed:
+                    if user.suscrito_noticias_en is None:
+                        user.suscrito_noticias_en = now
+                else:
+                    user.suscrito_noticias_en = None
+
+            if image is not None:
+                stored_image = storage.save(f"profiles/{uuid4().hex}.png", image)
+                user.profile_image = stored_image
+
+            user.full_clean(validate_unique=False, validate_constraints=False)
+            user.save()
+
+            if stored_image and previous_image and previous_image != stored_image:
+
+                def _cleanup_old():
+                    try:
+                        storage.delete(previous_image)
+                    except OSError:
+                        logging.getLogger(__name__).warning("old_profile_image_cleanup_failed")
+
+                transaction.on_commit(_cleanup_old)
+            return user
+    except Exception:
+        if stored_image:
+            try:
+                storage.delete(stored_image)
+            except OSError:
+                logging.getLogger(__name__).error("profile_image_cleanup_failed")
+        raise

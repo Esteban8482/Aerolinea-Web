@@ -14,19 +14,24 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "rest_framework",
     "drf_spectacular",
+    "apps.reference",
     "apps.users",
     "apps.wallets",
     "apps.flights",
     "apps.sales",
+    "apps.communications",
+    "apps.chatbot",
 ]
 
 MIDDLEWARE = [
+    "config.cache.PrivateApiCacheMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "apps.users.session_middleware.ApiSessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "apps.users.session_middleware.IdleSessionMiddleware",
+    "apps.users.root_access.RootAccessMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -58,16 +63,13 @@ AUTH_PASSWORD_VALIDATORS = [
     },
     {
         "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
-        "OPTIONS": {"min_length": 8},
+        "OPTIONS": {"min_length": 12},
     },
     {
         "NAME": "django.contrib.auth.password_validation.CommonPasswordValidator",
     },
     {
         "NAME": "django.contrib.auth.password_validation.NumericPasswordValidator",
-    },
-    {
-        "NAME": "apps.users.password_check.ContainsDigitValidator",
     },
 ]
 PASSWORD_HASHERS = [
@@ -131,6 +133,7 @@ SPECTACULAR_SETTINGS = {
     "SWAGGER_UI_DIST": "https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.32.9",
     "SWAGGER_UI_FAVICON_HREF": "https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.32.9/favicon-32x32.png",
     "ENUM_NAME_OVERRIDES": {
+        "CancellationStatusEnum": "apps.sales.models.CancellationResolution.Status",
         "HealthStatusEnum": ["ok", "unavailable"],
         "EstadoReservaEnum": "apps.sales.models.EstadoReserva",
         "EstadoCompraEnum": "apps.sales.models.EstadoCompra",
@@ -138,6 +141,9 @@ SPECTACULAR_SETTINGS = {
         "EstadoCheckinEnum": "apps.sales.models.EstadoCheckin",
         "EstadoVueloEnum": "apps.flights.models.EstadoVuelo",
         "TipoTrayectoEnum": "apps.sales.models.TipoTrayecto",
+        "PaymentMethodKindEnum": "apps.wallets.models.PaymentMethod.Kind",
+        "WalletMovementKindEnum": "apps.wallets.models.MovimientoBilletera.Tipo",
+        "ConversationStatusEnum": "apps.communications.models.Conversation.Status",
     },
     "COMPONENT_SPLIT_REQUEST": True,
 }
@@ -156,7 +162,21 @@ LOGGING = {
 }
 
 # API oficial fija; presupuesto total sin reintentos, incluido DNS.
-PWNED_PASSWORDS_TIMEOUT_SECONDS = 3
 
 PASSWORD_RECOVERY_FRONTEND_URL = env("PASSWORD_RECOVERY_FRONTEND_URL", default="")
 AIRLINE_CODE_PREFIX = env("AIRLINE_CODE_PREFIX", default="XX")
+
+# Passwordless check-in frontend; fragment carries the traveler-scoped credential.
+GUEST_CHECKIN_FRONTEND_URL = env("GUEST_CHECKIN_FRONTEND_URL", default="")
+
+CANCELLATION_FRONTEND_URL = env("CANCELLATION_FRONTEND_URL", default="")
+
+PRIVATE_PROFILE_STORAGE = env("PRIVATE_PROFILE_STORAGE", default="filesystem")
+if PRIVATE_PROFILE_STORAGE not in {"filesystem", "postgresql"}:
+    from django.core.exceptions import ImproperlyConfigured
+
+    raise ImproperlyConfigured("PRIVATE_PROFILE_STORAGE must be filesystem or postgresql.")
+BOOTSTRAP_ROOT_ENABLED = env.bool("BOOTSTRAP_ROOT_ENABLED", default=False)
+BOOTSTRAP_ROOT_ID = env("BOOTSTRAP_ROOT_ID", default="")
+BOOTSTRAP_ROOT_EMAIL = env("BOOTSTRAP_ROOT_EMAIL", default="")
+BOOTSTRAP_ROOT_PASSWORD = env("BOOTSTRAP_ROOT_PASSWORD", default="")

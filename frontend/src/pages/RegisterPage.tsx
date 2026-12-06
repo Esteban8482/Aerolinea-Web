@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { CalendarDays } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { api, ApiError, toFormData } from '../api'
-import { MUNICIPIOS } from '../data/municipios'
+import LocationFields from '../components/LocationFields'
+import CatalogueSelect from '../components/CatalogueSelect'
 
 interface Policy {
   reference: string
@@ -22,8 +24,8 @@ export default function RegisterPage() {
     last_name: '',
     phone: '',
     birth_date: '',
-    birth_place: '',
-    billing_address: '',
+    birth_city_id: '',
+    document_type: '',
     gender: '',
     email: '',
     username: '',
@@ -163,9 +165,6 @@ export default function RegisterPage() {
       errors.first_name = ['Este campo es obligatorio.']
     if (!form.last_name.trim())
       errors.last_name = ['Este campo es obligatorio.']
-    if (!form.phone.trim())
-      errors.phone = ['Este campo es obligatorio.']
-
     // Validación de fecha de nacimiento
     if (!birthDateDisplay.trim()) {
       errors.birth_date = ['Este campo es obligatorio.']
@@ -178,10 +177,9 @@ export default function RegisterPage() {
       }
     }
 
-    if (!form.birth_place.trim())
-      errors.birth_place = ['Este campo es obligatorio.']
-    if (!form.billing_address.trim())
-      errors.billing_address = ['Este campo es obligatorio.']
+    if (!form.birth_city_id)
+      errors.birth_city_id = ['Este campo es obligatorio.']
+    if (!form.document_type) errors.document_type = ['Selecciona el tipo de documento.']
     if (!form.gender) errors.gender = ['Seleccione una opción.']
     if (!form.email.trim()) errors.email = ['Este campo es obligatorio.']
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email))
@@ -189,13 +187,11 @@ export default function RegisterPage() {
     if (!form.username.trim())
       errors.username = ['Este campo es obligatorio.']
 
-    // Validación de contraseña (mínimo 8 caracteres y al menos un número)
+    // Validación de contraseña (mínimo 12 caracteres, no exclusivamente numérica)
     if (!form.password) {
       errors.password = ['Este campo es obligatorio.']
-    } else if (form.password.length < 8) {
-      errors.password = ['La contraseña debe tener al menos 8 caracteres.']
-    } else if (!/\d/.test(form.password)) {
-      errors.password = ['La contraseña debe contener al menos un número.']
+    } else if (form.password.length < 12) {
+      errors.password = ['La contraseña debe tener al menos 12 caracteres.']
     }
 
     // Confirmación de contraseña
@@ -233,8 +229,8 @@ export default function RegisterPage() {
       document_number: form.document_number,
       phone: form.phone.trim(),
       birth_date: isoDate,
-      birth_place: form.birth_place,
-      billing_address: form.billing_address,
+      birth_city_id: form.birth_city_id,
+      document_type: form.document_type,
       gender: form.gender,
       password: form.password,
       accepts_data_policy: true,
@@ -320,11 +316,11 @@ export default function RegisterPage() {
 
   /* -------- render: formulario principal -------- */
   return (
-    <div className="page page--wide">
-      <div className="form-container">
-        <h1 className="form-title">Crear una cuenta nueva</h1>
+    <main className="registration-wrap">
+      <div>
+        <h1 className="form-title">Crea tu cuenta</h1>
         <p className="form-subtitle">
-          Complete los campos para registrarse en el sistema de tiquetes aéreos.
+          Organiza tus viajes y accede a los servicios de Alas.
         </p>
 
         {policyError && (
@@ -418,7 +414,7 @@ export default function RegisterPage() {
                     title="Abrir calendario interactivo"
                     aria-label="Abrir calendario interactivo"
                   >
-                    📅
+                    <CalendarDays aria-hidden="true" size={18} />
                   </button>
                   <input
                     ref={nativeDatePickerRef}
@@ -430,49 +426,17 @@ export default function RegisterPage() {
                   />
                 </div>
                 <span className="form-hint">
-                  Escriba Día/Mes/Año o pulse el calendario 📅.
+                  Escriba Día/Mes/Año o pulse el calendario.
                 </span>
                 {fieldError('birth_date')}
               </div>
 
-                            <div className="form-group">
-                <label className="form-label" htmlFor="reg-bplace">
-                  Ciudad de nacimiento
-                  <span className="form-label__required">*</span>
-                </label>
-                <select
-                  id="reg-bplace"
-                  className={`form-select ${fieldErrors.birth_place ? 'form-input--error' : ''}`}
-                  value={form.birth_place}
-                  onChange={(e) => update('birth_place', e.target.value)}
-                >
-                  <option value="">Seleccione su ciudad de nacimiento</option>
-                  {MUNICIPIOS.map((m) => (
-                    <option key={m} value={m}>
-                      {m}
-                    </option>
-                  ))}
-                </select>
-                {fieldError('birth_place')}
-              </div>
-
-              <div className="form-group">
-                <label className="form-label" htmlFor="reg-gender">
-                  Género<span className="form-label__required">*</span>
-                </label>
-                <select
-                  id="reg-gender"
-                  className={`form-select ${fieldErrors.gender ? 'form-input--error' : ''}`}
-                  value={form.gender}
-                  onChange={(e) => update('gender', e.target.value)}
-                >
-                  <option value="">Seleccione su género</option>
-                  <option value="MASCULINO">Masculino</option>
-                  <option value="FEMENINO">Femenino</option>
-                  <option value="OTRO">Otro</option>
-                </select>
-                {fieldError('gender')}
-              </div>
+              <LocationFields label="Lugar de nacimiento" onChange={value => update('birth_city_id', value)} />
+              {fieldError('birth_city_id')}
+              <CatalogueSelect category="document_type" label="Tipo de documento" value={form.document_type} onChange={value => update('document_type', value)} />
+              {fieldError('document_type')}
+              <CatalogueSelect category="gender" label="Género" value={form.gender} onChange={value => update('gender', value)} />
+              {fieldError('gender')}
             </div>
           </div>
 
@@ -482,8 +446,7 @@ export default function RegisterPage() {
             <div className="form-grid">
               <div className="form-group">
                 <label className="form-label" htmlFor="reg-phone">
-                  Teléfono
-                  <span className="form-label__required">*</span>
+                  Teléfono <span className="form-label__optional">(opcional)</span>
                 </label>
                 <input
                   id="reg-phone"
@@ -533,20 +496,6 @@ export default function RegisterPage() {
                 {fieldError('username')}
               </div>
 
-              <div className="form-group form-group--full">
-                <label className="form-label" htmlFor="reg-addr">
-                  Dirección de facturación
-                  <span className="form-label__required">*</span>
-                </label>
-                <input
-                  id="reg-addr"
-                  className={`form-input ${fieldErrors.billing_address ? 'form-input--error' : ''}`}
-                  value={form.billing_address}
-                  onChange={(e) => update('billing_address', e.target.value)}
-                  placeholder="Ej. Calle 100 # 15-20, Bogotá"
-                />
-                {fieldError('billing_address')}
-              </div>
             </div>
           </div>
 
@@ -579,7 +528,7 @@ export default function RegisterPage() {
                   </button>
                 </div>
                 <span className="form-hint">
-                  Mínimo 8 caracteres e incluir al menos un número.
+                  Mínimo 12 caracteres, no ser exclusivamente numérica, común ni similar a tus datos.
                 </span>
                 {fieldError('password')}
               </div>
@@ -686,6 +635,6 @@ export default function RegisterPage() {
           <Link to="/login">Iniciar sesión aquí</Link>
         </div>
       </div>
-    </div>
+    </main>
   )
 }

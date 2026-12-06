@@ -1,9 +1,12 @@
-
+from django.core.exceptions import ValidationError as DjangoValidationError
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from apps.flights.models import ClaseTiquete
 from apps.flights.serializers import SillaSerializer, VueloListSerializer
+from apps.reference.serializers import CatalogueCodeField
+from apps.users.serializers import StrictSerializer
+from apps.users.validators import clean_model_values, traveler_data
 
 from .models import (
     Compra,
@@ -15,21 +18,25 @@ from .models import (
 )
 
 
-class ViajeroInputSerializer(serializers.Serializer):
+class ViajeroInputSerializer(StrictSerializer):
     documento = serializers.CharField(max_length=30)
-    tipo_documento = serializers.CharField(max_length=20, default="CC", required=False)
+    tipo_documento = CatalogueCodeField(
+        "document_type", max_length=20, default="CC", required=False
+    )
     nombres = serializers.CharField(max_length=80)
     apellidos = serializers.CharField(max_length=80)
     fecha_nacimiento = serializers.DateField()
-    genero = serializers.CharField(max_length=20, default="OTRO", required=False)
-    telefono = serializers.CharField(max_length=30, default="", required=False, allow_blank=True)
-    correo = serializers.EmailField()
-    nombre_contacto = serializers.CharField(
-        max_length=100, required=False, allow_blank=True, default=""
-    )
-    telefono_contacto = serializers.CharField(
-        max_length=30, required=False, allow_blank=True, default=""
-    )
+    genero = CatalogueCodeField("gender", max_length=20, default="OTRO", required=False)
+    telefono = serializers.CharField(max_length=30)
+    correo = serializers.EmailField(max_length=254)
+    nombre_contacto = serializers.CharField(max_length=100)
+    telefono_contacto = serializers.CharField(max_length=30)
+
+    def validate(self, attrs):
+        try:
+            return clean_model_values(Viajero, traveler_data(attrs))
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError(exc.message_dict) from None
 
 
 class ViajeroSerializer(serializers.ModelSerializer):
@@ -50,11 +57,9 @@ class ViajeroSerializer(serializers.ModelSerializer):
         ]
 
 
-class CrearReservaSerializer(serializers.Serializer):
+class CrearReservaSerializer(StrictSerializer):
     vuelo_id = serializers.IntegerField(min_value=1)
-    clase = serializers.ChoiceField(
-        choices=ClaseTiquete.choices, default=ClaseTiquete.ECONOMICA
-    )
+    clase = serializers.ChoiceField(choices=ClaseTiquete.choices, default=ClaseTiquete.ECONOMICA)
     tipo_trayecto = serializers.ChoiceField(
         choices=TipoTrayecto.choices, default=TipoTrayecto.UNICO
     )
@@ -92,7 +97,8 @@ class ReservaDetailSerializer(serializers.ModelSerializer):
         return [ViajeroSerializer(rv.viajero).data for rv in rvs]
 
 
-class ComprarTiquetesSerializer(serializers.Serializer):
+class ComprarTiquetesSerializer(StrictSerializer):
+    accepted_total = serializers.DecimalField(max_digits=14, decimal_places=2, min_value=0)
     vuelo_id = serializers.IntegerField(min_value=1, required=False, allow_null=True)
     clase = serializers.ChoiceField(
         choices=ClaseTiquete.choices, default=ClaseTiquete.ECONOMICA, required=False
@@ -106,10 +112,31 @@ class ComprarTiquetesSerializer(serializers.Serializer):
 
     def validate(self, attrs):
         reserva_id = attrs.get("reserva_id")
+        if reserva_id:
+            forbidden = set(self.initial_data) & {
+                "vuelo_id",
+                "vuelo_regreso_id",
+                "clase",
+                "tipo_trayecto",
+                "viajeros",
+            }
+            if forbidden:
+                raise serializers.ValidationError(
+                    {field: "La conversión usa los datos de la reserva." for field in forbidden}
+                )
+            return {
+                key: value
+                for key, value in attrs.items()
+                if key in {"reserva_id", "accepted_total"}
+            }
         viajeros = attrs.get("viajeros")
         vuelo_id = attrs.get("vuelo_id")
 
         if not reserva_id:
+            if "clase" not in self.initial_data:
+                raise serializers.ValidationError(
+                    {"clase": "Selecciona la clase para la compra directa."}
+                )
             if not vuelo_id:
                 raise serializers.ValidationError(
                     "Debes indicar un vuelo_id si no proporcionas una reserva_id."
@@ -122,6 +149,8 @@ class ComprarTiquetesSerializer(serializers.Serializer):
 
 
 class TiqueteSerializer(serializers.ModelSerializer):
+    purchase_id = serializers.IntegerField(source="compra_id", read_only=True)
+    locator = serializers.CharField(source="compra.localizador", read_only=True)
     vuelo = VueloListSerializer(read_only=True)
     viajero = ViajeroSerializer(read_only=True)
     silla = SillaSerializer(read_only=True)
@@ -131,6 +160,8 @@ class TiqueteSerializer(serializers.ModelSerializer):
         fields = [
             "id",
             "codigo_tiquete",
+            "purchase_id",
+            "locator",
             "vuelo",
             "viajero",
             "silla",
@@ -144,6 +175,12 @@ class TiqueteSerializer(serializers.ModelSerializer):
 
 
 class CompraDetailSerializer(serializers.ModelSerializer):
+    pending_resolutions = serializers.SerializerMethodField()
+
+    def get_pending_resolutions(self, obj) -> list[int]:
+        return list(obj.cancellations.filter(status="PENDING").values_list("pk", flat=True))
+
+    currency = serializers.CharField(default="COP", read_only=True)
     tiquetes = TiqueteSerializer(many=True, read_only=True)
 
     class Meta:
@@ -151,7 +188,10 @@ class CompraDetailSerializer(serializers.ModelSerializer):
         fields = [
             "id",
             "localizador",
+            "disrupted",
+            "pending_resolutions",
             "valor_pagado",
+            "currency",
             "tipo_trayecto",
             "estado",
             "fecha_compra",

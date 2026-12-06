@@ -1,0 +1,71 @@
+{
+  "report": [
+    {
+      "scenario": "A",
+      "result": "pass",
+      "evidence": "Real IDs and all criteria; already-mounted search hydration."
+    },
+    {
+      "scenario": "B",
+      "result": "pass",
+      "evidence": "Progressive round trip and corrections; second hydration on same page."
+    },
+    {
+      "scenario": "C",
+      "result": "pass"
+    },
+    {
+      "scenario": "D",
+      "result": "pass"
+    },
+    {
+      "scenario": "E",
+      "result": "pass"
+    },
+    {
+      "scenario": "F",
+      "result": "pass"
+    },
+    {
+      "scenario": "H-visitor",
+      "result": "pass"
+    },
+    {
+      "scenario": "J",
+      "result": "pass",
+      "evidence": "1440/768/390; overflow, Escape, focus restoration, Enter, reset, scrolling and same-page navigation."
+    },
+    {
+      "scenario": "I",
+      "result": "pass",
+      "evidence": "503 fallback leaves conventional search usable."
+    },
+    {
+      "scenario": "concurrent-submit",
+      "result": "pass",
+      "evidence": "Disabled input and one request for rapid repeated Enter."
+    },
+    {
+      "scenario": "I-malformed",
+      "result": "pass"
+    },
+    {
+      "scenario": "I-rate-limit",
+      "result": "pass"
+    },
+    {
+      "scenario": "G",
+      "result": "pass"
+    },
+    {
+      "scenario": "H-customer",
+      "result": "pass"
+    },
+    {
+      "scenario": "role-transition",
+      "result": "pass",
+      "evidence": "Logout clears messages; administrator widget excluded."
+    }
+  ],
+  "pageErrors": []
+}
