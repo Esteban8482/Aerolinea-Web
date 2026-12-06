@@ -6,7 +6,8 @@ from threading import Event
 
 from django.core.management import call_command
 from django.core.management.base import BaseCommand, CommandError
-from django.db import close_old_connections
+from django.db import close_old_connections, connection
+from django.db.migrations.executor import MigrationExecutor
 
 TASKS = (
     "liberar_reservas_vencidas",
@@ -30,6 +31,28 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         if options["interval"] < 5:
             raise CommandError("El intervalo mínimo es cinco segundos.")
+        # Use a dedicated connection: processors close/reopen their own connections.
+        guard = connection.copy(alias="task_guard")
+        guard.ensure_connection()
+        try:
+            with guard.cursor() as cursor:
+                cursor.execute("SELECT pg_try_advisory_lock_shared(684274251)")
+                initialized = cursor.fetchone()[0]
+                if not initialized:
+                    raise CommandError("Database initialization in progress; retry later.")
+                cursor.execute("SELECT pg_try_advisory_lock(684274252)")
+                acquired = cursor.fetchone()[0]
+            if not acquired:
+                self.stdout.write("Another task scheduler is active; skipped.")
+                return
+            executor = MigrationExecutor(connection)
+            if executor.migration_plan(executor.loader.graph.leaf_nodes()):
+                raise CommandError("Database migrations pending; initialize web service first.")
+            return self.run_tasks(options)
+        finally:
+            guard.close()
+
+    def run_tasks(self, options):
         stop = Event()
         previous = {}
         if not options["once"]:

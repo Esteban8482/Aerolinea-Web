@@ -66,6 +66,11 @@ def production_env():
         "DJANGO_ALLOWED_HOSTS": "api.example.invalid",
         "DJANGO_CSRF_TRUSTED_ORIGINS": "https://api.example.invalid",
         "DJANGO_SECURE_HSTS_SECONDS": "3600",
+        "EMAIL_BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+        "EMAIL_VERIFICATION_FRONTEND_URL": "https://web.example.invalid/verificar",
+        "PASSWORD_RECOVERY_FRONTEND_URL": "https://web.example.invalid/restablecer",
+        "GUEST_CHECKIN_FRONTEND_URL": "https://web.example.invalid/check-in",
+        "CANCELLATION_FRONTEND_URL": "https://web.example.invalid/cancelaciones",
         "EMAIL_HOST": "smtp.example.invalid",
         "EMAIL_PORT": "587",
         "EMAIL_HOST_USER": "test",
@@ -163,6 +168,8 @@ def test_development_empty_mail_environment_uses_local_backend():
     env = {
         **os.environ,
         "DJANGO_SETTINGS_MODULE": "config.settings.development",
+        "DATABASE_URL": "postgresql://synthetic:synthetic@127.0.0.1/test_config",
+        "DJANGO_SECRET_KEY": "synthetic-development-key",
         "EMAIL_BACKEND": "",
         "DEFAULT_FROM_EMAIL": "",
     }

@@ -187,7 +187,8 @@ def test_create_rejects_fields_outside_allowlist(root_client, data, field):
 def test_invalid_inputs_never_create_partial_accounts(root_client, value):
     response = root_client.post(URL, value, format="json")
     assert response.status_code == 400
-    assert User.objects.count() == Wallet.objects.count() == 1
+    assert User.objects.count() == 1
+    assert Wallet.objects.count() == 0
     assert not AdministratorNotification.objects.exists()
 
 
@@ -237,7 +238,8 @@ def test_creation_rolls_back_every_business_record(root, root_client, data, stag
     ):
         response = root_client.post(URL, data, format="json")
     assert response.status_code == 500 and response.json()["code"] == "internal_error"
-    assert User.objects.count() == Wallet.objects.count() == 1
+    assert User.objects.count() == 1
+    assert Wallet.objects.count() == 0
     assert (
         not AdministratorNotification.objects.exists() and not AdministrationEvent.objects.exists()
     )
@@ -438,7 +440,8 @@ def test_concurrent_creation_with_same_email_has_one_account_wallet_and_notifica
     with ThreadPoolExecutor(max_workers=2) as pool:
         futures = [pool.submit(independently, run) for _ in range(2)]
         assert sorted(f.result(timeout=30) for f in futures) == [201, 409]
-    assert User.objects.count() == Wallet.objects.count() == 2
+    assert User.objects.count() == 2
+    assert Wallet.objects.count() == 1
     assert AdministratorNotification.objects.count() == 1
     assert AdministrationEvent.objects.filter(kind="administrator_created").count() == 1
 

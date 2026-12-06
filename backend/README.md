@@ -1,3 +1,5 @@
+Production deployment: [Render and Brevo guide](../docs/deployment/RENDER_BREVO.md).
+
 # Cumulative backend delivery — Iterations 01–03
 
 Read [the consolidated delivery report](../docs/backend/consolidacion-iteraciones-01-03.md)
@@ -117,7 +119,7 @@ docker compose exec backend python manage.py create_root --root-id root
 ```
 
 Solicita la contraseña dos veces; no existe una contraseña predeterminada. Admite
-`--email` opcional. Crea root y billetera en una transacción, valida la contraseña y es
+`--email` opcional. Crea ROOT sin billetera comercial, valida la contraseña y es
 idempotente incluso ante dos ejecuciones simultáneas. Una repetición conserva las
 credenciales existentes. No se creó ninguna cuenta real durante la revisión.
 `createsuperuser` y Django Admin no son los flujos de administración del negocio.
@@ -145,7 +147,7 @@ docker compose stop
 | `DB_CONN_MAX_AGE` | Reutilización de conexiones en producción; desarrollo/pruebas usan 0. |
 | `DJANGO_SECURE_HSTS_SECONDS` | Obligatoria y positiva en producción. |
 | `DJANGO_TRUST_PROXY` | `false` por defecto; habilitar solo detrás de un proxy que reemplace las cabeceras recibidas. |
-| `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` | SMTP obligatorio en producción. |
+| `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` | SMTP solo si se selecciona explícitamente; Brevo usa HTTPS. |
 | `EMAIL_USE_TLS`, `EMAIL_USE_SSL`, `DEFAULT_FROM_EMAIL` | SMTP: exactamente uno de TLS/SSL; remitente explícito. |
 | `EMAIL_VERIFICATION_FRONTEND_URL` | HU-007: pantalla de verificación, sin query ni fragmento; HTTPS fuera de DEBUG. Vacía mientras no se configure; necesaria para procesar correo. |
 | `PASSWORD_RECOVERY_FRONTEND_URL` | HU-008: pantalla de restablecimiento, sin query/fragmento; HTTPS fuera de DEBUG. Necesaria para procesar correo de recuperación. |
@@ -153,7 +155,7 @@ docker compose stop
 | `REGISTRATION_POLICY_APPROVED`, `REGISTRATION_POLICY_IS_TEST` | Producción exige aprobación real y documento no sintético; pendiente documental. |
 | `PRIVATE_MEDIA_ROOT` | Almacenamiento privado de imágenes; Compose monta su volumen, sin URL pública. |
 | `REGISTRATION_TRUSTED_PROXIES` | Peers autorizados para X-Real-IP, compartidos por los controles de origen de HU-007/HU-008/HU-009; vacía por defecto. |
-| `WEB_CONCURRENCY` | Procesos Gunicorn; 2 por defecto, ajustar con mediciones al desplegar. |
+| `WEB_CONCURRENCY` | Procesos Gunicorn; 1 por defecto, ajustar con mediciones al desplegar. |
 
 Desarrollo lee `.env` de la raíz, sin sustituir variables ya exportadas; fuerza correo de
 consola. Pruebas **no leen `.env`**, usan correo en memoria y mantienen Argon2. Producción

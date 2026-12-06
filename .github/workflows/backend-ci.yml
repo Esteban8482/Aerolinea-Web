@@ -31,6 +31,9 @@ jobs:
     env:
       DJANGO_SETTINGS_MODULE: config.settings.test
       TEST_DATABASE_URL: postgresql://aerolinea:ci-only-password@localhost:5432/test_aerolinea
+      EMAIL_VERIFICATION_FRONTEND_URL: https://web.example.invalid/verificar
+      PASSWORD_RECOVERY_FRONTEND_URL: https://web.example.invalid/restablecer
+      GUEST_CHECKIN_FRONTEND_URL: https://web.example.invalid/check-in
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -56,6 +59,11 @@ jobs:
           python manage.py makemigrations --check --dry-run
       - name: Run tests
         run: pytest --cov --cov-report=term-missing --cov-fail-under=70
+      - name: Verify deployment configuration and initialization
+        run: |
+          python manage.py initialize_runtime
+          python manage.py initialize_runtime
+          python manage.py run_background_tasks --once
       - name: Validate OpenAPI
         run: python manage.py spectacular --validate --fail-on-warn --file /tmp/schema.yaml
 
@@ -74,3 +82,30 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
       - run: npm run build
+
+  production-image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17.11
+        env:
+          POSTGRES_DB: test_aerolinea
+          POSTGRES_USER: aerolinea
+          POSTGRES_PASSWORD: ci-only-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U aerolinea -d test_aerolinea"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build production image
+        run: docker build --target production -t alas-production ./backend
+      - name: Start production image and verify repeat initialization and tasks
+        run: python3 backend/scripts/production_smoke.py
+      - name: Validate Compose configuration
+        env:
+          DJANGO_SECRET_KEY: synthetic-ci-key-not-used-for-deployment
+          POSTGRES_PASSWORD: synthetic-ci-db-password
+        run: docker compose --env-file .env.example config --quiet

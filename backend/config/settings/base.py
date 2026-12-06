@@ -23,6 +23,7 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    "config.cache.PrivateApiCacheMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "apps.users.session_middleware.ApiSessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -167,3 +168,13 @@ AIRLINE_CODE_PREFIX = env("AIRLINE_CODE_PREFIX", default="XX")
 GUEST_CHECKIN_FRONTEND_URL = env("GUEST_CHECKIN_FRONTEND_URL", default="")
 
 CANCELLATION_FRONTEND_URL = env("CANCELLATION_FRONTEND_URL", default="")
+
+PRIVATE_PROFILE_STORAGE = env("PRIVATE_PROFILE_STORAGE", default="filesystem")
+if PRIVATE_PROFILE_STORAGE not in {"filesystem", "postgresql"}:
+    from django.core.exceptions import ImproperlyConfigured
+
+    raise ImproperlyConfigured("PRIVATE_PROFILE_STORAGE must be filesystem or postgresql.")
+BOOTSTRAP_ROOT_ENABLED = env.bool("BOOTSTRAP_ROOT_ENABLED", default=False)
+BOOTSTRAP_ROOT_ID = env("BOOTSTRAP_ROOT_ID", default="")
+BOOTSTRAP_ROOT_EMAIL = env("BOOTSTRAP_ROOT_EMAIL", default="")
+BOOTSTRAP_ROOT_PASSWORD = env("BOOTSTRAP_ROOT_PASSWORD", default="")

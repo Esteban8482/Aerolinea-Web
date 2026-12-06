@@ -11,6 +11,7 @@ from django.utils import timezone
 from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
 
 from apps.flights.models import Vuelo
+from config.email_backends.retry import provider_retry_delay
 
 from .models import Conversation, Message, MessageReplyNotification
 
@@ -62,7 +63,9 @@ def create_conversation(*, actor, asunto: str, contenido: str, vuelo_id: int | N
 @transaction.atomic
 def get_conversation_detail(*, actor, conversation_id: int) -> Conversation:
     messaging_actor_required(actor)
-    qs = Conversation.objects.select_related("usuario", "vuelo__ruta__origen", "vuelo__ruta__destino")
+    qs = Conversation.objects.select_related(
+        "usuario", "vuelo__ruta__origen", "vuelo__ruta__destino"
+    )
     if actor.role == "CLIENTE":
         qs = qs.filter(usuario=actor)
 
@@ -154,11 +157,12 @@ def process_message_notifications(*, batch_size: int = 100):
             job.save(update_fields=["lease_id", "lease_until", "attempts"])
 
         conv = job.mensaje.conversacion
+        retry_delay = 0
         try:
             result = send_mail(
                 f"Nueva respuesta de soporte: {conv.asunto}",
                 (
-                    f"Un administrador de Alas respondió tu conversación \"{conv.asunto}\":\n\n"
+                    f'Un administrador de Alas respondió tu conversación "{conv.asunto}":\n\n'
                     f"{job.mensaje.contenido}\n\n"
                     "Ingresa a la sección de Mensajes en tu cuenta para consultar el hilo completo."
                 ),
@@ -167,7 +171,8 @@ def process_message_notifications(*, batch_size: int = 100):
                 fail_silently=False,
             )
             delivered = result == 1
-        except Exception:
+        except Exception as error:
+            retry_delay = provider_retry_delay(error)
             delivered = False
 
         with transaction.atomic():
@@ -180,7 +185,9 @@ def process_message_notifications(*, batch_size: int = 100):
                 current.sent_at = timezone.now()
             else:
                 delay = min(600, 30 * 2 ** min(current.attempts - 1, 4))
-                current.next_attempt_at = timezone.now() + timedelta(seconds=delay)
+                current.next_attempt_at = timezone.now() + timedelta(
+                    seconds=max(delay, retry_delay)
+                )
             current.save(
                 update_fields=[
                     "lease_until",

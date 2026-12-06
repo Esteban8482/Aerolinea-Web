@@ -33,7 +33,6 @@ def provision_root(*, root_id, password, email=None):
     try:
         with transaction.atomic():
             root = User.objects.create_root(root_id=root_id, password=password, email=email)
-            Wallet.objects.create(user=root)
             return root, True
     except (IntegrityError, ValidationError):
         # La restricción de la cuenta inicial resuelve dos bootstrap simultáneos.

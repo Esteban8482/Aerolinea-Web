@@ -15,6 +15,8 @@ from django.utils import timezone
 from django.utils.crypto import salted_hmac
 from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
 
+from config.email_backends.retry import provider_retry_delay
+
 from .models import MovimientoBilletera, PaymentMethod, Wallet, WithdrawalChallenge
 from .services import InsufficientBalance, depositar, retirar
 
@@ -346,6 +348,7 @@ def process_withdrawal_emails(*, batch_size: int = 100):
 
         otp = withdrawal_otp_code(job)
         masked = f"**** {job.payment_method.ultimos_cuatro}"
+        retry_delay = 0
         try:
             result = send_mail(
                 "Código de verificación para retiro de billetera",
@@ -360,7 +363,8 @@ def process_withdrawal_emails(*, batch_size: int = 100):
                 fail_silently=False,
             )
             delivered = result == 1
-        except Exception:
+        except Exception as error:
+            retry_delay = provider_retry_delay(error)
             delivered = False
 
         with transaction.atomic():
@@ -373,7 +377,9 @@ def process_withdrawal_emails(*, batch_size: int = 100):
                 current.sent_at = timezone.now()
             else:
                 delay = min(600, 30 * 2 ** min(current.mail_attempts - 1, 4))
-                current.next_attempt_at = timezone.now() + timedelta(seconds=delay)
+                current.next_attempt_at = timezone.now() + timedelta(
+                    seconds=max(delay, retry_delay)
+                )
             current.save(
                 update_fields=[
                     "lease_until",

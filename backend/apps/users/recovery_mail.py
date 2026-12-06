@@ -10,6 +10,8 @@ from django.db import transaction
 from django.db.models import F, Q
 from django.utils import timezone
 
+from config.email_backends.retry import provider_retry_delay
+
 from .auth_services import audit, password_fingerprint, recovery_token
 from .mail import validate_frontend_url
 from .models import AuthenticationEvent, PasswordRecovery
@@ -53,6 +55,7 @@ def process_recovery_emails(*, batch_size=100):
             job.attempts += 1
             job.save(update_fields=["lease_id", "lease_until", "attempts"])
         link = target + "#" + urlencode({"token": recovery_token(job)})
+        retry_delay = 0
         try:
             delivered = (
                 send_mail(
@@ -66,7 +69,8 @@ def process_recovery_emails(*, batch_size=100):
                 )
                 == 1
             )
-        except Exception:
+        except Exception as error:
+            retry_delay = provider_retry_delay(error)
             delivered = False
         with transaction.atomic():
             current = PasswordRecovery.objects.select_for_update().get(pk=job.pk)
@@ -78,7 +82,7 @@ def process_recovery_emails(*, batch_size=100):
                 current.sent_at = timezone.now()
             else:
                 current.next_attempt_at = timezone.now() + timedelta(
-                    seconds=min(3600, 60 * 2 ** min(current.attempts - 1, 6))
+                    seconds=max(retry_delay, min(3600, 60 * 2 ** min(current.attempts - 1, 6)))
                 )
             current.save(
                 update_fields=[

@@ -1,6 +1,5 @@
 from datetime import date
 from decimal import Decimal
-from unittest.mock import patch
 
 import pytest
 from asgiref.sync import async_to_sync
@@ -40,7 +39,7 @@ def test_root_uses_explicit_id_without_profile_or_email():
     assert root.email is None
     assert root.username == ""
     assert not root.is_staff and not root.is_superuser
-    assert root.wallet.balance == Decimal("0.00")
+    assert not Wallet.objects.filter(user=root).exists()
     assert root.password.startswith("argon2$argon2id$")
     assert root.password != PASSWORD
     assert str(root) == f"ROOT:{root.pk}"
@@ -160,23 +159,27 @@ def test_create_root_command_is_interactive_and_idempotent(monkeypatch, capsys):
         create_root_command, "getpass", lambda prompt: pytest.fail("No debe pedir clave")
     )
     call_command("create_root", root_id="another-id")
-    assert User.objects.count() == Wallet.objects.count() == 1
+    assert User.objects.count() == 1
+    assert Wallet.objects.count() == 0
     output = capsys.readouterr().out
     assert "Ya existe" in output
     assert PASSWORD not in output
 
 
 @pytest.mark.django_db
-def test_root_and_wallet_creation_roll_back_together():
-    with patch("apps.users.services.Wallet.objects.create", side_effect=IntegrityError("injected")):
-        with pytest.raises(IntegrityError):
-            provision_root(root_id="root-01", password=PASSWORD)
-    assert User.objects.count() == Wallet.objects.count() == 0
+def test_root_bootstrap_never_creates_commercial_wallet():
+    root, _ = provision_root(root_id="root-01", password=PASSWORD)
+    assert not Wallet.objects.filter(user=root).exists()
+    original_password = root.password
+    same, created = provision_root(root_id="other", password="ignored")
+    assert not created and same.pk == root.pk
+    assert same.password == original_password
 
 
 @pytest.mark.django_db
-def test_wallet_rejects_duplicates_and_negative_balance():
-    root, _ = provision_root(root_id="root-01", password=PASSWORD)
+def test_wallet_rejects_duplicates_and_negative_balance(profile):
+    root = User.objects.create_user(email="wallet@example.com", password=PASSWORD, **profile)
+    Wallet.objects.create(user=root)
     with pytest.raises(IntegrityError), transaction.atomic():
         Wallet.objects.create(user=root)
     with pytest.raises(IntegrityError), transaction.atomic():
@@ -212,7 +215,8 @@ def test_concurrent_root_bootstrap_creates_one_account_and_wallet(monkeypatch):
         results = [future.result(timeout=20) for future in futures]
     assert len({pk for pk, _ in results}) == 1
     assert sum(created for _, created in results) == 1
-    assert User.objects.count() == Wallet.objects.count() == 1
+    assert User.objects.count() == 1
+    assert Wallet.objects.count() == 0
 
 
 @pytest.mark.django_db

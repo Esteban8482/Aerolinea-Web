@@ -166,9 +166,7 @@ class User(AbstractUser):
             self.birth_place,
             self.gender,
         )
-        return all(
-            bool(val and (not isinstance(val, str) or val.strip())) for val in required
-        )
+        return all(bool(val and (not isinstance(val, str) or val.strip())) for val in required)
 
 
 class RegistrationConsent(models.Model):
@@ -337,3 +335,10 @@ class AdministrationEvent(models.Model):
     action = models.CharField(max_length=30, choices=Action.choices)
     origin_key = models.CharField(max_length=64, blank=True)
     created_at = models.DateTimeField(default=timezone.now)
+
+
+class PrivateProfileImage(models.Model):
+    """Small, private profile images only; never exposed by a public media URL."""
+
+    name = models.CharField(max_length=255, unique=True)
+    content = models.BinaryField()

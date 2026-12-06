@@ -17,7 +17,10 @@ export class ApiError extends Error {
 
 async function parse(response: Response) {
   const text = await response.text()
-  const body = text ? JSON.parse(text) : {}
+  let body
+  try { body = text ? JSON.parse(text) : {} } catch {
+    throw new ApiError(response.status, { message: 'El servidor no devolvió una respuesta válida.' })
+  }
   if (!response.ok) throw new ApiError(response.status, body)
   return body
 }

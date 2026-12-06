@@ -20,3 +20,42 @@ def database(env, variable="DATABASE_URL"):
     config["CONN_MAX_AGE"] = 0
     config["CONN_HEALTH_CHECKS"] = True
     return config
+
+
+def public_https_url(value, *, origin=False):
+    import ipaddress
+    from urllib.parse import urlsplit
+
+    parts = urlsplit(value)
+    host = parts.hostname or ""
+    invalid = (
+        parts.scheme != "https"
+        or not host
+        or parts.username
+        or parts.password
+        or parts.query
+        or parts.fragment
+        or "*" in host
+        or host == "localhost"
+        or "." not in host
+        or host.endswith((".localhost", ".local", ".internal"))
+        or (origin and parts.path not in ("", "/"))
+    )
+    try:
+        invalid = invalid or not ipaddress.ip_address(host).is_global
+    except ValueError:
+        pass
+    if invalid:
+        raise ImproperlyConfigured("Configure explicit public HTTPS frontend URLs and origins.")
+
+
+def production_host(value):
+    import re
+    from urllib.parse import urlsplit
+
+    if not re.fullmatch(r"[A-Za-z0-9.-]+", value) or value.startswith("."):
+        raise ImproperlyConfigured(
+            "Configure explicit production hostnames without URL or wildcard."
+        )
+    public_https_url("https://" + value, origin=True)
+    return urlsplit("https://" + value).hostname
