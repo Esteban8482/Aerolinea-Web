@@ -162,7 +162,7 @@ function Hu007Register() {
       title="Registro de cliente"
       subtitle={
         policy
-          ? `Política vigente: ${policy.reference} · ${policy.version}${policy.is_test_document ? ' (documento de prueba)' : ''}`
+          ? `Política vigente: ${policy.reference} · ${policy.version}`
           : 'Consultando política vigente…'
       }
     >

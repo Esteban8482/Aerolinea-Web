@@ -4,7 +4,7 @@ from rest_framework.exceptions import APIException
 class RegistrationUnavailable(APIException):
     status_code = 503
     default_code = "registration_unavailable"
-    default_detail = "El registro no está disponible con la configuración actual."
+    default_detail = "El registro no está disponible en este momento. Intenta más tarde."
 
 
 class EmailAlreadyRegistered(APIException):

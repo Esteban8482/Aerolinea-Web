@@ -586,7 +586,7 @@ ADMIN_PASSWORD_URL = "/api/v1/users/administrators/password/"
 
 @pytest.mark.django_db
 def test_create_administrator_accepts_phone(root_client, data):
-    payload = {**data, "email": "admin_phone@example.invalid", "phone": "+57 300 1234567"}
+    payload = {**data, "email": "admin_phone@example.invalid", "phone": "3001234567"}
     response = root_client.post(URL, payload, format="json")
     assert response.status_code == 201
     user = User.objects.get(email="admin_phone@example.invalid")

@@ -36,10 +36,10 @@ def passenger():
         apellidos="Prueba",
         fecha_nacimiento=date(1990, 1, 1),
         genero="F",
-        telefono="1234567",
+        telefono="3001234567",
         correo="ana@example.invalid",
         nombre_contacto="Contacto",
-        telefono_contacto="7654321",
+        telefono_contacto="3007654321",
     )
 
 

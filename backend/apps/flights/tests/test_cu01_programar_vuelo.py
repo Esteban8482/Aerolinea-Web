@@ -230,6 +230,11 @@ def test_consultar_catalogos_y_listar_vuelos(catalogo, admin_client, anon_client
     detalle = res_detalle.json()
     assert detalle["id"] == vuelo_id
     assert detalle["capacidad_total"] == 150
+    assert detalle["ruta"]["origen"]["nombre"] == "Bogotá"
+    assert detalle["ruta"]["destino"]["nombre"] == "Pereira"
+    assert isinstance(detalle["creado_por"], int)
+    assert detalle["cancelado_en"] is None
+    assert "origen" not in detalle and "destino" not in detalle
 
 
 @pytest.mark.django_db

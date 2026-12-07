@@ -47,10 +47,10 @@ def traveler(document="FINAL-001", birth="1990-01-01"):
         apellidos="D'Ávila-García",
         fecha_nacimiento=birth,
         genero="F",
-        telefono="+57 (300) 123-4567",
+        telefono="3001234567",
         correo="traveler.final@example.invalid",
         nombre_contacto="Ana María",
-        telefono_contacto="+1 202 555 0123",
+        telefono_contacto="2025550123",
     )
 
 
@@ -116,11 +116,11 @@ def test_admin_lifecycle_preserves_flight_and_revokes_access(catalogo, settings)
         data={
             "email": "lifecycle@example.invalid",
             "password": PASSWORD,
-            "phone": "+57 300 1234567",
+            "phone": "3001234567",
         },
         origin="127.0.0.1",
     )
-    assert admin.phone == "+57 300 1234567"
+    assert admin.phone == "3001234567"
     assert not Wallet.objects.filter(user=admin).exists()
     from apps.users.auth_services import recovery_token, request_recovery
     from apps.users.models import EmailVerification, PasswordRecovery
@@ -268,7 +268,7 @@ def test_calendar_and_unicode_semantics():
     with pytest.raises(DjangoError):
         birth_date("2008-02-29", minimum=18, on=date(2026, 2, 28))
     assert personal_name("María-José D'Ávila")
-    assert phone_number("+44 (20) 7946-0958")
+    assert phone_number("2079460958")
 
 
 @pytest.mark.django_db

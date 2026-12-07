@@ -60,14 +60,14 @@ GUIDANCE = {
     "wallet": (
         (
             "Consulta el saldo y los movimientos en tu billetera. Las operacio"
-            "nes de pago son simuladas."
+            "nes se registran en tu billetera."
         ),
         "wallet",
     ),
     "wallet_deposit": (
         (
-            "En Billetera registra un medio de pago de prueba y confirma el de"
-            "pósito simulado. No compartas datos financieros aquí."
+            "En Billetera registra un medio de pago y confirma el de"
+            "pósito. No compartas datos financieros aquí."
         ),
         "wallet",
     ),
@@ -80,8 +80,8 @@ GUIDANCE = {
     ),
     "payment_methods": (
         (
-            "Gestiona tus medios de pago de prueba desde Billetera. Los pagos "
-            "son simulados; no envíes números de tarjeta en el chat."
+            "Gestiona tus medios de pago desde Billetera. Los pagos "
+            "se registran en tu billetera; no envíes números de tarjeta en el chat."
         ),
         "wallet",
     ),

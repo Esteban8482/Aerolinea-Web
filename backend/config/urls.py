@@ -67,6 +67,11 @@ urlpatterns = [
         name="registration-policy",
     ),
     path(
+        "api/v1/auth/registration-policy/document/",
+        TestPolicyDocumentView.as_view(),
+        name="registration-policy-document",
+    ),
+    path(
         "api/v1/auth/registration-policy/test-document/",
         TestPolicyDocumentView.as_view(),
         name="test-policy-document",

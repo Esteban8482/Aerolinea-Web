@@ -42,13 +42,10 @@ def personal_name(value, *, optional=False):
 
 
 def phone_number(value, *, optional=False):
-    value = clean_text(value, optional=optional)
-    if not value and optional:
+    if value == "" and optional:
         return value
-    if not re.fullmatch(r"\+?[0-9() .-]+", value) or not 7 <= sum(c.isdigit() for c in value) <= 15:
-        raise ValidationError(
-            "Indica un teléfono válido con entre 7 y 15 dígitos y formato internacional opcional."
-        )
+    if not isinstance(value, str) or not re.fullmatch(r"[0-9]{10}", value):
+        raise ValidationError("El número de teléfono debe contener exactamente 10 dígitos.")
     return value
 
 

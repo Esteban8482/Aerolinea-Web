@@ -1,3 +1,5 @@
+import ResendVerification from '../components/ResendVerification'
+import { ageAt, validPhone, phoneMessage, validPersonalName, validPersonalDocument, normalizeDocument } from '../bookingValidation'
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
@@ -16,7 +18,7 @@ import CatalogueSelect from '../components/CatalogueSelect'
 import LocationFields from '../components/LocationFields'
 import WalletPanel from '../components/WalletPanel'
 import { Dialog } from '../components/UI'
-import { useConfirmedPurchase } from '../operations'
+import { OperationPendingError, useConfirmedPurchase } from '../operations'
 import type { HistoryOperation, PerfilUsuario, Silla, Tiquete } from '../types/flight'
 
 interface ProfilePageProps {
@@ -75,6 +77,9 @@ export default function ProfilePage({
     balance: string
     resolve: (accepted: boolean) => void
   } | null>(null)
+  const approvalResolver = useRef<((accepted: boolean) => void) | null>(null)
+  useEffect(() => () => { approvalResolver.current?.(false) }, [session.authenticated, session.role])
+
 
   const [cancelConfirmation, setCancelConfirmation] = useState<{
     kind: 'COMPRA' | 'RESERVA'
@@ -124,7 +129,9 @@ export default function ProfilePage({
     setChangingBirthPlace(!prof.birth_city_id && prof.role === 'ADMINISTRADOR')
   }, [])
 
+  const historyGeneration = useRef(0)
   const loadHistory = useCallback(async () => {
+    const generation = ++historyGeneration.current
     if (!(section === 'trips' && session.role === 'CLIENTE' && session.is_email_verified)) {
       setHistoryItems([])
       return
@@ -136,6 +143,7 @@ export default function ProfilePage({
     if (fechaHasta) params.set('fecha_hasta', fechaHasta)
     if (vueloFiltro.trim()) params.set('vuelo', vueloFiltro.trim())
     const items = await api.get(`/sales/history/?${params.toString()}`)
+    if (generation !== historyGeneration.current) return
     setHistoryItems(items)
   }, [
     section,
@@ -148,6 +156,15 @@ export default function ProfilePage({
     vueloFiltro,
   ])
 
+  useEffect(() => {
+    let active = true
+    void loadHistory().catch(error => {
+      if (!active) return
+      setNotification({ type: 'error', message: error instanceof ApiError ? error.message : 'No fue posible consultar el historial.' })
+    })
+    return () => { active = false; ++historyGeneration.current }
+  }, [loadHistory])
+
   const loadData = useCallback(async () => {
     if (!session.authenticated) return
     setLoading(true)
@@ -155,7 +172,6 @@ export default function ProfilePage({
       const profData: PerfilUsuario = await api.get('/auth/profile/')
       setProfile(profData)
       syncProfileForm(profData)
-      await loadHistory()
     } catch (error) {
       const message =
         error instanceof ApiError
@@ -165,7 +181,7 @@ export default function ProfilePage({
     } finally {
       setLoading(false)
     }
-  }, [session.authenticated, syncProfileForm, loadHistory])
+  }, [session.authenticated, syncProfileForm])
 
   useEffect(() => {
     loadData()
@@ -271,8 +287,12 @@ export default function ProfilePage({
 
   async function handleSaveProfile(e: FormEvent) {
     e.preventDefault()
-    setSavingProfile(true)
     setNotification(null)
+    if ([profileForm.first_name, profileForm.last_name].some(value => value && !validPersonalName(value))) { setNotification({ type: 'error', message: 'Indica nombres y apellidos válidos con letras y sin caracteres de control.' }); return }
+    if (profileForm.document_number && !validPersonalDocument(profileForm.document_number)) { setNotification({ type: 'error', message: 'Indica un documento alfanumérico válido.' }); return }
+    if (profileForm.phone && !validPhone(profileForm.phone)) { setNotification({ type: 'error', message: phoneMessage }); return }
+    if (profileForm.birth_date && (ageAt(profileForm.birth_date) < 18 || ageAt(profileForm.birth_date) > 120)) { setNotification({ type: 'error', message: 'Indica una edad entre 18 y 120 años.' }); return }
+    setSavingProfile(true)
     try {
       const payload: Record<string, string | boolean> = {
         phone: profileForm.phone,
@@ -283,7 +303,7 @@ export default function ProfilePage({
       if (profileForm.last_name.trim()) payload.last_name = profileForm.last_name.trim()
       if (profileForm.document_type) payload.document_type = profileForm.document_type
       if (profileForm.document_number.trim())
-        payload.document_number = profileForm.document_number.trim()
+        payload.document_number = normalizeDocument(profileForm.document_number)
       if (profileForm.birth_date) payload.birth_date = profileForm.birth_date
       if (profileForm.gender) payload.gender = profileForm.gender
       if (changingBirthPlace && profileForm.birth_city_id) {
@@ -333,6 +353,7 @@ export default function ProfilePage({
       }
       setCancelConfirmation(null)
       await loadData()
+      await loadHistory()
     } catch (err) {
       const msg = err instanceof ApiError ? err.message : 'No se pudo completar la cancelación.'
       setNotification({ type: 'error', message: msg })
@@ -341,7 +362,10 @@ export default function ProfilePage({
     }
   }
 
+  const conversionLock = useRef(false)
   async function handlePayReservation(reservaId: number) {
+    if (conversionLock.current) return
+    conversionLock.current = true
     setNotification(null)
     try {
       const res = await purchase(
@@ -349,6 +373,7 @@ export default function ProfilePage({
         { reserva_id: reservaId },
         (info) =>
           new Promise<boolean>((resolve) => {
+            approvalResolver.current = resolve
             setPurchaseApproval({ ...info, resolve })
           })
       )
@@ -358,10 +383,11 @@ export default function ProfilePage({
         message: `¡Compra confirmada! Código localizador: ${res.localizador}`,
       })
       await loadData()
+      await loadHistory()
     } catch (err) {
-      const msg = err instanceof ApiError ? err.message : 'No se pudo procesar el pago de la reserva.'
+      const msg = err instanceof ApiError || err instanceof OperationPendingError ? err.message : 'No se pudo procesar el pago de la reserva.'
       setNotification({ type: 'error', message: msg })
-    }
+    } finally { conversionLock.current = false }
   }
 
   async function handleDownloadBoardingPass(ticketId: number) {
@@ -418,6 +444,7 @@ export default function ProfilePage({
       })
       setSelectedTicket(null)
       await loadData()
+      await loadHistory()
     } catch (err) {
       const msg = err instanceof ApiError ? err.message : 'No se pudo cambiar la silla.'
       setNotification({ type: 'error', message: msg })
@@ -622,6 +649,7 @@ export default function ProfilePage({
                   {profile.email || 'Cuenta inicial ROOT'} · Rol: <strong>{profile.role}</strong>
                 </p>
               </div>
+              {profile.role === 'CLIENTE' && !profile.is_email_verified && <ResendVerification email={profile.email} />}
               {profile.is_email_verified && <span className="tag tag--success">Correo verificado</span>}
               {profile.role !== 'ROOT' && (
                 <button
@@ -796,9 +824,10 @@ export default function ProfilePage({
                     </label>
                     <input
                       id="prof-phone"
+                      type="tel" inputMode="numeric" maxLength={10} pattern="[0-9]{10}"
                       className="form-input"
                       value={profileForm.phone}
-                      onChange={(e) => setProfileForm({ ...profileForm, phone: e.target.value })}
+                      onChange={(e) => setProfileForm({ ...profileForm, phone: e.target.value.replace(/[^0-9]/g, '').slice(0, 10) })}
                     />
                   </div>
                 </div>

@@ -30,9 +30,9 @@ def traveler(number, child=False):
         fecha_nacimiento=date.today().replace(year=date.today().year - (10 if child else 30)),
         genero="F",
         correo=f"traveler{number}@example.invalid",
-        telefono="1234567",
+        telefono="3001234567",
         nombre_contacto="Contacto",
-        telefono_contacto="7654321",
+        telefono_contacto="3007654321",
     )
 
 

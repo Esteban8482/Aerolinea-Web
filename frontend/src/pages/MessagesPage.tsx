@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { MessageSquare, Plus, RefreshCw, Send } from 'lucide-react'
 import { api, ApiError } from '../api'
@@ -42,6 +42,10 @@ interface MessagesPageProps {
 }
 
 export default function MessagesPage({ session }: MessagesPageProps) {
+  const listGeneration = useRef(0)
+  const detailGeneration = useRef(0)
+  const selectedRef = useRef<number | null>(null)
+  const [detailLoading, setDetailLoading] = useState(false)
   const [threads, setThreads] = useState<ThreadSummary[]>([])
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const [activeThread, setActiveThread] = useState<ThreadDetail | null>(null)
@@ -58,43 +62,56 @@ export default function MessagesPage({ session }: MessagesPageProps) {
 
   const loadThreads = useCallback(async () => {
     if (!session.authenticated || session.role === 'ROOT') return
+    const current = ++listGeneration.current
     setLoading(true)
     setError('')
     try {
       const qs = estadoFiltro ? `?estado=${estadoFiltro}` : ''
       const data: ThreadSummary[] = await api.get(`/communications/conversations/${qs}`)
+      if (current !== listGeneration.current) return
       setThreads(data)
-      if (data.length > 0 && selectedId === null) {
-        setSelectedId(data[0].id)
-      }
+      setSelectedId(previous => data.some(item => item.id === previous) ? previous : data[0]?.id ?? null)
     } catch (err) {
+      if (current !== listGeneration.current) return
       setError(err instanceof ApiError ? err.message : 'No fue posible cargar tus conversaciones.')
     } finally {
-      setLoading(false)
+      if (current === listGeneration.current) setLoading(false)
     }
-  }, [session.authenticated, session.role, estadoFiltro, selectedId])
+  }, [session.authenticated, session.role, estadoFiltro])
 
   const loadThreadDetail = useCallback(async (id: number) => {
+    const current = ++detailGeneration.current
+    setActiveThread(null)
+    setDetailLoading(true)
     setError('')
     try {
       const detail: ThreadDetail = await api.get(`/communications/conversations/${id}/`)
+      if (current !== detailGeneration.current || selectedRef.current !== id) return
       setActiveThread(detail)
       setThreads((prev) =>
         prev.map((item) => (item.id === id ? { ...item, mensajes_sin_leer: 0 } : item))
       )
     } catch (err) {
+      if (current !== detailGeneration.current) return
       setError(err instanceof ApiError ? err.message : 'No se pudo abrir el hilo seleccionado.')
+    } finally {
+      if (current === detailGeneration.current) setDetailLoading(false)
     }
   }, [])
 
   useEffect(() => {
-    loadThreads()
+    void loadThreads()
+    return () => { ++listGeneration.current }
   }, [loadThreads])
 
   useEffect(() => {
+    selectedRef.current = selectedId
+    setActiveThread(null)
+    setReplyText('')
     if (selectedId !== null && !creating) {
-      loadThreadDetail(selectedId)
+      void loadThreadDetail(selectedId)
     }
+    return () => { ++detailGeneration.current }
   }, [selectedId, creating, loadThreadDetail])
 
   async function handleCreateThread(e: FormEvent) {
@@ -124,18 +141,22 @@ export default function MessagesPage({ session }: MessagesPageProps) {
 
   async function handleSendReply(e: FormEvent) {
     e.preventDefault()
-    if (!activeThread || !replyText.trim()) return
+    if (busy || detailLoading || !activeThread || activeThread.id !== selectedId || !replyText.trim()) return
+    const threadId = activeThread.id
+    const generation = detailGeneration.current
     setBusy(true)
     setError('')
     setNotice('')
     try {
-      await api.post(`/communications/conversations/${activeThread.id}/messages/`, {
+      await api.post(`/communications/conversations/${threadId}/messages/`, {
         contenido: replyText.trim(),
       })
+      if (selectedRef.current !== threadId || generation !== detailGeneration.current) return
       setReplyText('')
-      await loadThreadDetail(activeThread.id)
+      await loadThreadDetail(threadId)
       await loadThreads()
     } catch (err) {
+      if (selectedRef.current !== threadId || generation !== detailGeneration.current) return
       setError(err instanceof ApiError ? err.message : 'No se pudo enviar el mensaje.')
     } finally {
       setBusy(false)
@@ -281,7 +302,11 @@ export default function MessagesPage({ session }: MessagesPageProps) {
                     key={t.id}
                     type="button"
                     onClick={() => {
+                      if (!creating && selectedRef.current === t.id) return
                       setCreating(false)
+                      ++detailGeneration.current
+                      selectedRef.current = t.id
+                      setActiveThread(null)
                       setSelectedId(t.id)
                     }}
                     style={{
@@ -397,7 +422,7 @@ export default function MessagesPage({ session }: MessagesPageProps) {
                 </button>
               </div>
             </form>
-          ) : activeThread ? (
+          ) : detailLoading ? <p>Cargando conversación…</p> : activeThread && activeThread.id === selectedId ? (
             <div>
               <div
                 style={{
@@ -480,7 +505,7 @@ export default function MessagesPage({ session }: MessagesPageProps) {
                   <button
                     type="submit"
                     className="btn btn--primary"
-                    disabled={busy || !replyText.trim()}
+                    disabled={busy || detailLoading || activeThread.id !== selectedId || !replyText.trim()}
                   >
                     <Send size={15} aria-hidden="true" /> {busy ? 'Enviando…' : 'Enviar'}
                   </button>

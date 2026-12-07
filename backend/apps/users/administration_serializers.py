@@ -27,7 +27,9 @@ class AdministratorCreateSerializer(StrictSerializer):
     document_number = serializers.CharField(
         max_length=20, required=False, allow_blank=True, default=""
     )
-    phone = serializers.CharField(max_length=30, required=False, allow_blank=True, default="")
+    phone = serializers.CharField(
+        trim_whitespace=False, max_length=30, required=False, allow_blank=True, default=""
+    )
 
     def validate_email(self, value):
         return value.strip().lower()
@@ -108,7 +110,9 @@ class AdministratorUpdateSerializer(StrictSerializer):
         "document_type", max_length=20, required=False, allow_blank=True
     )
     document_number = serializers.CharField(max_length=20, required=False)
-    phone = serializers.CharField(max_length=30, required=False, allow_blank=True)
+    phone = serializers.CharField(
+        trim_whitespace=False, max_length=30, required=False, allow_blank=True
+    )
 
     def validate(self, attrs):
         if not attrs:

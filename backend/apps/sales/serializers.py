@@ -27,10 +27,10 @@ class ViajeroInputSerializer(StrictSerializer):
     apellidos = serializers.CharField(max_length=80)
     fecha_nacimiento = serializers.DateField()
     genero = CatalogueCodeField("gender", max_length=20, default="OTRO", required=False)
-    telefono = serializers.CharField(max_length=30)
+    telefono = serializers.CharField(trim_whitespace=False, max_length=30)
     correo = serializers.EmailField(max_length=254)
     nombre_contacto = serializers.CharField(max_length=100)
-    telefono_contacto = serializers.CharField(max_length=30)
+    telefono_contacto = serializers.CharField(trim_whitespace=False, max_length=30)
 
     def validate(self, attrs):
         try:

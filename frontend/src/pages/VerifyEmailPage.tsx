@@ -1,3 +1,4 @@
+import ResendVerification from '../components/ResendVerification'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api, ApiError } from '../api'
@@ -6,7 +7,7 @@ import { AuthLayout, Feedback, Loading } from '../components/UI'
 
 type Status = 'loading' | 'success' | 'error' | 'no-token'
 
-export default function VerifyEmailPage() {
+export default function VerifyEmailPage({ onVerified }: { onVerified: () => void }) {
   const [status, setStatus] = useState<Status>('loading')
   const [message, setMessage] = useState('')
 
@@ -33,6 +34,7 @@ export default function VerifyEmailPage() {
       .post('/auth/verify-email/', { token })
       .then(() => {
         setStatus('success')
+        onVerified()
       })
       .catch((err) => {
         setStatus('error')
@@ -71,6 +73,7 @@ export default function VerifyEmailPage() {
         </Feedback>
       )}
       {status === 'error' && <Feedback>{message}</Feedback>}
+      {(status === 'error' || status === 'no-token') && <ResendVerification />}
       {status === 'success' && (
         <Feedback variant="success">
           Tu correo se verificó correctamente. Ya puedes acceder a los servicios

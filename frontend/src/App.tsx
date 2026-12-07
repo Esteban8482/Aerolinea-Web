@@ -165,7 +165,7 @@ export default function App() {
           path="/administradores"
           element={<AdministratorsPage session={session} />}
         />
-        <Route path="/verificar" element={<VerifyEmailPage />} />
+        <Route path="/verificar" element={<VerifyEmailPage onVerified={refreshSession} />} />
         <Route path="/restablecer" element={<ResetPasswordPage />} />
         <Route
           path="/metodos/nueva"

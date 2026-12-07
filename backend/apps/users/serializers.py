@@ -72,7 +72,9 @@ class RegistrationSerializer(StrictSerializer):
         source="birth_city", queryset=Locality.objects.filter(active=True, country__active=True)
     )
     gender = CatalogueCodeField("gender", max_length=20)
-    phone = serializers.CharField(max_length=30, required=False, allow_blank=True, default="")
+    phone = serializers.CharField(
+        trim_whitespace=False, max_length=30, required=False, allow_blank=True, default=""
+    )
     password = serializers.CharField(write_only=True, trim_whitespace=False)
     accepts_data_policy = serializers.BooleanField()
     policy_reference = serializers.CharField(max_length=200)
@@ -199,7 +201,7 @@ class ProfileSerializer(serializers.Serializer):
     document_type = serializers.CharField()
     birth_date = serializers.DateField(allow_null=True)
     birth_place = serializers.CharField()
-    phone = serializers.CharField(allow_blank=True)
+    phone = serializers.CharField(trim_whitespace=False, allow_blank=True)
     gender = serializers.CharField()
     role = serializers.CharField()
     is_email_verified = serializers.BooleanField()
@@ -230,7 +232,9 @@ class ProfileUpdateSerializer(StrictSerializer):
         required=False,
     )
     gender = CatalogueCodeField("gender", max_length=20, required=False)
-    phone = serializers.CharField(max_length=30, required=False, allow_blank=True)
+    phone = serializers.CharField(
+        trim_whitespace=False, max_length=30, required=False, allow_blank=True
+    )
     news_subscribed = serializers.BooleanField(required=False)
     image = serializers.FileField(required=False, write_only=True)
 

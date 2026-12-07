@@ -69,6 +69,7 @@ export default function FlightsPage({ session }: FlightsPageProps) {
   const [selectedOutbound, setSelectedOutbound] = useState<Vuelo | null>(null)
   const [selectedReturn, setSelectedReturn] = useState<Vuelo | null>(null)
   const searchGeneration = useRef(0)
+  const catalogueGeneration = useRef(0)
   const [searchCityOriginId, setSearchCityOriginId] = useState<number | ''>('')
   const [catalogueResults, setCatalogueResults] = useState<Vuelo[]>([])
   const [searchResults, setSearchResults] = useState<FlightSearchResult | null>(null)
@@ -155,14 +156,16 @@ export default function FlightsPage({ session }: FlightsPageProps) {
   }, [loadCatalogos])
 
   useEffect(() => {
+    const generation = ++catalogueGeneration.current
     if (!searchCityOriginId) {
       setCatalogueResults([])
       return
     }
     api
       .get(`/flights/catalogue/?origen_id=${searchCityOriginId}`)
-      .then((data) => setCatalogueResults(data))
-      .catch(() => setCatalogueResults([]))
+      .then((data) => { if (generation === catalogueGeneration.current) setCatalogueResults(data) })
+      .catch(() => { if (generation === catalogueGeneration.current) setCatalogueResults([]) })
+    return () => { ++catalogueGeneration.current }
   }, [searchCityOriginId])
 
   // Cargar vuelos
@@ -264,6 +267,11 @@ export default function FlightsPage({ session }: FlightsPageProps) {
   // Ejecución de búsqueda de vuelos (HU-005)
   const handleExecuteSearch = async (e?: FormEvent) => {
     if (e) e.preventDefault()
+    ++searchGeneration.current
+    setSelectedOutbound(null)
+    setSelectedReturn(null)
+    setSearchResults(null)
+    setSearching(false)
     if (searchOrigenId && searchDestinoId && searchOrigenId === searchDestinoId) {
       setSearchError('El origen y el destino no pueden ser la misma ciudad.')
       return
@@ -284,6 +292,8 @@ export default function FlightsPage({ session }: FlightsPageProps) {
     setSearching(true)
     setSearchError('')
     const generation = ++searchGeneration.current
+    setSelectedOutbound(null)
+    setSelectedReturn(null)
     try {
       const params = new URLSearchParams()
       if (searchOrigenId) params.append('origen_id', String(searchOrigenId))
@@ -314,7 +324,26 @@ export default function FlightsPage({ session }: FlightsPageProps) {
     }
   }
 
+  function openBooking(outbound: Vuelo, returning: Vuelo | null = null) {
+    if (session.authenticated && session.role === 'CLIENTE' && !session.is_email_verified) {
+      setNotification({ type: 'error', message: 'Verifica tu correo electrónico desde Mi cuenta antes de reservar o comprar.' })
+      return
+    }
+    setBookingFlightRegreso(returning)
+    setBookingFlight(outbound)
+  }
+
   const handleClearSearch = () => {
+    setSearchTipoTrayecto('UNICO')
+    ++searchGeneration.current
+    ++catalogueGeneration.current
+    setSearching(false)
+    setSelectedOutbound(null)
+    setSelectedReturn(null)
+    window.history.replaceState({}, '', window.location.pathname)
+    setBookingFlight(null)
+    setBookingFlightRegreso(null)
+    setBookingClase('ECONOMICA')
     setSearchOrigenId('')
     setSearchDestinoId('')
     setSearchFechaSalida('')
@@ -331,14 +360,17 @@ export default function FlightsPage({ session }: FlightsPageProps) {
   }
 
   const handleSelectOutbound = async (flight: Vuelo) => {
+    const generation = ++searchGeneration.current
     setSelectedOutbound(flight)
     setSelectedReturn(null)
     setBookingClase(flight.clase_aplicable === 'PRIMERA_CLASE' ? 'PRIMERA_CLASE' : 'ECONOMICA')
     if (!searchResults || searchResults.tipo_trayecto !== 'COMPLETO') {
-      setBookingFlight(flight)
-      setBookingFlightRegreso(null)
+      openBooking(flight)
       return
     }
+    setSearching(true)
+    setSearchError('')
+    setSearchResults(previous => previous ? { ...previous, vuelos_regreso: [] } : null)
     try {
       const params = new URLSearchParams({
         tipo_trayecto: 'COMPLETO',
@@ -350,13 +382,17 @@ export default function FlightsPage({ session }: FlightsPageProps) {
       })
       if (searchOrigenId) params.set('origen_id', String(searchOrigenId))
       if (searchDestinoId) params.set('destino_id', String(searchDestinoId))
-      if (searchClase) params.set('clase', searchClase)
+      params.set('clase', searchClase || (flight.clase_aplicable === 'PRIMERA_CLASE' ? 'PRIMERA_CLASE' : 'ECONOMICA'))
       if (searchMinPrecio) params.set('precio_min', searchMinPrecio)
       if (searchMaxPrecio) params.set('precio_max', searchMaxPrecio)
       const data = await api.get(`/flights/search/?${params.toString()}`)
+      if (generation !== searchGeneration.current) return
       setSearchResults(data)
     } catch (error) {
+      if (generation !== searchGeneration.current) return
       setSearchError(error instanceof ApiError ? error.message : 'No fue posible validar los vuelos de regreso.')
+    } finally {
+      if (generation === searchGeneration.current) setSearching(false)
     }
   }
 
@@ -388,6 +424,8 @@ export default function FlightsPage({ session }: FlightsPageProps) {
     }
 
     const generation = ++searchGeneration.current
+    setSelectedOutbound(null)
+    setSelectedReturn(null)
     setSearching(true)
     setSearchError('')
     api
@@ -910,7 +948,7 @@ export default function FlightsPage({ session }: FlightsPageProps) {
         {view === 'EDIT' && selectedFlight && (
           <form onSubmit={handleEditSubmit}>
             {editReview && selectedFlight && <Dialog title="Revisar modificación" onClose={() => setEditReview(false)}>
-              <p>{selectedFlight.codigo_vuelo} · {selectedFlight.origen} → {selectedFlight.destino}</p>
+              <p>{selectedFlight.codigo_vuelo} · {selectedFlight.ruta.origen.nombre} → {selectedFlight.ruta.destino.nombre}</p>
               <p>Salida actual {selectedFlight.fecha_salida} {selectedFlight.hora_salida}. Nueva salida {editFechaSalida} {editHoraSalida}.</p>
               <p>Tarifas propuestas: económica ${editCostoEconomica} y primera clase ${editCostoPrimera} COP.</p>
               <p>Motivo: {editMotivo}. Al reprogramar se recalculan la llegada y los plazos de reserva. Los pasajeros con check-in deberán confirmarlo nuevamente. Los tiquetes conservan su precio pagado.</p>
@@ -1437,7 +1475,7 @@ export default function FlightsPage({ session }: FlightsPageProps) {
             {searchResults?.tipo_trayecto === 'COMPLETO' && effectiveTab === 'PUBLIC' && selectedOutbound && (
               <section className="card" aria-label="Vuelos de regreso compatibles" style={{ marginBottom: '1.5rem' }}>
                 <h2>Vuelo de regreso</h2>
-                {searchResults.vuelos_regreso.length === 0 ? (
+                {searching ? <p>Comprobando vuelos de regreso…</p> : searchResults.vuelos_regreso.length === 0 ? (
                   <div className="empty-state">
                     <strong>No hay vuelos de regreso compatibles con la hora de llegada.</strong>
                     <button type="button" className="btn btn--secondary" onClick={handleClearSearch}>Modificar búsqueda</button>
@@ -1466,9 +1504,9 @@ export default function FlightsPage({ session }: FlightsPageProps) {
                             type="button"
                             className="btn btn--primary"
                             onClick={() => {
+                              if (searching) return
                               setSelectedReturn(flight)
-                              setBookingFlight(selectedOutbound)
-                              setBookingFlightRegreso(flight)
+                              openBooking(selectedOutbound, flight)
                             }}
                           >
                             Seleccionar regreso
@@ -1486,7 +1524,7 @@ export default function FlightsPage({ session }: FlightsPageProps) {
                 <h2>Resumen del itinerario</h2>
                 <p><strong>Vuelo de ida:</strong> {selectedOutbound.origen} → {selectedOutbound.destino} · {selectedOutbound.fecha_salida} · {selectedOutbound.hora_salida}</p>
                 <p><strong>Vuelo de regreso:</strong> {selectedReturn.origen} → {selectedReturn.destino} · {selectedReturn.fecha_salida} · {selectedReturn.hora_salida}</p>
-                <button type="button" className="btn btn--primary" onClick={() => setBookingFlight(selectedOutbound)}>Continuar</button>
+                <button type="button" className="btn btn--primary" onClick={() => openBooking(selectedOutbound, selectedReturn)}>Continuar</button>
               </div>
             )}
 
@@ -1527,8 +1565,7 @@ export default function FlightsPage({ session }: FlightsPageProps) {
                         type="button"
                         className="btn btn--primary"
                         onClick={() => {
-                          setBookingFlight(flight)
-                          setBookingFlightRegreso(null)
+                          openBooking(flight)
                           setBookingClase('ECONOMICA')
                         }}
                       >
@@ -1681,13 +1718,8 @@ export default function FlightsPage({ session }: FlightsPageProps) {
                                 className="btn btn--primary"
                                 style={{ padding: '0.35rem 0.75rem', fontSize: '0.85rem' }}
                                 onClick={() => {
-                                  setBookingFlight(f)
-                                  setBookingClase(searchClase === 'PRIMERA_CLASE' ? 'PRIMERA_CLASE' : 'ECONOMICA')
-                                  if (searchResults && searchResults.vuelos_regreso.length > 0) {
-                                    setBookingFlightRegreso(searchResults.vuelos_regreso[0])
-                                  } else {
-                                    setBookingFlightRegreso(null)
-                                  }
+                                  if (searchResults?.tipo_trayecto === 'COMPLETO') void handleSelectOutbound(f)
+                                  else openBooking(f)
                                 }}
                               >
                                 <Plane aria-hidden="true" size={16} />
@@ -1740,7 +1772,9 @@ export default function FlightsPage({ session }: FlightsPageProps) {
                               className="btn btn--secondary"
                               style={{ padding: '0.35rem 0.65rem', fontSize: '0.85rem' }}
                               onClick={() => {
-                                setBookingFlightRegreso(rf)
+                                if (!selectedOutbound || searching) return
+                                setSelectedReturn(rf)
+                                openBooking(selectedOutbound, rf)
                                 setNotification({ type: 'success', message: `Vuelo de regreso ${rf.codigo_vuelo} seleccionado.` })
                               }}
                             >

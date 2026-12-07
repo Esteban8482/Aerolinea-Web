@@ -137,7 +137,7 @@ export default function AddCardPage({ session, onDone }: {
             </div>
           </div>
           <div className="notice notice--info">
-            Entorno de demostración. Utiliza únicamente números de tarjeta ficticios.
+            Registra tu medio de pago para gestionar las operaciones de tu billetera.
           </div>
           <div className="form-grid">
             <Field

@@ -6,7 +6,7 @@ export interface Ciudad {
   es_capital_principal: boolean
   origen_internacional: boolean
   destino_internacional: boolean
-  imagen_url?: string
+  imagen_url: string
 }
 
 export interface Ruta {
@@ -21,12 +21,13 @@ export interface Ruta {
 export interface Vuelo {
   id: number
   codigo_vuelo: string
+  currency: string
   tipo_vuelo: 'NACIONAL' | 'INTERNACIONAL'
-  origen_id?: number
-  destino_id?: number
+  origen_id: number
+  destino_id: number
   origen: string
   destino: string
-  imagen_url?: string
+  imagen_url: string
   fecha_salida: string
   hora_salida: string
   salida_utc: string
@@ -42,22 +43,22 @@ export interface Vuelo {
   cupos_disponibles_primera: number
   cupos_disponibles_economica: number
   estado: 'PROGRAMADO' | 'REALIZADO' | 'CANCELADO'
-  clase_aplicable?: 'ECONOMICA' | 'PRIMERA_CLASE' | ''
-  precio_por_persona?: string
-  precio_original?: string
-  tiene_promocion?: boolean
-  asientos_disponibles?: number
+  clase_aplicable: 'ECONOMICA' | 'PRIMERA_CLASE' | ''
+  precio_por_persona: string
+  precio_original: string
+  tiene_promocion: boolean
+  asientos_disponibles: number
 }
 
-export interface VueloDetalle extends Vuelo {
+export interface VueloDetalle extends Omit<Vuelo, 'origen' | 'destino' | 'origen_id' | 'destino_id' | 'clase_aplicable' | 'precio_por_persona' | 'precio_original' | 'tiene_promocion' | 'asientos_disponibles'> {
   ruta: Ruta
   cupos_primera_clase: number
   cupos_economica: number
-  motivo_cancelacion?: string
-  cancelado_en?: string
-  creado_por?: string
-  creado_en?: string
-  actualizado_en?: string
+  motivo_cancelacion: string
+  cancelado_en: string | null
+  creado_por: number
+  creado_en: string
+  actualizado_en: string
 }
 
 export interface Silla {
@@ -129,16 +130,16 @@ export interface Compra {
 export interface PerfilUsuario {
   id: number
   username: string
-  email: string
+  email: string | null
   first_name: string
   last_name: string
   document_number: string
   document_type: string
   birth_date: string | null
-  birth_place: string | null
+  birth_place: string
   birth_city_id?: number | null
   phone: string
-  gender: string | null
+  gender: string
   role: string
   is_email_verified: boolean
   wallet_balance: string | null
@@ -179,3 +180,5 @@ export interface FlightSearchResult {
 }
 
 
+
+export type CheckInTicket = Omit<Tiquete, 'precio_pagado'>

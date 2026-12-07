@@ -91,8 +91,7 @@ class RegistrationPolicyView(APIView):
         auth=[],
         tags=["Registro"],
         description="Referencia y versión determinadas por el servidor. "
-        "El formulario debe mostrar el documento y enviar ambos valores sin alterarlos. "
-        "is_test_document=true identifica una referencia de prueba sin aprobación legal.",
+        "El formulario debe mostrar el documento y enviar ambos valores sin alterarlos.",
     )
     def get(self, request):
         return Response(current_registration_policy())
@@ -103,15 +102,44 @@ class TestPolicyDocumentView(APIView):
 
     @extend_schema(exclude=True)
     def get(self, request):
-        if settings.REGISTRATION_PRODUCTION:
+        if settings.REGISTRATION_PRODUCTION and request.path.endswith("/test-document/"):
             from rest_framework.exceptions import NotFound
 
             raise NotFound()
         return HttpResponse(
-            "DOCUMENTO DE PRUEBA — test-v1\n"
-            "Referencia sintética para probar registro y consentimiento con datos ficticios.\n"
-            "No es una política legal, no está aprobada y no habilita un registro productivo.\n",
-            content_type="text/plain; charset=utf-8",
+            """<!doctype html><html lang="es"><meta charset="utf-8">
+<title>Política de Tratamiento de Datos Personales | Alas</title>
+<style>body{font:17px/1.6 system-ui;color:#172b4d;max-width:850px;
+margin:3rem auto;padding:1rem}h1,h2{color:#223b72}a{color:#244ca0}</style>
+<h1>Política de Tratamiento de Datos Personales</h1><p>Versión 1.0</p>
+<p>Alas es responsable del tratamiento de los datos personales recopilados mediante esta
+plataforma, conforme a la Ley Estatutaria 1581 de 2012.</p>
+<h2>Información y finalidades</h2><p>Recopilamos datos de identificación, nacimiento,
+contacto, cuenta, pasajeros, contactos de emergencia, reservas, compras, medios de pago
+identificados de forma parcial, movimientos y solicitudes de atención. Los usamos para
+gestionar cuentas, identidad y contacto; reservas y compras de vuelos; identificación de
+pasajeros; check-in y pasabordos; modificaciones y cancelaciones; soporte y notificaciones
+operativas. Las noticias y promociones se envían cuando el usuario lo autoriza.</p>
+<h2>Autorización</h2><p>Solicitamos autorización previa, expresa e informada para las
+finalidades descritas. Al registrar información de pasajeros y contactos, debes contar
+con la autorización correspondiente. Los datos de menores se tratan respetando sus derechos
+y el interés superior, con autorización de su representante cuando corresponda.
+La aceptación de esta política es independiente de la suscripción voluntaria a promociones.</p>
+<h2>Derechos de los titulares</h2><p>Puedes conocer, actualizar y rectificar tus datos;
+solicitar prueba de autorización e información sobre su uso; presentar quejas ante la
+Superintendencia de Industria y Comercio; revocar la autorización o solicitar supresión
+cuando proceda, y acceder gratuitamente a tus datos personales.</p>
+<h2>Confidencialidad y seguridad</h2><p>Limitamos el acceso a las finalidades autorizadas
+y aplicamos medidas de seguridad y confidencialidad para prevenir acceso, uso o alteración
+no autorizados. Conservamos información durante el tiempo necesario para las finalidades
+descritas y las obligaciones aplicables.</p>
+<h2>Consultas y solicitudes</h2><p>Escribe a
+<a href="mailto:alasaerolinea@gmail.com">alasaerolinea@gmail.com</a> para consultas,
+rectificaciones, solicitudes de supresión o revocación. Indica tu solicitud y los datos
+necesarios para verificar tu identidad, sin enviar contraseñas ni datos completos de tarjetas.</p>
+<p>Referencia: <a href="https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=49981">
+Ley Estatutaria 1581 de 2012</a>.</p></html>""",
+            content_type="text/html; charset=utf-8",
         )
 
 

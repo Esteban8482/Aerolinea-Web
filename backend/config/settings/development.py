@@ -4,15 +4,15 @@ from .environment import database, required
 env.read_env(BASE_DIR.parent / ".env")
 EMAIL_VERIFICATION_FRONTEND_URL = env("EMAIL_VERIFICATION_FRONTEND_URL", default="")
 REGISTRATION_PRODUCTION = False
-REGISTRATION_POLICY_REFERENCE = env("REGISTRATION_POLICY_REFERENCE", default="DOCUMENTO-DE-PRUEBA")
-REGISTRATION_POLICY_VERSION = env("REGISTRATION_POLICY_VERSION", default="test-v1")
+REGISTRATION_POLICY_REFERENCE = env("REGISTRATION_POLICY_REFERENCE", default="LEY-1581-2012")
+REGISTRATION_POLICY_VERSION = env("REGISTRATION_POLICY_VERSION", default="1.0")
 REGISTRATION_POLICY_URL = env(
     "REGISTRATION_POLICY_URL",
-    default="http://localhost:8000/api/v1/auth/registration-policy/test-document/",
+    default="http://localhost:8000/api/v1/auth/registration-policy/document/",
 )
-# Desarrollo no presenta una política de prueba como aprobación legal.
+# La política activa no implica aprobación legal externa.
 REGISTRATION_POLICY_APPROVED = False
-REGISTRATION_POLICY_IS_TEST = True
+REGISTRATION_POLICY_IS_TEST = False
 PRIVATE_MEDIA_ROOT = env("PRIVATE_MEDIA_ROOT", default=str(BASE_DIR / "private-media"))
 REGISTRATION_TRUSTED_PROXIES = env.list("REGISTRATION_TRUSTED_PROXIES", default=[])
 SECRET_KEY = required(env, "DJANGO_SECRET_KEY")

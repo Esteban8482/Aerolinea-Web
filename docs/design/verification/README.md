@@ -44,3 +44,25 @@ real API/CSRF requests, same-page query hydration, role transitions, 503 fallbac
 only target the isolated database. [Results](chatbot-results.json) and
 [backend evidence](../../backend/HU-021.md) distinguish local checks from deployment evidence.
 No frontend test framework or product dependency was added.
+
+## Final Frontend–Backend Integration Review
+
+Los scripts `integration.cjs`, `integration-races.cjs`, `integration-retry.cjs` e
+`integration-validation.cjs` reutilizan
+Playwright externo y la aplicación en `127.0.0.1:5173`; ejecutarlos secuencialmente con el
+mismo `NODE_PATH`/`LD_LIBRARY_PATH` del entorno disponible. No agregan dependencias al producto.
+`integration.cjs` **crea reservas y conversaciones**: requiere una base local aislada,
+las cuentas sintéticas de `seed_dev_data`, perfiles completos, geografía enlazada y los vuelos
+XX0001/XX0002 futuros. Nunca ejecutarlo contra datos compartidos. Los scripts de carreras y reintentos
+interceptan las respuestas de búsqueda y operaciones financieras para comprobar carreras,
+reintentos, doble envío y recuperación de metadatos tras recargar; no ejecutan pagos reales.
+`integration-validation.cjs` comprueba las reglas del módulo frontend con fechas y datos
+sintéticos. Los resultados y límites de esta ejecución constan en el informe de integridad del backend.
+
+`integration-flight-edit.cjs` usa la misma cuenta administrativa y **modifica XX0003** en
+la base sintética aislada para comprobar la ruta anidada y la llegada recalculada; tampoco
+se ejecuta contra un entorno compartido.
+
+`integration-messaging.cjs` crea dos conversaciones sintéticas y una respuesta; retiene
+respuestas de detalle para comprobar cambios rápidos, reselección del hilo actual y
+el destinatario de la respuesta. Usar exclusivamente la base aislada y la cuenta CLIENTE.

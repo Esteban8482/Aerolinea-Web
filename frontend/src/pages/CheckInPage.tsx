@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { api, ApiError } from '../api'
 import SeatManager from '../components/SeatManager'
 import CatalogueSelect from '../components/CatalogueSelect'
-import type { Tiquete } from '../types/flight'
+import type { CheckInTicket } from '../types/flight'
 
 interface CheckInPageProps {
   session: {
@@ -20,21 +20,22 @@ interface GuestAccessForm {
   email: string
 }
 
-function isCheckInOpen(ticket: Tiquete) {
+function isCheckInOpen(ticket: CheckInTicket) {
   const departure = new Date(ticket.vuelo.salida_utc).getTime()
   const now = Date.now()
   return ticket.estado === 'ACTIVO' && ticket.vuelo.estado === 'PROGRAMADO' && now >= departure - 24 * 60 * 60 * 1000 && now < departure
 }
 
-function formatDeparture(flight: Tiquete['vuelo']) {
+function formatDeparture(flight: CheckInTicket['vuelo']) {
   return `${flight.fecha_salida} ${flight.hora_salida.slice(0, 5)} (hora local de origen)`
 }
 
 export default function CheckInPage({ session }: CheckInPageProps) {
   const [group, setGroup] = useState('')
-  const [tickets, setTickets] = useState<Tiquete[]>([])
+  const [tickets, setTickets] = useState<CheckInTicket[]>([])
   const [selectedIds, setSelectedIds] = useState<number[]>([])
-  const [guestToken, setGuestToken] = useState('')
+  const [guestToken] = useState(() => new URLSearchParams(window.location.hash.slice(1)).get('token') || '')
+  const generation = useRef(0)
   const [loading, setLoading] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [notification, setNotification] = useState<{
@@ -50,9 +51,10 @@ export default function CheckInPage({ session }: CheckInPageProps) {
   const [requestingLink, setRequestingLink] = useState(false)
 
   const loadTickets = useCallback(async (token?: string) => {
+    const current = ++generation.current
     setLoading(true)
     try {
-      const allTickets: Tiquete[] = []
+      const allTickets: CheckInTicket[] = []
       let path = '/sales/check-in/'
       let hasNextPage = true
       while (hasNextPage) {
@@ -69,10 +71,12 @@ export default function CheckInPage({ session }: CheckInPageProps) {
           path = `/sales/check-in/${nextUrl.search}`
         }
       }
+      if (current !== generation.current) return
       setTickets(allTickets)
       setGroup(previous => allTickets.some(t => `${t.purchase_id}:${t.vuelo.id}` === previous) ? previous : allTickets.length ? `${allTickets[0].purchase_id}:${allTickets[0].vuelo.id}` : '')
       setSelectedIds([])
     } catch (error) {
+      if (current !== generation.current) return
       const message =
         error instanceof ApiError
           ? error.message
@@ -80,28 +84,22 @@ export default function CheckInPage({ session }: CheckInPageProps) {
       setNotification({ type: 'error', message })
       setTickets([])
     } finally {
-      setLoading(false)
+      if (current === generation.current) setLoading(false)
     }
   }, [])
 
   useEffect(() => {
-    const fragment = new URLSearchParams(window.location.hash.slice(1))
-    const token = fragment.get('token')
-    if (token) {
-      window.history.replaceState(
-        null,
-        document.title,
-        `${window.location.pathname}${window.location.search}`,
-      )
-      setGuestToken(token)
-      void loadTickets(token)
+    setTickets([])
+    setSelectedIds([])
+    setGroup('')
+    setNotification(null)
+    if (session.role !== 'ROOT') {
+      if (guestToken) {
+        window.history.replaceState(null, document.title, `${window.location.pathname}${window.location.search}`)
+        void loadTickets(guestToken)
+      } else if (session.authenticated && session.role === 'CLIENTE') void loadTickets()
     }
-  }, [loadTickets])
-
-  useEffect(() => {
-    if (session.authenticated && session.role === 'CLIENTE' && !guestToken) {
-      void loadTickets()
-    }
+    return () => { ++generation.current }
   }, [guestToken, loadTickets, session.authenticated, session.role])
 
   function toggleTicket(ticketId: number) {
@@ -133,7 +131,7 @@ export default function CheckInPage({ session }: CheckInPageProps) {
     }
   }
 
-  async function handleDownload(ticket: Tiquete) {
+  async function handleDownload(ticket: CheckInTicket) {
     setNotification(null)
     try {
       const headers: Record<string, string> = guestToken
@@ -202,7 +200,7 @@ export default function CheckInPage({ session }: CheckInPageProps) {
           </p>
         </div>
         {canLoadSessionTickets && (
-          <Link className="btn btn--secondary" to="/perfil">
+          <Link className="btn btn--secondary" to="/mis-viajes">
             Mis compras y sillas
           </Link>
         )}

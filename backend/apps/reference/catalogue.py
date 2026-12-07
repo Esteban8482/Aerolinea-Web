@@ -22,8 +22,8 @@ OPTIONS = {
     "trip_type": [("UNICO", "Solo ida"), ("COMPLETO", "Ida y regreso")],
     "flight_type": [("NACIONAL", "Nacional"), ("INTERNACIONAL", "Internacional")],
     "payment_method_type": [
-        ("TARJETA", "Tarjeta simulada"),
-        ("CUENTA_BANCARIA", "Cuenta bancaria simulada"),
+        ("TARJETA", "Tarjeta"),
+        ("CUENTA_BANCARIA", "Cuenta bancaria"),
     ],
     "relocation_decision": [("ACCEPT", "Aceptar reubicación"), ("REFUND", "Solicitar reembolso")],
     "cancellation_alternative": [("REINTEGRO", "Reintegro"), ("REUBICACION", "Reubicación")],

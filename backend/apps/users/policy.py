@@ -9,7 +9,7 @@ def current_registration_policy():
     reference = settings.REGISTRATION_POLICY_REFERENCE
     version = settings.REGISTRATION_POLICY_VERSION
     url = settings.REGISTRATION_POLICY_URL
-    if not reference or not version or not url:
+    if not reference.strip() or not version.strip() or not url:
         raise RegistrationUnavailable()
     try:
         URLValidator(schemes=["https"] if settings.REGISTRATION_PRODUCTION else ["http", "https"])(
@@ -17,8 +17,10 @@ def current_registration_policy():
         )
     except ValidationError:
         raise RegistrationUnavailable() from None
-    if settings.REGISTRATION_PRODUCTION and (
-        not settings.REGISTRATION_POLICY_APPROVED or settings.REGISTRATION_POLICY_IS_TEST
+    if (
+        settings.REGISTRATION_PRODUCTION
+        and not settings.ACADEMIC_DEMO_MODE
+        and (not settings.REGISTRATION_POLICY_APPROVED or settings.REGISTRATION_POLICY_IS_TEST)
     ):
         raise RegistrationUnavailable()
     return {

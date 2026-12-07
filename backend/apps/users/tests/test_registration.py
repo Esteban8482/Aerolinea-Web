@@ -581,19 +581,19 @@ def test_registration_accepts_phone(data, csrf_client, settings):
         **data,
         "email": "customer_phone@example.invalid",
         "username": "customer_phone",
-        "phone": "+57 300 1234567",
+        "phone": "3001234567",
     }
     response = csrf_client.post("/api/v1/auth/register/", payload, format="json")
     assert response.status_code == 201
     assert response.json() == {"status": "unverified", "delivery": "pending"}
     user = User.objects.get(email="customer_phone@example.invalid")
     assert user.role == User.Role.CLIENTE
-    assert user.phone == "+57 300 1234567"
+    assert user.phone == "3001234567"
 
 
 @pytest.mark.django_db
 def test_profile_contract_exposes_phone_without_billing_fields(data, reference_city):
-    data["phone"] = "+57 300 1234567"
+    data["phone"] = "3001234567"
     user = register_customer(data=data)
 
     client = APIClient()
@@ -601,6 +601,57 @@ def test_profile_contract_exposes_phone_without_billing_fields(data, reference_c
     response = client.get("/api/v1/auth/profile/")
 
     assert response.status_code == 200
-    assert response.json()["phone"] == "+57 300 1234567"
+    assert response.json()["phone"] == "3001234567"
     assert "billing_address" not in response.json()
     assert "billing_city_id" not in response.json()
+
+
+@pytest.mark.django_db
+def test_controlled_policy_registration_and_document(data, csrf_client, settings):
+    settings.REGISTRATION_PRODUCTION = True
+    settings.ACADEMIC_DEMO_MODE = True
+    settings.REGISTRATION_POLICY_IS_TEST = False
+    settings.REGISTRATION_POLICY_REFERENCE = "LEY-1581-2012"
+    settings.REGISTRATION_POLICY_VERSION = "1.0"
+    settings.REGISTRATION_POLICY_URL = (
+        "https://alas-web.onrender.com/api/v1/auth/registration-policy/document/"
+    )
+    policy = csrf_client.get("/api/v1/auth/registration-policy/")
+    assert policy.status_code == 200
+    document = csrf_client.get("/api/v1/auth/registration-policy/document/")
+    assert document.status_code == 200
+    assert "Política de Tratamiento de Datos Personales" in document.content.decode()
+    payload = {**data, "policy_reference": "LEY-1581-2012", "policy_version": "1.0"}
+    assert (
+        csrf_client.post(
+            "/api/v1/auth/register/", {**payload, "accepts_data_policy": False}, format="json"
+        ).status_code
+        == 400
+    )
+    response = csrf_client.post("/api/v1/auth/register/", payload, format="json")
+    assert response.status_code == 201
+    consent = User.objects.get(email=data["email"].lower()).registration_consent
+    assert (consent.policy_reference, consent.policy_version) == ("LEY-1581-2012", "1.0")
+    settings.REGISTRATION_POLICY_REFERENCE = ""
+    assert csrf_client.get("/api/v1/auth/registration-policy/").status_code == 503
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "phone",
+    [
+        "123456789",
+        "12345678901",
+        "+573001234567",
+        "300 123 4567",
+        "300-123-4567",
+        "300123ABCD",
+        " 3001234567",
+        "3001234567 ",
+        "٣٠٠١٢٣٤٥٦٧",
+    ],
+)
+def test_registration_rejects_invalid_phone(data, csrf_client, phone):
+    response = csrf_client.post("/api/v1/auth/register/", {**data, "phone": phone}, format="json")
+    assert response.status_code == 400
+    assert "phone" in response.json()["details"]

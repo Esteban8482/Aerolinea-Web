@@ -279,3 +279,146 @@ Review tests are in `apps/sales/tests/test_final_review.py`. The browser race re
 [recorded results](../design/verification/final-review-results.json). The earlier implementation
 records remain historical evidence. P-08 and the explicitly unexecuted environment/production
 checks remain as documented above.
+
+
+## Final Frontend–Backend Integration Review
+
+Fecha: 2026-12-07. Base `f223e32`, trabajo exclusivo en `main`, árbol inicialmente limpio.
+No se ejecutaron despliegues, push, operaciones sobre bases compartidas ni correo real.
+
+| Fase | Resultado |
+|---|---|
+| 1 — Contratos | Detalle con ruta anidada, `creado_por` numérico, cancelación nullable; listado y detalle distinguidos; email ROOT nullable y tipo de tiquete de invitado sin precio pagado. |
+| 2 — Búsqueda e itinerario | Apertura centralizada; regreso explícito conservado al reabrir; cambio de ida invalida regreso; generaciones para búsquedas, compatibilidad y catálogo; limpiar invalida respuestas y elimina parámetros URL. |
+| 3 — Validaciones | Teléfonos ASCII de exactamente 10 dígitos, incluidos emergencia y administradores, conservando vacíos opcionales y ceros iniciales. Serializers no recortan espacios para aceptar formatos inválidos. Frontend alinea fechas/edades, nombres, controles, documentos normalizados, duplicados, catálogos, correo y longitudes; conserva errores específicos por pasajero. |
+| 4 — Check-in y mensajería | Token leído antes de cargar; acceso invitado exclusivo y encabezado conservado; tickets anteriores descartados. Conversaciones con generaciones independientes, carga de detalle y respuesta vinculada al hilo capturado. Enlace de compras a `/mis-viajes`. |
+| 5 — Política y verificación | Política profesional en español basada únicamente en Ley 1581 de 2012, contacto existente y consentimiento explícito. Reenvío desde perfil y enlace inválido; aviso de envío pendiente y actualización de sesión tras verificar. Compras/reservas exigen correo verificado antes de continuar. |
+| 6 — Chatbot | Se conserva permiso centralizado para visitantes/CLIENTE y denegación de ADMINISTRADOR/ROOT; cliente añade guardia antes de solicitudes. Se conserva el descarte de respuestas al cambiar sesión/rol. |
+| 7 — Reintentos | Claves por cuenta/tipo/huella SHA-256 en `sessionStorage`; importe aceptado de compra conservado sin recotizar un resultado incierto. No se guardan pasajeros, credenciales, tarjetas completas, CVV ni códigos OTP. Bloqueo de dobles envíos, cierre durante transacción y conversión durante confirmación; promesas resueltas al cancelar/desmontar. Rechazos definitivos y éxitos limpian metadatos; cambios incompatibles remiten al historial, sin replay automático. |
+| 8 — Coherencia | Reembolso exige preview con versión; errores y estado vacío no se contradicen. Historial descarta respuestas antiguas y filtrar no reinicia el perfil. Se conservan CVV exclusivamente local, tarjetas de 16 dígitos sin Luhn, reglas financieras y aislamiento ROOT. Texto visible de componentes afectados sin etiquetas de simulación/desarrollo. |
+| 9 — Verificación | Suite completa y verificaciones locales ejecutadas; auditorías y límites externos detallados abajo. No equivale a validación completa de CI/producción. |
+| 10 — Entrega | Documentación actualizada y un único commit local con el mensaje solicitado; sin push. |
+
+### Política y configuración
+
+`current_registration_policy()` sigue siendo la autoridad central. Render configura
+`LEY-1581-2012`, versión `1.0` y
+`https://alas-web.onrender.com/api/v1/auth/registration-policy/document/`.
+La ruta neutral reutiliza la vista documental; el alias histórico conserva su restricción
+productiva. Configuración vacía, espacios sin contenido y URL inválida siguen bloqueando
+registro. `ACADEMIC_DEMO_MODE` es interno, desactivado por defecto; Render lo habilita para
+aceptación controlada, manteniendo `REGISTRATION_POLICY_APPROVED=false` y sin atribuir
+aprobación legal externa. La bandera no se devuelve ni se muestra. Los valores locales de
+política también usan referencia, versión y URL neutrales. Referencia legal:
+[Ley Estatutaria 1581 de 2012](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=49981).
+Se conservaron las tres ramas `main`, despliegue automático desactivado, proxy/rewrites,
+PostgreSQL, Brevo, secretos y Cron Job de Render; solo cambió configuración de política.
+
+### Resultados realmente ejecutados
+
+Entorno aislado: Python **3.13.16**, PostgreSQL **17.7**, configuración
+`config.settings.test` y bases exclusivas `test_*`; no SQLite. Dependencias instaladas
+con los hashes existentes. Playwright externo al producto, Chromium y Django/Vite locales;
+correo en memoria, sin SMTP/Brevo real. Los scripts añadidos reutilizan el directorio de
+verificación existente y no agregan dependencias al producto.
+
+| Verificación | Resultado real |
+|---|---|
+| Suite completa final, `pytest --cov --cov-report=term-missing --cov-fail-under=70` | **795 aprobadas, 0 fallidas; cobertura 88,14 %** (355,60 s). Incluye compras/reservas únicas y completas, conversión, idempotencia, edades, teléfonos, política/consentimiento, correo persistido, check-in autenticado/invitado y restricciones por rol. |
+| Configuración y registro tras ajustes | 133 aprobadas, 0 fallidas. |
+| Contratos de teléfonos y vuelos | 55 aprobadas, 0 fallidas. Los subconjuntos se solapan con la suite completa; no se suman como casos distintos. |
+| Ruff lint y formato | Correctos; 252 archivos Python comprobados. |
+| Django, migraciones aplicadas y drift | `check`, `migrate --check` y `makemigrations --check --dry-run` correctos; sin nuevas migraciones. |
+| OpenAPI | `spectacular --validate --fail-on-warn` correcto, sin advertencias. |
+| Inicialización/tareas | Base vacía migrada; `initialize_runtime` dos veces y `run_background_tasks --once` correctos. Un intento previo sobre fixtures con IDs geográficos sintéticos colisionó con el catálogo completo; la comprobación válida se repitió sobre una base vacía independiente. |
+| Frontend | `npm ci` y `npm run build` correctos; advertencia Vite de bundle mayor de 500 kB, sin error de compilación. |
+| Dependencias instaladas Python | `pip check` correcto. |
+| Auditoría Python producción | Sin vulnerabilidades conocidas en `requirements/production.txt`. |
+| Auditoría Python desarrollo | **1 hallazgo**: `setuptools 84.0.0`, GHSA-xmj3-9gf7-h52w, corrección publicada 84.1.0. |
+| Auditoría npm | **2 paquetes con severidad alta**, `react-router` y `react-router-dom` fijados en 7.18.4; avisos GHSA-2rq8-3rm6-2w8f y GHSA-qhgm-jj2j-75wj, corrección publicada 7.18.5. No se alteraron las versiones/locks existentes para ampliar el alcance. |
+
+Navegador: acceso público, formulario de registro y documento vía proxy, formulario de
+enlace invitado, login CLIENTE, cierre/reapertura de ida/regreso y creación real de reserva
+`COMPLETO` con ambos IDs; enlace invitado abierto como CLIENTE emite exclusivamente
+`X-Checkin-Token`; selección rápida de conversaciones; chatbot invisible y endpoints 403
+para ADMINISTRADOR, login ROOT y rechazo de catálogo/chatbot. Sin excepciones de página.
+También se comprobó edición administrativa real con ruta anidada y llegada recalculada;
+reenvío del perfil con feedback 429, verificación real del token sintético con sesión
+actualizada y reenvío neutral 202 desde enlace inválido.
+
+Con respuestas interceptadas y retrasadas se ejecutaron: dos idas seleccionadas rápidamente,
+limpieza durante búsqueda pendiente, detalles de conversación fuera de orden y reselección
+del hilo actual con respuesta al destinatario correcto, compra interrumpida y reconstruida tras recarga sin
+recotizar ni cambiar clave/importe, aislamiento entre cuentas y doble envío concurrente.
+El módulo frontend se comprobó además con calendarios, edades, controles, nombres, documentos,
+normalización/duplicados, teléfonos, correos y tamaño del grupo. Estas intercepciones acreditan
+comportamiento del cliente; las transacciones reales y la concurrencia del servidor se
+verificaron en la suite PostgreSQL.
+
+### Límites conservados
+
+- Docker no está disponible en esta distribución WSL: no se ejecutaron build/smoke de la
+  imagen productiva ni `docker compose config`. PostgreSQL local es 17.7; el servicio CI
+  declara 17.11. No se atribuye ejecución de GitHub Actions ni éxito al job externo #68.
+- No se desplegó Render, no se comprobó el documento en el host remoto ni entrega real
+  Brevo/SMTP. Se comprobó documento y proxy locales, política productiva controlada en tests
+  y trabajo de correo persistido con entrega en memoria.
+- No se recorrió manualmente cada pantalla de la lista extensa del encargo. Los recorridos
+  de navegador anteriores son los efectivamente ejecutados; el resto de reglas/operaciones
+  se verificó mediante la suite backend, sin equiparar esa evidencia a aceptación visual total.
+- Las auditorías npm/desarrollo tienen los hallazgos heredados indicados; no son auditorías
+  limpias. Se conservaron versiones y locks. P-08 financiero sigue fuera de este encargo.
+
+### Archivos modificados
+
+- `.env.example`
+- `backend/apps/chatbot/responses.py`
+- `backend/apps/flights/tests/test_cu01_programar_vuelo.py`
+- `backend/apps/reference/catalogue.py`
+- `backend/apps/sales/serializers.py`
+- `backend/apps/sales/tests/test_booking_contract.py`
+- `backend/apps/sales/tests/test_cancellation_resolution.py`
+- `backend/apps/sales/tests/test_cumulative_delivery.py`
+- `backend/apps/sales/tests/test_final_integrity.py`
+- `backend/apps/sales/tests/test_iteration03.py`
+- `backend/apps/users/administration_serializers.py`
+- `backend/apps/users/errors.py`
+- `backend/apps/users/policy.py`
+- `backend/apps/users/serializers.py`
+- `backend/apps/users/tests/test_administration.py`
+- `backend/apps/users/tests/test_phone_contract.py`
+- `backend/apps/users/tests/test_registration.py`
+- `backend/apps/users/validators.py`
+- `backend/apps/users/views.py`
+- `backend/apps/wallets/serializers.py`
+- `backend/config/settings/base.py`
+- `backend/config/settings/development.py`
+- `backend/config/urls.py`
+- `docs/backend/FINAL_INTEGRITY_REVIEW.md`
+- `docs/design/verification/README.md`
+- `docs/design/verification/integration-flight-edit.cjs`
+- `docs/design/verification/integration-messaging.cjs`
+- `docs/design/verification/integration-races.cjs`
+- `docs/design/verification/integration-retry.cjs`
+- `docs/design/verification/integration-validation.cjs`
+- `docs/design/verification/integration.cjs`
+- `frontend/src/App.tsx`
+- `frontend/src/bookingValidation.ts`
+- `frontend/src/components/BookingModal.tsx`
+- `frontend/src/components/ResendVerification.tsx`
+- `frontend/src/components/SeatManager.tsx`
+- `frontend/src/components/WalletPanel.tsx`
+- `frontend/src/components/chatbot/ChatWidget.tsx`
+- `frontend/src/home/HomeDemo.tsx`
+- `frontend/src/operations.ts`
+- `frontend/src/pages/AddCardPage.tsx`
+- `frontend/src/pages/AdministratorsPage.tsx`
+- `frontend/src/pages/CancellationsPage.tsx`
+- `frontend/src/pages/CheckInPage.tsx`
+- `frontend/src/pages/FlightsPage.tsx`
+- `frontend/src/pages/MessagesPage.tsx`
+- `frontend/src/pages/ProfilePage.tsx`
+- `frontend/src/pages/RegisterPage.tsx`
+- `frontend/src/pages/VerifyEmailPage.tsx`
+- `frontend/src/types/flight.ts`
+- `render.yaml`

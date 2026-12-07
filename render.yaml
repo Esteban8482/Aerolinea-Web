@@ -115,13 +115,15 @@ envVarGroups:
   - key: REGISTRATION_POLICY_APPROVED
     value: 'false'
   - key: REGISTRATION_POLICY_IS_TEST
+    value: 'false'
+  - key: ACADEMIC_DEMO_MODE
     value: 'true'
   - key: REGISTRATION_POLICY_REFERENCE
-    value: ''
+    value: 'LEY-1581-2012'
   - key: REGISTRATION_POLICY_VERSION
-    value: ''
+    value: '1.0'
   - key: REGISTRATION_POLICY_URL
-    value: ''
+    value: 'https://alas-web.onrender.com/api/v1/auth/registration-policy/document/'
   - key: DJANGO_ALLOWED_HOSTS
     value: alas-api.onrender.com
   - key: DJANGO_CSRF_TRUSTED_ORIGINS

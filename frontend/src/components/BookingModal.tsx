@@ -1,13 +1,13 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { CircleCheck, Clock3, UsersRound, Wallet, X } from 'lucide-react'
 import { api, ApiError } from '../api'
-import { useConfirmedPurchase, useOperationKey } from '../operations'
+import { OperationPendingError, pendingPurchaseTotal, definitiveRejection, useConfirmedPurchase, useOperationKey } from '../operations'
 import AddCardPage from '../pages/AddCardPage'
 import WalletPanel from './WalletPanel'
 import CatalogueSelect from './CatalogueSelect'
 import { Dialog } from './UI'
-import { validateTravellers, bookingErrors, fieldLabels, fieldLimits, type TravellerErrors } from '../bookingValidation'
+import { validateTravellers, bookingErrors, normalizeDocument, fieldLabels, fieldLimits, type TravellerErrors } from '../bookingValidation'
 import type { PerfilUsuario, Vuelo } from '../types/flight'
 
 export interface ViajeroFormData {
@@ -64,7 +64,7 @@ export default function BookingModal({
   const [reviewTotal, setReviewTotal] = useState<string | null>(null)
   const [addingCard, setAddingCard] = useState(false)
   const purchase = useConfirmedPurchase()
-  const operationKey = useOperationKey()
+  const operationKey = useOperationKey('reserve')
   const [showFunding, setShowFunding] = useState(false)
   const [clase, setClase] = useState<'ECONOMICA' | 'PRIMERA_CLASE'>(initialClase)
   const [numPasajeros, setNumPasajeros] = useState<number>(initialPasajeros)
@@ -74,6 +74,7 @@ export default function BookingModal({
 
   const [walletBalance, setWalletBalance] = useState<number | null>(null)
   const [insufficient, setInsufficient] = useState<{ total: string; balance: string; difference: string } | null>(null)
+  const transactionLock = useRef(false)
   const [busy, setBusy] = useState(false)
   const [errorMsg, setErrorMsg] = useState('')
   const [fieldErrors, setFieldErrors] = useState<TravellerErrors>({})
@@ -97,6 +98,8 @@ export default function BookingModal({
     balance: string
     resolve: (accepted: boolean) => void
   } | null>(null)
+  const approvalResolver = useRef<((accepted: boolean) => void) | null>(null)
+  useEffect(() => () => { approvalResolver.current?.(false) }, [session.authenticated, session.role])
 
   // Cargar saldo de billetera si el usuario es cliente
   useEffect(() => {
@@ -153,8 +156,8 @@ export default function BookingModal({
   }
 
   const showApiError = (err: unknown, fallback: string) => {
-    if (!(err instanceof ApiError)) { setErrorMsg(fallback); return }
-    const parsed = bookingErrors(err.code === 'invalid' ? err.details : {})
+    if (!(err instanceof ApiError)) { setErrorMsg(err instanceof OperationPendingError ? err.message : fallback); return }
+    const parsed = bookingErrors(err.details)
     setFieldErrors(parsed.fields)
     setErrorMsg(parsed.messages.length ? parsed.messages.join(' · ') : err.message)
   }
@@ -175,6 +178,7 @@ export default function BookingModal({
 
   // Validaciones de negocio en cliente
   const validarFormulario = (): boolean => {
+    if (session.role !== 'CLIENTE' || !session.is_email_verified) { setErrorMsg('Verifica tu correo electrónico desde Mi cuenta antes de reservar o comprar.'); return false }
     const errors = validateTravellers(viajeros, catalogues)
     setFieldErrors(errors)
     if (Object.keys(errors).length) {
@@ -187,7 +191,7 @@ export default function BookingModal({
     }
 
     // Unicidad de documentos
-    const docs = viajeros.map((v) => `${v.tipo_documento}:${v.documento.trim().toUpperCase()}`)
+    const docs = viajeros.map((v) => `${v.tipo_documento}:${normalizeDocument(v.documento)}`)
     if (new Set(docs).size !== docs.length) {
       setErrorMsg('No puede haber pasajeros con el mismo número de documento en la reserva.')
       return false
@@ -214,21 +218,14 @@ export default function BookingModal({
     return true
   }
 
-  // Acción: Apartar Reserva (HU-012)
-  const handleReservar = async (e: FormEvent) => {
-    e.preventDefault()
-    if (!validarFormulario()) return
-
-    setBusy(true)
-    setErrorMsg('')
-    try {
-      const payload = {
+  function bookingPayload() {
+    return {
         vuelo_id: vuelo.id,
         vuelo_regreso_id: vueloRegreso ? vueloRegreso.id : undefined,
         tipo_trayecto: vueloRegreso ? 'COMPLETO' : 'UNICO',
         clase,
         viajeros: viajeros.map((v) => ({
-          documento: v.documento.trim(),
+          documento: normalizeDocument(v.documento),
           tipo_documento: v.tipo_documento,
           nombres: v.nombres.trim(),
           apellidos: v.apellidos.trim(),
@@ -240,8 +237,20 @@ export default function BookingModal({
           telefono_contacto: v.telefono_contacto.trim(),
         })),
       }
+  }
 
-      const res = await api.postWithHeaders('/sales/reservations/', payload, { 'Idempotency-Key': operationKey.forRequest({ action: 'reserve', ...payload }) })
+  // Acción: Apartar Reserva (HU-012)
+  const handleReservar = async (e: FormEvent) => {
+    e.preventDefault()
+    if (transactionLock.current || !validarFormulario()) return
+
+    transactionLock.current = true
+    setBusy(true)
+    setErrorMsg('')
+    try {
+      const payload = bookingPayload()
+
+      const res = await api.postWithHeaders('/sales/reservations/', payload, { 'Idempotency-Key': await operationKey.forRequest({ action: 'reserve', ...payload }) })
       operationKey.clear()
       setConfirmation({
         type: 'RESERVA',
@@ -249,8 +258,10 @@ export default function BookingModal({
       })
       onSuccess('¡Reserva creada exitosamente! Puedes consultarla en Mis viajes.')
     } catch (err) {
+      if (definitiveRejection(err)) operationKey.clear()
       showApiError(err, 'Error al procesar la reserva.')
     } finally {
+      transactionLock.current = false
       setBusy(false)
     }
   }
@@ -258,35 +269,20 @@ export default function BookingModal({
   // Acción: Comprar con Billetera (HU-013)
   const handleComprar = async (e: FormEvent) => {
     e.preventDefault()
-    if (!validarFormulario()) return
+    if (transactionLock.current || !validarFormulario()) return
 
+    transactionLock.current = true
     setBusy(true)
     setErrorMsg('')
     try {
-      const payload = {
-        vuelo_id: vuelo.id,
-        vuelo_regreso_id: vueloRegreso ? vueloRegreso.id : undefined,
-        tipo_trayecto: vueloRegreso ? 'COMPLETO' : 'UNICO',
-        clase,
-        viajeros: viajeros.map((v) => ({
-          documento: v.documento.trim(),
-          tipo_documento: v.tipo_documento,
-          nombres: v.nombres.trim(),
-          apellidos: v.apellidos.trim(),
-          fecha_nacimiento: v.fecha_nacimiento,
-          genero: v.genero,
-          telefono: v.telefono.trim(),
-          correo: v.correo.trim(),
-          nombre_contacto: v.nombre_contacto.trim(),
-          telefono_contacto: v.telefono_contacto.trim(),
-        })),
-      }
+      const payload = bookingPayload()
 
       const res = await purchase(
         payload,
         { vuelo_id: vuelo.id, vuelo_regreso_id: vueloRegreso?.id, clase, tipo_trayecto: payload.tipo_trayecto, passenger_count: viajeros.length },
         (info) => new Promise<boolean>((resolve) => {
-          setPurchaseApproval({ ...info, resolve })
+          approvalResolver.current = resolve
+            setPurchaseApproval({ ...info, resolve })
         }),
       )
       if (!res) return
@@ -306,6 +302,7 @@ export default function BookingModal({
       }
       showApiError(err, 'Error al procesar la compra.')
     } finally {
+      transactionLock.current = false
       setBusy(false)
     }
   }
@@ -314,7 +311,8 @@ export default function BookingModal({
     if (!validarFormulario()) return
     setBusy(true)
     try {
-      const quote = await api.post('/sales/quote/', {vuelo_id:vuelo.id, vuelo_regreso_id:vueloRegreso?.id, tipo_trayecto:vueloRegreso ? 'COMPLETO':'UNICO', clase, passenger_count:viajeros.length})
+      const acceptedTotal = await pendingPurchaseTotal(bookingPayload())
+      const quote = acceptedTotal ? { total: acceptedTotal } : await api.post('/sales/quote/', {vuelo_id:vuelo.id, vuelo_regreso_id:vueloRegreso?.id, tipo_trayecto:vueloRegreso ? 'COMPLETO':'UNICO', clase, passenger_count:viajeros.length})
       const wallet = await api.get('/sales/wallet/')
       setWalletBalance(Number(wallet.balance))
       setReviewTotal(quote.total)
@@ -330,9 +328,11 @@ export default function BookingModal({
       <label className="form-label" htmlFor={id}>{fieldLabels[field]} *</label>
       <input id={id} className="form-input" required
         type={field === 'fecha_nacimiento' ? 'date' : field === 'correo' ? 'email' : field.includes('telefono') ? 'tel' : 'text'}
+        inputMode={field.includes('telefono') ? 'numeric' : undefined}
+        pattern={field.includes('telefono') ? '[0-9]{10}' : undefined}
         maxLength={fieldLimits[field]}
         max={field === 'fecha_nacimiento' ? new Date().toISOString().slice(0, 10) : undefined}
-        value={viajeros[index][field]} onChange={e => updateViajero(index, field, e.target.value)}
+        value={viajeros[index][field]} onChange={e => updateViajero(index, field, field.includes('telefono') ? e.target.value.replace(/[^0-9]/g, '').slice(0, 10) : e.target.value)}
         aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : undefined} />
       {error && <small className="field-error" id={`${id}-error`}>Pasajero #{index + 1}: {error}</small>}
     </div>
@@ -354,7 +354,7 @@ export default function BookingModal({
           </div>
           <button
             type="button"
-            onClick={onClose}
+            disabled={busy} onClick={onClose}
             className="icon-button"
             aria-label="Cerrar ventana"
           >
@@ -461,7 +461,7 @@ export default function BookingModal({
               <Link to="/mis-viajes" className="btn btn--primary">
                 Ir a Mis viajes
               </Link>
-              <button type="button" onClick={onClose} className="btn btn--secondary">
+              <button type="button" disabled={busy} onClick={onClose} className="btn btn--secondary">
                 Cerrar
               </button>
             </div>
@@ -605,7 +605,7 @@ export default function BookingModal({
                   <Link to="/registro" className="btn btn--secondary">
                     Registrarse gratis
                   </Link>
-                  <button type="button" onClick={onClose} className="btn btn--secondary">
+                  <button type="button" disabled={busy} onClick={onClose} className="btn btn--secondary">
                     Volver
                   </button>
                 </div>
@@ -615,17 +615,17 @@ export default function BookingModal({
                 <p style={{ margin: 0, color: '#92400e', fontWeight: 600 }}>
                   Tu rol actual es <strong>{session.role}</strong>. Las cuentas administrativas no realizan compras ni reservas comerciales.
                 </p>
-                <button type="button" onClick={onClose} className="btn btn--secondary" style={{ marginTop: '1rem' }}>
+                <button type="button" disabled={busy} onClick={onClose} className="btn btn--secondary" style={{ marginTop: '1rem' }}>
                   Cerrar
                 </button>
               </div>
-            ) : (
+            ) : !session.is_email_verified ? <p role="alert">Verifica tu correo electrónico desde <Link to="/perfil">Mi cuenta</Link> antes de reservar o comprar.</p> : (
               <div style={{ display: 'flex', gap: '1rem', justifyContent: 'flex-end', flexWrap: 'wrap', borderTop: '1px solid #e2e8f0', paddingTop: '1.25rem' }}>
-                <button type="button" onClick={onClose} className="btn btn--secondary" disabled={busy}>
+                <button type="button" disabled={busy} onClick={onClose} className="btn btn--secondary">
                   Cancelar
                 </button>
 
-                {!reviewTotal ? <button type="button" className="btn btn--primary" disabled={busy} onClick={review}>Continuar a revisión</button> : <>
+                {!reviewTotal ? <button type="button" className="btn btn--primary" disabled={busy || !catalogues.document_type || !catalogues.gender} onClick={review}>Continuar a revisión</button> : <>
                 <button
                   type="button"
                   onClick={handleReservar}

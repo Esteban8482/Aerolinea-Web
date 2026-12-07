@@ -1,3 +1,4 @@
+import { validPhone, phoneMessage, validPersonalName, validPersonalDocument, normalizeDocument } from '../bookingValidation'
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { Dialog } from '../components/UI'
@@ -122,8 +123,10 @@ export default function AdministratorsPage({ session }: AdministratorsPageProps)
       setFormError('Los apellidos son obligatorios.')
       return
     }
-    if (!form.phone.trim()) {
-      setFormError('El número de teléfono es obligatorio.')
+    if (!validPersonalName(form.first_name) || !validPersonalName(form.last_name)) { setFormError('Indica nombres y apellidos válidos con letras y sin caracteres de control.'); return }
+    if (!validPersonalDocument(form.document_number)) { setFormError('Indica un documento alfanumérico válido.'); return }
+    if (!validPhone(form.phone)) {
+      setFormError(phoneMessage)
       return
     }
     if (!form.email.trim()) {
@@ -142,7 +145,7 @@ export default function AdministratorsPage({ session }: AdministratorsPageProps)
     setBusy(true)
     try {
       const payload: Record<string, string> = {
-        document_number: form.document_number.trim(),
+        document_number: normalizeDocument(form.document_number),
         first_name: form.first_name.trim(),
         last_name: form.last_name.trim(),
         phone: form.phone.trim(),
@@ -256,6 +259,9 @@ export default function AdministratorsPage({ session }: AdministratorsPageProps)
   async function manage(mode: 'edit' | 'status') {
     const target = mode === 'edit' ? editing : changingStatus
     if (!target || manageBusy) return
+    if (mode === 'edit' && (['first_name', 'last_name'] as const).some(key => target[key] !== originalEdit.current?.[key] && !validPersonalName(target[key] || ''))) { setManageError('Indica nombres y apellidos válidos con letras y sin caracteres de control.'); return }
+    if (mode === 'edit' && target.document_number !== originalEdit.current?.document_number && !validPersonalDocument(target.document_number || '')) { setManageError('Indica un documento alfanumérico válido.'); return }
+    if (mode === 'edit' && target.phone && !validPhone(target.phone)) { setManageError(phoneMessage); return }
     setManageBusy(true); setManageError('')
     try {
       if (mode === 'edit') {
@@ -311,7 +317,7 @@ export default function AdministratorsPage({ session }: AdministratorsPageProps)
       {editing && <Dialog title="Editar administrador" onClose={() => !manageBusy && setEditing(null)} closeDisabled={manageBusy}>
         <p>{editing.email} · #{editing.id}</p>
         <form onSubmit={e => {e.preventDefault(); void manage('edit')}}>
-          {(['first_name', 'last_name', 'document_number', 'phone'] as const).map((key, i) => <label key={key} className="form-group">{['Nombres', 'Apellidos', 'Documento', 'Teléfono'][i]}<input className="form-input" value={editing[key] || ''} maxLength={key === 'phone' ? 30 : key === 'document_number' ? 20 : 150} onChange={e => setEditing({...editing, [key]: e.target.value})} /></label>)}
+          {(['first_name', 'last_name', 'document_number', 'phone'] as const).map((key, i) => <label key={key} className="form-group">{['Nombres', 'Apellidos', 'Documento', 'Teléfono'][i]}<input className="form-input" value={editing[key] || ''} type={key === 'phone' ? 'tel' : 'text'} inputMode={key === 'phone' ? 'numeric' : undefined} pattern={key === 'phone' ? '[0-9]{10}' : undefined} maxLength={key === 'phone' ? 10 : key === 'document_number' ? 20 : 150} onChange={e => setEditing({...editing, [key]: key === 'phone' ? e.target.value.replace(/[^0-9]/g, '').slice(0, 10) : e.target.value})} /></label>)}
           {manageError && <p role="alert">{manageError}</p>}<button className="btn btn--primary" disabled={manageBusy}>Guardar cambios</button>
         </form>
       </Dialog>}
@@ -404,12 +410,11 @@ export default function AdministratorsPage({ session }: AdministratorsPageProps)
                 </label>
                 <input
                   id="admin-phone"
-                  type="tel"
+                  type="tel" inputMode="numeric" maxLength={10} pattern="[0-9]{10}"
                   className="form-input"
                   value={form.phone}
-                  onChange={(e) => update('phone', e.target.value)}
-                  placeholder="Ej. +57 300 1234567"
-                  maxLength={30}
+                  onChange={(e) => update('phone', e.target.value.replace(/[^0-9]/g, '').slice(0, 10))}
+                  placeholder="Ej. 3001234567"
                   required
                 />
               </div>

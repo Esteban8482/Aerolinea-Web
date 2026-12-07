@@ -37,10 +37,10 @@ def traveler(document="000123"):
         apellidos="Traveler",
         fecha_nacimiento="1990-01-01",
         genero="F",
-        telefono="1234567",
+        telefono="3001234567",
         correo="traveler@example.invalid",
         nombre_contacto="Emergency",
-        telefono_contacto="7654321",
+        telefono_contacto="3007654321",
     )
 
 

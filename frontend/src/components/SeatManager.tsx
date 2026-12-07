@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api, ApiError } from '../api'
 import CabinSeatMap, { formatSeatCode } from './CabinSeatMap'
-import type { Silla, Tiquete } from '../types/flight'
+import type { Silla, CheckInTicket } from '../types/flight'
 
 export default function SeatManager({
   ticket,
@@ -9,7 +9,7 @@ export default function SeatManager({
   groupSeatIds = [],
   onChanged,
 }: {
-  ticket: Tiquete
+  ticket: CheckInTicket
   token?: string
   groupSeatIds?: number[]
   onChanged: () => void

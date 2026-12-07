@@ -1,3 +1,4 @@
+import { ageAt, validPhone, phoneMessage, validPersonalName, validPersonalDocument, normalizeDocument, validEmail } from '../bookingValidation'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { CalendarDays } from 'lucide-react'
 import { Link } from 'react-router-dom'
@@ -158,6 +159,9 @@ export default function RegisterPage() {
   /** Validación antes de enviar al backend. */
   function validate(): boolean {
     const errors: FieldErrors = {}
+    if (form.phone && !validPhone(form.phone)) errors.phone = [phoneMessage]
+    const age = ageAt(form.birth_date)
+    if (age < 18 || age > 120) errors.birth_date = ['Indica una edad entre 18 y 120 años.']
 
     if (!form.document_number.trim())
       errors.document_number = ['Este campo es obligatorio.']
@@ -177,12 +181,15 @@ export default function RegisterPage() {
       }
     }
 
+    if (form.first_name && !validPersonalName(form.first_name)) errors.first_name = ['Indica un nombre válido con letras y sin caracteres de control.']
+    if (form.last_name && !validPersonalName(form.last_name)) errors.last_name = ['Indica apellidos válidos con letras y sin caracteres de control.']
+    if (form.document_number && !validPersonalDocument(form.document_number)) errors.document_number = ['Indica un documento alfanumérico válido.']
     if (!form.birth_city_id)
       errors.birth_city_id = ['Este campo es obligatorio.']
     if (!form.document_type) errors.document_type = ['Selecciona el tipo de documento.']
     if (!form.gender) errors.gender = ['Seleccione una opción.']
     if (!form.email.trim()) errors.email = ['Este campo es obligatorio.']
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email))
+    else if (!validEmail(form.email.trim()))
       errors.email = ['Ingrese un correo electrónico válido.']
     if (!form.username.trim())
       errors.username = ['Este campo es obligatorio.']
@@ -203,7 +210,7 @@ export default function RegisterPage() {
 
     if (!accepts)
       errors.accepts_data_policy = [
-        'Debe aceptar la política de tratamiento de datos.',
+        'Debe aceptar la Política de Tratamiento de Datos Personales.',
       ]
 
     setFieldErrors(errors)
@@ -292,9 +299,8 @@ export default function RegisterPage() {
           <div className="alert alert--success">
             <span className="alert__title">¡Su cuenta ha sido creada!</span>
             <span className="alert__body">
-              Hemos enviado un correo de verificación a su dirección de correo
-              electrónico. Revise su bandeja de entrada y haga clic en el enlace
-              para activar su cuenta.
+              Tu cuenta se ha creado correctamente. Revisa tu correo electrónico
+              para completar el proceso de verificación.
             </span>
           </div>
           <div className="mt-2">
@@ -450,13 +456,12 @@ export default function RegisterPage() {
                 </label>
                 <input
                   id="reg-phone"
-                  type="tel"
+                  type="tel" inputMode="numeric" maxLength={10} pattern="[0-9]{10}"
                   className={`form-input ${fieldErrors.phone ? 'form-input--error' : ''}`}
                   value={form.phone}
-                  onChange={(e) => update('phone', e.target.value)}
-                  maxLength={30}
+                  onChange={(e) => update('phone', e.target.value.replace(/[^0-9]/g, '').slice(0, 10))}
                   autoComplete="tel"
-                  placeholder="Ej. +57 300 1234567"
+                  placeholder="Ej. 3001234567"
                 />
                 {fieldError('phone')}
               </div>
@@ -610,12 +615,12 @@ export default function RegisterPage() {
                 He leído y acepto la{' '}
                 {policy?.url ? (
                   <a href={policy.url} target="_blank" rel="noopener noreferrer">
-                    política de tratamiento de datos
+                    Política de Tratamiento de Datos Personales
                   </a>
                 ) : (
-                  'política de tratamiento de datos'
+                  'Política de Tratamiento de Datos Personales'
                 )}
-                .
+                {' '}y autorizo el tratamiento de mi información conforme a las finalidades allí establecidas.
               </span>
             </label>
             {fieldError('accepts_data_policy')}

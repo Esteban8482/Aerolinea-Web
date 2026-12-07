@@ -19,7 +19,7 @@ export default function ChatWidget({ session }: { session: Session }) {
   const allowed = !session.authenticated || session.role === 'CLIENTE'
   useEffect(() => { generation.current++; lock.current = false; setBusy(false); setMessages([]); setError(''); setOpen(false) }, [session.authenticated, session.role])
   async function request(call: () => Promise<ChatResponse>, userText?: string) {
-    if (lock.current) return
+    if (!allowed || lock.current) return
     lock.current = true; setBusy(true); setError(''); retry.current = call
     const current = generation.current
     if (userText) setMessages(prev => [...prev.slice(-39), { id: ++sequence.current, role: 'user', text: /(?:contrase[ñn]a|password|\botp\b|\bcvv\b|\b\d{6,}\b)/i.test(userText) ? 'Mensaje omitido para proteger tus datos.' : userText }])

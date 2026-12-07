@@ -103,7 +103,7 @@ class PaymentMethodCreateSerializer(StrictSerializer):
                 attrs["marca"] = "TARJETA"
         else:
             if not (number.isascii() and number.isdigit() and 6 <= len(number) <= 34):
-                raise serializers.ValidationError({"numero": "Número de cuenta simulado inválido."})
+                raise serializers.ValidationError({"numero": "Número de cuenta inválido."})
         attrs["numero"] = number
         expiry = {"mes_vencimiento", "anio_vencimiento"}
         if attrs["tipo"] == "TARJETA" and not expiry.issubset(attrs):

@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api, ApiError } from '../api'
-import { useOperationKey } from '../operations'
+import { OperationPendingError, definitiveRejection, useOperationKey } from '../operations'
 import { Dialog } from './UI'
 
 interface Method {
@@ -64,13 +64,14 @@ export default function WalletPanel({
   const [challenge, setChallenge] = useState<WithdrawalChallengeInfo | null>(null)
   const [confirmWithdraw, setConfirmWithdraw] = useState(false)
 
+  const transactionLock = useRef(false)
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
   const [confirmDeposit, setConfirmDeposit] = useState(false)
   const [removeMethod, setRemoveMethod] = useState<Method | null>(null)
 
-  const depositKey = useOperationKey()
-  const withdrawKey = useOperationKey()
+  const depositKey = useOperationKey('deposit')
+  const withdrawKey = useOperationKey('withdraw')
 
   const load = useCallback(async () => {
     const [wallet, firstMethods, history] = await Promise.all([
@@ -100,7 +101,7 @@ export default function WalletPanel({
   const errorText = (error: unknown) =>
     error instanceof ApiError
       ? `${error.message} ${Object.values(error.details).flat().join(' ')}`.trim()
-      : 'No se confirmó el resultado. Puedes reintentar la misma operación.'
+      : error instanceof OperationPendingError ? error.message : 'No se confirmó el resultado. Puedes reintentar la misma operación.'
 
   function formatMethodLabel(method?: Method | null): string {
     if (!method) return 'No seleccionado'
@@ -117,13 +118,14 @@ export default function WalletPanel({
   }
 
   async function deposit() {
-    if (!selected) return
+    if (transactionLock.current || !selected) return
+    transactionLock.current = true
     const payload = { monto: amount, medio_pago_id: Number(selected) }
     setBusy(true)
     setNotice('')
     try {
       await api.postWithHeaders('/sales/wallet/deposit/', payload, {
-        'Idempotency-Key': depositKey.forRequest(payload),
+        'Idempotency-Key': await depositKey.forRequest(payload),
       })
       depositKey.clear()
       setNotice('Depósito confirmado.')
@@ -135,8 +137,10 @@ export default function WalletPanel({
         )
       }
     } catch (e) {
+      if (definitiveRejection(e)) depositKey.clear()
       setNotice(errorText(e))
     } finally {
+      transactionLock.current = false
       setBusy(false)
       setConfirmDeposit(false)
     }
@@ -170,12 +174,14 @@ export default function WalletPanel({
     } catch (e) {
       setNotice(errorText(e))
     } finally {
+      transactionLock.current = false
       setBusy(false)
     }
   }
 
   async function executeWithdrawal() {
-    if (!challenge) return
+    if (transactionLock.current || !challenge) return
+    transactionLock.current = true
     const payload = {
       challenge_id: challenge.challenge_id,
       medio_pago_id: challenge.medio_pago_id,
@@ -186,7 +192,7 @@ export default function WalletPanel({
     setNotice('')
     try {
       await api.postWithHeaders('/sales/wallet/withdraw/', payload, {
-        'Idempotency-Key': withdrawKey.forRequest(payload),
+        'Idempotency-Key': await withdrawKey.forRequest(payload),
       })
       withdrawKey.clear()
       setChallenge(null)
@@ -200,8 +206,10 @@ export default function WalletPanel({
         )
       }
     } catch (e) {
+      if (definitiveRejection(e)) withdrawKey.clear()
       setNotice(errorText(e))
     } finally {
+      transactionLock.current = false
       setBusy(false)
       setConfirmWithdraw(false)
     }
@@ -217,6 +225,7 @@ export default function WalletPanel({
     } catch (e) {
       setNotice(errorText(e))
     } finally {
+      transactionLock.current = false
       setBusy(false)
     }
   }
