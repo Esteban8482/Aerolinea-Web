@@ -1,0 +1,74 @@
+[
+  {
+    "id": "MAIL-001",
+    "subject_category": "Verifica tu correo",
+    "observed": 2,
+    "status": "PASS"
+  },
+  {
+    "id": "MAIL-002",
+    "subject_category": "Código de verificación para retiro",
+    "observed": 2,
+    "status": "PASS"
+  },
+  {
+    "id": "MAIL-003",
+    "subject_category": "Tu tiquete",
+    "observed": 21,
+    "status": "PASS"
+  },
+  {
+    "id": "MAIL-004",
+    "subject_category": "Acceso seguro al check-in",
+    "observed": 3,
+    "status": "PASS"
+  },
+  {
+    "id": "MAIL-005",
+    "subject_category": "Vuelo actualizado",
+    "observed": 5,
+    "status": "PASS"
+  },
+  {
+    "id": "MAIL-006",
+    "subject_category": "El horario de tu vuelo cambió",
+    "observed": 1,
+    "status": "PASS"
+  },
+  {
+    "id": "MAIL-007",
+    "subject_category": "Gestiona la cancelación",
+    "observed": 4,
+    "status": "PASS"
+  },
+  {
+    "id": "MAIL-008",
+    "subject_category": "Pasabordo",
+    "observed": 3,
+    "status": "PASS"
+  },
+  {
+    "id": "MAIL-009",
+    "subject_category": "Tiquete reubicado",
+    "observed": 2,
+    "status": "PASS"
+  },
+  {
+    "id": "MAIL-010",
+    "subject_category": "Cancelación resuelta",
+    "observed": 4,
+    "status": "PASS"
+  },
+  {
+    "id": "MAIL-011",
+    "subject_category": "Restablece tu contraseña",
+    "observed": 1,
+    "status": "PASS"
+  },
+  {
+    "id": "MAIL-012",
+    "subject_category": "Nueva respuesta de soporte",
+    "observed": 1,
+    "status": "PASS"
+  }
+]

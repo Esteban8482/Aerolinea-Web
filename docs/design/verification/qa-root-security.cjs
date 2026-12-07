@@ -1,0 +1,4 @@
+const q=require('./qa-helpers.cjs');const c=JSON.parse(q.fs.readFileSync('/tmp/alas-qa-private.json'));
+;(async()=>{const {browser,page}=await q.launch();try{await q.test(page,{id:'ROOT-007',module:'ROOT y administradores',role:'ADMINISTRADOR creado',scenario:'Administrador reactivado permite login',steps:['Después de reactivar, iniciar sesión con la contraseña vigente tras gestión de credenciales.','Verificar rol operativo.']},async()=>{await q.login(page,'ADMINISTRADOR',c.adminEmail,c.adminPassword);await page.getByRole('button',{name:'+ Programar nuevo vuelo',exact:true}).waitFor();await page.getByRole('button',{name:'Cerrar sesión',exact:true}).click()});
+await q.login(page,'ROOT');await page.goto(q.base+'/perfil');await page.getByLabel(/Contraseña actual/).waitFor();await q.snapshot(page);
+}finally{await browser.close()}})().catch(e=>{console.error(e.message);process.exitCode=1})

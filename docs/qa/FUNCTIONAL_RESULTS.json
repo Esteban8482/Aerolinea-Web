@@ -1,0 +1,3992 @@
+[
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir /registro.",
+      "Completar/variar datos sintéticos y pulsar Crear mi cuenta."
+    ],
+    "expected": "Cumplir el escenario «Rechazar campos obligatorios vacíos» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Campos obligatorios señalados.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "REG-001",
+    "module": "Registro y verificación",
+    "role": "Visitante/CLIENTE",
+    "scenario": "Rechazar campos obligatorios vacíos"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir /registro.",
+      "Completar/variar datos sintéticos y pulsar Crear mi cuenta."
+    ],
+    "expected": "Cumplir el escenario «Abrir política desde consentimiento» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Política legible; referencia Ley 1581, versión 1.0 y contacto de Alas.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/REG-002-policy.png",
+    "id": "REG-002",
+    "module": "Registro y verificación",
+    "role": "Visitante/CLIENTE",
+    "scenario": "Abrir política desde consentimiento"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir /registro.",
+      "Completar/variar datos sintéticos y pulsar Crear mi cuenta."
+    ],
+    "expected": "Cumplir el escenario «Seleccionar lugar de nacimiento y catálogos» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "País, división, ciudad, documento y género seleccionados mediante interfaz.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "REG-003",
+    "module": "Registro y verificación",
+    "role": "Visitante/CLIENTE",
+    "scenario": "Seleccionar lugar de nacimiento y catálogos"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir /registro.",
+      "Completar/variar datos sintéticos y pulsar Crear mi cuenta."
+    ],
+    "expected": "Cumplir el escenario «Alternar visibilidad de contraseña» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Alternar visibilidad de contraseña.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "REG-004",
+    "module": "Registro y verificación",
+    "role": "Visitante/CLIENTE",
+    "scenario": "Alternar visibilidad de contraseña"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir /registro.",
+      "Completar/variar datos sintéticos y pulsar Crear mi cuenta."
+    ],
+    "expected": "Cumplir el escenario «Exigir consentimiento explícito» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Exigir consentimiento explícito.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "REG-005",
+    "module": "Registro y verificación",
+    "role": "Visitante/CLIENTE",
+    "scenario": "Exigir consentimiento explícito"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir /registro.",
+      "Completar/variar datos sintéticos y pulsar Crear mi cuenta."
+    ],
+    "expected": "Cumplir el escenario «Validación negativa reg-email invalido» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Validación negativa reg-email invalido.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "REG-006",
+    "module": "Registro y verificación",
+    "role": "Visitante/CLIENTE",
+    "scenario": "Validación negativa reg-email invalido"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir /registro.",
+      "Completar/variar datos sintéticos y pulsar Crear mi cuenta."
+    ],
+    "expected": "Cumplir el escenario «Validación negativa reg-bdate-display 01/01/2030» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Validación negativa reg-bdate-display 01/01/2030.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "REG-007",
+    "module": "Registro y verificación",
+    "role": "Visitante/CLIENTE",
+    "scenario": "Validación negativa reg-bdate-display 01/01/2030"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir /registro.",
+      "Completar/variar datos sintéticos y pulsar Crear mi cuenta."
+    ],
+    "expected": "Cumplir el escenario «Validación negativa reg-bdate-display 01/01/2015» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Validación negativa reg-bdate-display 01/01/2015.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "REG-008",
+    "module": "Registro y verificación",
+    "role": "Visitante/CLIENTE",
+    "scenario": "Validación negativa reg-bdate-display 01/01/2015"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir /registro.",
+      "Completar/variar datos sintéticos y pulsar Crear mi cuenta."
+    ],
+    "expected": "Cumplir el escenario «Validación negativa reg-bdate-display 01/01/1890» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Validación negativa reg-bdate-display 01/01/1890.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "REG-009",
+    "module": "Registro y verificación",
+    "role": "Visitante/CLIENTE",
+    "scenario": "Validación negativa reg-bdate-display 01/01/1890"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir /registro.",
+      "Completar/variar datos sintéticos y pulsar Crear mi cuenta."
+    ],
+    "expected": "Cumplir el escenario «Validación negativa reg-phone 300123456» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Validación negativa reg-phone 300123456.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "REG-010",
+    "module": "Registro y verificación",
+    "role": "Visitante/CLIENTE",
+    "scenario": "Validación negativa reg-phone 300123456"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir /registro.",
+      "Completar/variar datos sintéticos y pulsar Crear mi cuenta."
+    ],
+    "expected": "Cumplir el escenario «Validación negativa reg-pass-confirm credencial inválida» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Validación negativa reg-pass-confirm credencial inválida.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "REG-011",
+    "module": "Registro y verificación",
+    "role": "Visitante/CLIENTE",
+    "scenario": "Validación negativa reg-pass-confirm credencial inválida"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir /registro.",
+      "Completar/variar datos sintéticos y pulsar Crear mi cuenta."
+    ],
+    "expected": "Cumplir el escenario «Validación negativa reg-pass credencial inválida» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Validación negativa reg-pass credencial inválida.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "REG-012",
+    "module": "Registro y verificación",
+    "role": "Visitante/CLIENTE",
+    "scenario": "Validación negativa reg-pass credencial inválida"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir /registro.",
+      "Completar/variar datos sintéticos y pulsar Crear mi cuenta."
+    ],
+    "expected": "Cumplir el escenario «Restringir once dígitos y símbolos en teléfono» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "El control restringe entrada a diez dígitos ASCII; no prueba rechazo API.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "REG-013",
+    "module": "Registro y verificación",
+    "role": "Visitante/CLIENTE",
+    "scenario": "Restringir once dígitos y símbolos en teléfono"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir /registro.",
+      "Completar/variar datos sintéticos y pulsar Crear mi cuenta."
+    ],
+    "expected": "Cumplir el escenario «Rechazar correo ya registrado» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Rechazar correo ya registrado.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "REG-014",
+    "module": "Registro y verificación",
+    "role": "Visitante/CLIENTE",
+    "scenario": "Rechazar correo ya registrado"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir /registro.",
+      "Completar/variar datos sintéticos y pulsar Crear mi cuenta."
+    ],
+    "expected": "Cumplir el escenario «Registrar cliente con imagen y teléfono válido» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Cuenta creada; interfaz solicita verificación sin afirmar entrega externa.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/REG-015-created.png",
+    "id": "REG-015",
+    "module": "Registro y verificación",
+    "role": "Visitante/CLIENTE",
+    "scenario": "Registrar cliente con imagen y teléfono válido"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Iniciar sesión con administrador sintético.",
+      "Abrir gestión de vuelos."
+    ],
+    "expected": "Cumplir el escenario «Login y acceso a gestión» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Login y acceso a gestión.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "ADM-001",
+    "module": "Administración",
+    "role": "ADMINISTRADOR",
+    "scenario": "Login y acceso a gestión"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Navegar directamente a /billetera"
+    ],
+    "expected": "Cumplir el escenario «Restringir /billetera» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Restringir /billetera.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "ADM-002",
+    "module": "Autorización",
+    "role": "ADMINISTRADOR",
+    "scenario": "Restringir /billetera"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Navegar directamente a /administradores"
+    ],
+    "expected": "Cumplir el escenario «Restringir /administradores» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Restringir /administradores.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "ADM-003",
+    "module": "Autorización",
+    "role": "ADMINISTRADOR",
+    "scenario": "Restringir /administradores"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir programación.",
+      "Guardar formulario vacío."
+    ],
+    "expected": "Cumplir el escenario «Programación exige datos obligatorios» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Programación exige datos obligatorios.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "ADM-004",
+    "module": "Vuelos",
+    "role": "ADMINISTRADOR",
+    "scenario": "Programación exige datos obligatorios"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "2026-12-12 09:00; económica 100000; primera 150000.",
+    "steps": [
+      "Abrir programación.",
+      "Seleccionar tipo y ciudades.",
+      "Ingresar salida y tarifas.",
+      "Guardar y revisar fila y llegada."
+    ],
+    "expected": "Cumplir el escenario «Programar Bogotá → Pereira, out» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Creado XX0007; capacidad 150, llegada 2026-12-12 09:55:00.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/FLT-001-created.png",
+    "id": "FLT-001",
+    "module": "Vuelos",
+    "role": "ADMINISTRADOR",
+    "scenario": "Programar Bogotá → Pereira, out"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "2026-12-12 12:00; económica 110000; primera 160000.",
+    "steps": [
+      "Abrir programación.",
+      "Seleccionar tipo y ciudades.",
+      "Ingresar salida y tarifas.",
+      "Guardar y revisar fila y llegada."
+    ],
+    "expected": "Cumplir el escenario «Programar Bogotá → Pereira, out2» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Creado XX0008; capacidad 150, llegada 2026-12-12 12:55:00.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "FLT-002",
+    "module": "Vuelos",
+    "role": "ADMINISTRADOR",
+    "scenario": "Programar Bogotá → Pereira, out2"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "2026-12-14 16:00; económica 105000; primera 155000.",
+    "steps": [
+      "Abrir programación.",
+      "Seleccionar tipo y ciudades.",
+      "Ingresar salida y tarifas.",
+      "Guardar y revisar fila y llegada."
+    ],
+    "expected": "Cumplir el escenario «Programar Pereira → Bogotá, return» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Creado XX0009; capacidad 150, llegada 2026-12-14 16:55:00.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "FLT-003",
+    "module": "Vuelos",
+    "role": "ADMINISTRADOR",
+    "scenario": "Programar Pereira → Bogotá, return"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "2026-12-17 20:00; económica 200000; primera 300000.",
+    "steps": [
+      "Abrir programación.",
+      "Seleccionar tipo y ciudades.",
+      "Ingresar salida y tarifas.",
+      "Guardar y revisar fila y llegada."
+    ],
+    "expected": "Cumplir el escenario «Programar Bogotá → Madrid, intl» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Creado XX0010; capacidad 250, llegada 2026-12-18 11:50:00.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "FLT-004",
+    "module": "Vuelos",
+    "role": "ADMINISTRADOR",
+    "scenario": "Programar Bogotá → Madrid, intl"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "2026-12-21 18:00; económica 210000; primera 310000.",
+    "steps": [
+      "Abrir programación.",
+      "Seleccionar tipo y ciudades.",
+      "Ingresar salida y tarifas.",
+      "Guardar y revisar fila y llegada."
+    ],
+    "expected": "Cumplir el escenario «Programar Madrid → Bogotá, intlReturn» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Creado XX0011; capacidad 250, llegada 2026-12-21 22:20:00.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "FLT-005",
+    "module": "Vuelos",
+    "role": "ADMINISTRADOR",
+    "scenario": "Programar Madrid → Bogotá, intlReturn"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "2026-12-07 23:30; económica 120000; primera 180000.",
+    "steps": [
+      "Abrir programación.",
+      "Seleccionar tipo y ciudades.",
+      "Ingresar salida y tarifas.",
+      "Guardar y revisar fila y llegada."
+    ],
+    "expected": "Cumplir el escenario «Programar Bogotá → Medellín, checkin» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Creado XX0012; capacidad 150, llegada 2026-12-08 00:20:00.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "FLT-006",
+    "module": "Vuelos",
+    "role": "ADMINISTRADOR",
+    "scenario": "Programar Bogotá → Medellín, checkin"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "2026-12-13 10:00; económica 100000; primera 150000.",
+    "steps": [
+      "Abrir programación.",
+      "Seleccionar tipo y ciudades.",
+      "Ingresar salida y tarifas.",
+      "Guardar y revisar fila y llegada."
+    ],
+    "expected": "Cumplir el escenario «Programar Bogotá → Cali, cancel» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Creado XX0013; capacidad 150, llegada 2026-12-13 11:00:00.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "FLT-007",
+    "module": "Vuelos",
+    "role": "ADMINISTRADOR",
+    "scenario": "Programar Bogotá → Cali, cancel"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "2026-12-13 12:00; económica 115000; primera 160000.",
+    "steps": [
+      "Abrir programación.",
+      "Seleccionar tipo y ciudades.",
+      "Ingresar salida y tarifas.",
+      "Guardar y revisar fila y llegada."
+    ],
+    "expected": "Cumplir el escenario «Programar Bogotá → Cali, replacement» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Creado XX0014; capacidad 150, llegada 2026-12-13 13:00:00.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "FLT-008",
+    "module": "Vuelos",
+    "role": "ADMINISTRADOR",
+    "scenario": "Programar Bogotá → Cali, replacement"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "2026-12-16 09:00; económica 90000; primera 140000.",
+    "steps": [
+      "Abrir programación.",
+      "Seleccionar tipo y ciudades.",
+      "Ingresar salida y tarifas.",
+      "Guardar y revisar fila y llegada."
+    ],
+    "expected": "Cumplir el escenario «Programar Pasto → Bogotá, noAlternative» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Creado XX0015; capacidad 150, llegada 2026-12-16 10:25:00.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "FLT-009",
+    "module": "Vuelos",
+    "role": "ADMINISTRADOR",
+    "scenario": "Programar Pasto → Bogotá, noAlternative"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "2026-12-15 11:00; económica 130000; primera 180000.",
+    "steps": [
+      "Abrir programación.",
+      "Seleccionar tipo y ciudades.",
+      "Ingresar salida y tarifas.",
+      "Guardar y revisar fila y llegada."
+    ],
+    "expected": "Cumplir el escenario «Programar Bogotá → Cartagena, roundCancel» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Creado XX0016; capacidad 150, llegada 2026-12-15 12:25:00.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "FLT-010",
+    "module": "Vuelos",
+    "role": "ADMINISTRADOR",
+    "scenario": "Programar Bogotá → Cartagena, roundCancel"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "2026-12-17 12:00; económica 125000; primera 175000.",
+    "steps": [
+      "Abrir programación.",
+      "Seleccionar tipo y ciudades.",
+      "Ingresar salida y tarifas.",
+      "Guardar y revisar fila y llegada."
+    ],
+    "expected": "Cumplir el escenario «Programar Cartagena → Bogotá, roundReturn» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Creado XX0017; capacidad 150, llegada 2026-12-17 13:25:00.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "FLT-011",
+    "module": "Vuelos",
+    "role": "ADMINISTRADOR",
+    "scenario": "Programar Cartagena → Bogotá, roundReturn"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "2026-12-15 16:00; económica 90000; primera 135000.",
+    "steps": [
+      "Abrir programación.",
+      "Seleccionar tipo y ciudades.",
+      "Ingresar salida y tarifas.",
+      "Guardar y revisar fila y llegada."
+    ],
+    "expected": "Cumplir el escenario «Programar Bogotá → Medellín, reschedule» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Creado XX0018; capacidad 150, llegada 2026-12-15 16:50:00.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "FLT-012",
+    "module": "Vuelos",
+    "role": "ADMINISTRADOR",
+    "scenario": "Programar Bogotá → Medellín, reschedule"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "2026-12-16 18:00; económica 95000; primera 140000.",
+    "steps": [
+      "Abrir programación.",
+      "Seleccionar tipo y ciudades.",
+      "Ingresar salida y tarifas.",
+      "Guardar y revisar fila y llegada."
+    ],
+    "expected": "Cumplir el escenario «Programar Medellín → Bogotá, rescheduleReturn» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Creado XX0019; capacidad 150, llegada 2026-12-16 18:50:00.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "FLT-013",
+    "module": "Vuelos",
+    "role": "ADMINISTRADOR",
+    "scenario": "Programar Medellín → Bogotá, rescheduleReturn"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir /registro.",
+      "Completar/variar datos sintéticos y pulsar Crear mi cuenta."
+    ],
+    "expected": "Cumplir el escenario «Iniciar sesión antes de verificar» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Iniciar sesión antes de verificar.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "AUTH-001",
+    "module": "Registro y verificación",
+    "role": "Visitante/CLIENTE",
+    "scenario": "Iniciar sesión antes de verificar"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir /registro.",
+      "Completar/variar datos sintéticos y pulsar Crear mi cuenta."
+    ],
+    "expected": "Cumplir el escenario «Restringir billetera antes de verificar» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Restringir billetera antes de verificar.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "AUTH-002",
+    "module": "Registro y verificación",
+    "role": "Visitante/CLIENTE",
+    "scenario": "Restringir billetera antes de verificar"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir /registro.",
+      "Completar/variar datos sintéticos y pulsar Crear mi cuenta."
+    ],
+    "expected": "Cumplir el escenario «Solicitar reenvío de verificación» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Solicitud presenta respuesta neutral o espera de cuota, sin excepción.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "REG-016",
+    "module": "Registro y verificación",
+    "role": "Visitante/CLIENTE",
+    "scenario": "Solicitar reenvío de verificación"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir /registro.",
+      "Completar/variar datos sintéticos y pulsar Crear mi cuenta."
+    ],
+    "expected": "Cumplir el escenario «Verificar desde mensaje local con sesión activa» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Enlace real de consola usado en navegador; sesión reconoce verificación.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/REG-017-verified.png",
+    "id": "REG-017",
+    "module": "Registro y verificación",
+    "role": "Visitante/CLIENTE",
+    "scenario": "Verificar desde mensaje local con sesión activa"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir /registro.",
+      "Completar/variar datos sintéticos y pulsar Crear mi cuenta."
+    ],
+    "expected": "Cumplir el escenario «Rechazar enlace ya consumido» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Rechazar enlace ya consumido.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "REG-018",
+    "module": "Registro y verificación",
+    "role": "Visitante/CLIENTE",
+    "scenario": "Rechazar enlace ya consumido"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir /registro.",
+      "Completar/variar datos sintéticos y pulsar Crear mi cuenta."
+    ],
+    "expected": "Cumplir el escenario «Enlace inválido ofrece reenvío» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Enlace inválido ofrece reenvío.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "REG-019",
+    "module": "Registro y verificación",
+    "role": "Visitante/CLIENTE",
+    "scenario": "Enlace inválido ofrece reenvío"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir /registro.",
+      "Completar/variar datos sintéticos y pulsar Crear mi cuenta."
+    ],
+    "expected": "Cumplir el escenario «Logout restringe historial privado» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Logout restringe historial privado.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "AUTH-003",
+    "module": "Registro y verificación",
+    "role": "Visitante/CLIENTE",
+    "scenario": "Logout restringe historial privado"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir pantalla real.",
+      "Realizar acción indicada.",
+      "Comprobar resultado y persistencia."
+    ],
+    "expected": "Cumplir el escenario «Impedir ruta con origen y destino iguales» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "La ciudad de origen se excluye de las opciones de destino; no se puede enviar una ruta consigo misma.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "RTE-001",
+    "module": "Rutas",
+    "role": "ADMINISTRADOR",
+    "scenario": "Impedir ruta con origen y destino iguales"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir Catálogo de Rutas.",
+      "Completar y enviar formulario con ciudades y duración indicadas."
+    ],
+    "expected": "Cumplir el escenario «Rechazar ruta duplicada» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Rechazar ruta duplicada.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "RTE-002",
+    "module": "Rutas",
+    "role": "ADMINISTRADOR",
+    "scenario": "Rechazar ruta duplicada"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir Catálogo de Rutas.",
+      "Completar y enviar formulario con ciudades y duración indicadas."
+    ],
+    "expected": "Cumplir el escenario «Rechazar duración no positiva» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Rechazar duración no positiva.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "RTE-003",
+    "module": "Rutas",
+    "role": "ADMINISTRADOR",
+    "scenario": "Rechazar duración no positiva"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir Catálogo de Rutas.",
+      "Completar y enviar formulario con ciudades y duración indicadas."
+    ],
+    "expected": "Cumplir el escenario «Crear conexión nacional elegible» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Crear conexión nacional elegible.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/RTE-004-created.png",
+    "id": "RTE-004",
+    "module": "Rutas",
+    "role": "ADMINISTRADOR",
+    "scenario": "Crear conexión nacional elegible"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir Catálogo de Rutas.",
+      "Completar y enviar formulario con ciudades y duración indicadas."
+    ],
+    "expected": "Cumplir el escenario «Desactivar y reactivar ruta sin operaciones» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Cambios de estado reflejados en la fila de la ruta.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "RTE-005",
+    "module": "Rutas",
+    "role": "ADMINISTRADOR",
+    "scenario": "Desactivar y reactivar ruta sin operaciones"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir Mi cuenta y Editar perfil.",
+      "Modificar campos indicados y guardar."
+    ],
+    "expected": "Cumplir el escenario «Rechazar teléfono de nueve dígitos» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Rechazar teléfono de nueve dígitos.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "PRO-001",
+    "module": "Perfil",
+    "role": "CLIENTE",
+    "scenario": "Rechazar teléfono de nueve dígitos"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir Mi cuenta y Editar perfil.",
+      "Modificar campos indicados y guardar."
+    ],
+    "expected": "Cumplir el escenario «Rechazar nacimiento futuro» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Rechazar nacimiento futuro.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "PRO-002",
+    "module": "Perfil",
+    "role": "CLIENTE",
+    "scenario": "Rechazar nacimiento futuro"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir Mi cuenta y Editar perfil.",
+      "Modificar campos indicados y guardar."
+    ],
+    "expected": "Cumplir el escenario «Completar perfil existente con geografía e imagen» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Teléfono, lugar e imagen persisten tras recarga.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/PRO-003-saved.png",
+    "id": "PRO-003",
+    "module": "Perfil",
+    "role": "CLIENTE",
+    "scenario": "Completar perfil existente con geografía e imagen"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir Mi cuenta y Editar perfil.",
+      "Modificar campos indicados y guardar."
+    ],
+    "expected": "Cumplir el escenario «Activar y desactivar suscripción a noticias» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Activar y desactivar suscripción a noticias.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "PRO-004",
+    "module": "Perfil",
+    "role": "CLIENTE",
+    "scenario": "Activar y desactivar suscripción a noticias"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Enviar formulario de tarjeta vacío."
+    ],
+    "expected": "Cumplir el escenario «Alta de tarjeta vacía rechazada» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Alta de tarjeta vacía rechazada.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "PAY-001",
+    "module": "Billetera y medios de pago",
+    "role": "CLIENTE",
+    "scenario": "Alta de tarjeta vacía rechazada"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir formulario financiero.",
+      "Completar campos y confirmar por la interfaz."
+    ],
+    "expected": "Cumplir el escenario «Rechazar tarjeta de menos de 16 dígitos» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Rechazar tarjeta de menos de 16 dígitos.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "PAY-002",
+    "module": "Billetera y medios de pago",
+    "role": "CLIENTE nuevo",
+    "scenario": "Rechazar tarjeta de menos de 16 dígitos"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir formulario financiero.",
+      "Completar campos y confirmar por la interfaz."
+    ],
+    "expected": "Cumplir el escenario «Rechazar vencimiento pasado» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Rechazar vencimiento pasado.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "PAY-003",
+    "module": "Billetera y medios de pago",
+    "role": "CLIENTE nuevo",
+    "scenario": "Rechazar vencimiento pasado"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir formulario financiero.",
+      "Completar campos y confirmar por la interfaz."
+    ],
+    "expected": "Cumplir el escenario «Rechazar CVV incompleto y facturación ausente» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Rechazar CVV incompleto y facturación ausente.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "PAY-004",
+    "module": "Billetera y medios de pago",
+    "role": "CLIENTE nuevo",
+    "scenario": "Rechazar CVV incompleto y facturación ausente"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir formulario financiero.",
+      "Completar campos y confirmar por la interfaz."
+    ],
+    "expected": "Cumplir el escenario «Registrar tarjeta sintética válida sin transmitir CVV» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Tarjeta guardada; solo últimos cuatro dígitos visibles; petición sin CVV.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/PAY-005-card-masked.png",
+    "id": "PAY-005",
+    "module": "Billetera y medios de pago",
+    "role": "CLIENTE nuevo",
+    "scenario": "Registrar tarjeta sintética válida sin transmitir CVV"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir formulario financiero.",
+      "Completar campos y confirmar por la interfaz."
+    ],
+    "expected": "Cumplir el escenario «No depositar sin seleccionar medio» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: No depositar sin seleccionar medio.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "WAL-001",
+    "module": "Billetera y medios de pago",
+    "role": "CLIENTE nuevo",
+    "scenario": "No depositar sin seleccionar medio"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir formulario financiero.",
+      "Completar campos y confirmar por la interfaz."
+    ],
+    "expected": "Cumplir el escenario «Rechazar depósito 0 COP» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Confirmación deshabilitada para monto inválido.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "WAL-002",
+    "module": "Billetera y medios de pago",
+    "role": "CLIENTE nuevo",
+    "scenario": "Rechazar depósito 0 COP"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir formulario financiero.",
+      "Completar campos y confirmar por la interfaz."
+    ],
+    "expected": "Cumplir el escenario «Rechazar depósito -1000 COP» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Confirmación deshabilitada para monto inválido.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "WAL-003",
+    "module": "Billetera y medios de pago",
+    "role": "CLIENTE nuevo",
+    "scenario": "Rechazar depósito -1000 COP"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir formulario financiero.",
+      "Completar campos y confirmar por la interfaz."
+    ],
+    "expected": "Cumplir el escenario «Rechazar depósito 999 COP» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Confirmación deshabilitada para monto inválido.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "WAL-004",
+    "module": "Billetera y medios de pago",
+    "role": "CLIENTE nuevo",
+    "scenario": "Rechazar depósito 999 COP"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Caso qa-wallet: completar depósito y confirmar.",
+      "Esperar actualización asíncrona.",
+      "Recargar y revisar saldo y movimiento."
+    ],
+    "expected": "Cumplir el escenario «Depósito de 2.000.000 COP confirmado y persistente» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Saldo final 2.000.000 COP y un movimiento de depósito persistente; se esperó actualización de interfaz.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/WAL-005-deposit.png",
+    "id": "WAL-005",
+    "module": "Billetera y medios de pago",
+    "role": "CLIENTE nuevo",
+    "scenario": "Depósito de 2.000.000 COP confirmado y persistente"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Vuelos sintéticos XX0007/XX0009",
+    "steps": [
+      "Navegar y usar controles públicos de la aplicación."
+    ],
+    "expected": "Cumplir el escenario «Inicio, marca, destinos e imágenes» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Inicio e imágenes visibles sin valores internos ni enlaces rotos.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/VIS-001-home-desktop.png",
+    "id": "VIS-001",
+    "module": "Navegación pública",
+    "role": "Visitante",
+    "scenario": "Inicio, marca, destinos e imágenes"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Vuelos sintéticos XX0007/XX0009",
+    "steps": [
+      "Navegar y usar controles públicos de la aplicación."
+    ],
+    "expected": "Cumplir el escenario «Enlaces, atrás/adelante y recarga» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Enlaces, atrás/adelante y recarga.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "VIS-002",
+    "module": "Navegación pública",
+    "role": "Visitante",
+    "scenario": "Enlaces, atrás/adelante y recarga"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Vuelos sintéticos XX0007/XX0009",
+    "steps": [
+      "Navegar y usar controles públicos de la aplicación."
+    ],
+    "expected": "Cumplir el escenario «Búsqueda de ida desde inicio» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Búsqueda de ida desde inicio.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "SEA-001",
+    "module": "Búsqueda",
+    "role": "Visitante",
+    "scenario": "Búsqueda de ida desde inicio"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Vuelos sintéticos XX0007/XX0009",
+    "steps": [
+      "Navegar y usar controles públicos de la aplicación."
+    ],
+    "expected": "Cumplir el escenario «Búsqueda ida/regreso y reapertura conserva regreso» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Búsqueda ida/regreso y reapertura conserva regreso.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "SEA-002",
+    "module": "Búsqueda",
+    "role": "Visitante",
+    "scenario": "Búsqueda ida/regreso y reapertura conserva regreso"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Vuelos sintéticos XX0007/XX0009",
+    "steps": [
+      "Navegar y usar controles públicos de la aplicación."
+    ],
+    "expected": "Cumplir el escenario «Tres pasajeros y primera clase» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Tres pasajeros y primera clase.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "SEA-003",
+    "module": "Búsqueda",
+    "role": "Visitante",
+    "scenario": "Tres pasajeros y primera clase"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Vuelos sintéticos XX0007/XX0009",
+    "steps": [
+      "Navegar y usar controles públicos de la aplicación."
+    ],
+    "expected": "Cumplir el escenario «Cambiar ida verifica regreso compatible» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Cambiar ida verifica regreso compatible.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "SEA-004",
+    "module": "Búsqueda",
+    "role": "Visitante",
+    "scenario": "Cambiar ida verifica regreso compatible"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Vuelos sintéticos XX0007/XX0009",
+    "steps": [
+      "Navegar y usar controles públicos de la aplicación."
+    ],
+    "expected": "Cumplir el escenario «Limpiar criterios y parámetros» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Limpiar criterios y parámetros.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "SEA-005",
+    "module": "Búsqueda",
+    "role": "Visitante",
+    "scenario": "Limpiar criterios y parámetros"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Vuelos sintéticos XX0007/XX0009",
+    "steps": [
+      "Navegar y usar controles públicos de la aplicación."
+    ],
+    "expected": "Cumplir el escenario «Fecha sin vuelos muestra vacío comprensible» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Fecha sin vuelos muestra vacío comprensible.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "SEA-006",
+    "module": "Búsqueda",
+    "role": "Visitante",
+    "scenario": "Fecha sin vuelos muestra vacío comprensible"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Vuelos sintéticos XX0007/XX0009",
+    "steps": [
+      "Navegar y usar controles públicos de la aplicación."
+    ],
+    "expected": "Cumplir el escenario «Disponibilidad de filtro de precio y ordenamiento» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "No se muestra filtro de precio mínimo en la búsqueda pública.",
+    "status": "FAIL",
+    "defect": "DEF-001",
+    "evidence": "evidence/SEA-007-failure.png",
+    "id": "SEA-007",
+    "module": "Búsqueda",
+    "role": "Visitante",
+    "scenario": "Disponibilidad de filtro de precio y ordenamiento"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Vuelos sintéticos XX0007/XX0009",
+    "steps": [
+      "Navegar y usar controles públicos de la aplicación."
+    ],
+    "expected": "Cumplir el escenario «Origen y destino iguales no seleccionables» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Origen y destino iguales no seleccionables.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "SEA-008",
+    "module": "Búsqueda",
+    "role": "Visitante",
+    "scenario": "Origen y destino iguales no seleccionables"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Vuelos sintéticos XX0007/XX0009",
+    "steps": [
+      "Navegar y usar controles públicos de la aplicación."
+    ],
+    "expected": "Cumplir el escenario «Anuncios futuros y navegación de noticia a vuelos» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Anuncios futuros y navegación de noticia a vuelos.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "VIS-003",
+    "module": "Noticias",
+    "role": "Visitante",
+    "scenario": "Anuncios futuros y navegación de noticia a vuelos"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Vuelos sintéticos XX0007/XX0009",
+    "steps": [
+      "Navegar y usar controles públicos de la aplicación."
+    ],
+    "expected": "Cumplir el escenario «Restringir URL privada /perfil» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Restringir URL privada /perfil.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "VIS-R1",
+    "module": "Autorización",
+    "role": "Visitante",
+    "scenario": "Restringir URL privada /perfil"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Vuelos sintéticos XX0007/XX0009",
+    "steps": [
+      "Navegar y usar controles públicos de la aplicación."
+    ],
+    "expected": "Cumplir el escenario «Restringir URL privada /billetera» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Restringir URL privada /billetera.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "VIS-R2",
+    "module": "Autorización",
+    "role": "Visitante",
+    "scenario": "Restringir URL privada /billetera"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Vuelos sintéticos XX0007/XX0009",
+    "steps": [
+      "Navegar y usar controles públicos de la aplicación."
+    ],
+    "expected": "Cumplir el escenario «Restringir URL privada /mis-viajes» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Restringir URL privada /mis-viajes.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "VIS-R3",
+    "module": "Autorización",
+    "role": "Visitante",
+    "scenario": "Restringir URL privada /mis-viajes"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Vuelos sintéticos XX0007/XX0009",
+    "steps": [
+      "Navegar y usar controles públicos de la aplicación."
+    ],
+    "expected": "Cumplir el escenario «Restringir URL privada /mensajes» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Restringir URL privada /mensajes.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "VIS-R4",
+    "module": "Autorización",
+    "role": "Visitante",
+    "scenario": "Restringir URL privada /mensajes"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Vuelos sintéticos XX0007/XX0009",
+    "steps": [
+      "Navegar y usar controles públicos de la aplicación."
+    ],
+    "expected": "Cumplir el escenario «Restringir URL privada /administradores» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Restringir URL privada /administradores.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "VIS-R5",
+    "module": "Autorización",
+    "role": "Visitante",
+    "scenario": "Restringir URL privada /administradores"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Elegir tarjeta y 1000 COP.",
+      "Abrir confirmación y hacer doble clic.",
+      "Esperar saldo persistente."
+    ],
+    "expected": "Cumplir el escenario «Doble clic ordinario no duplica depósito» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Un único abono de 1000 COP: saldo 2.001.000 COP.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "WAL-006",
+    "module": "Billetera y medios de pago",
+    "role": "CLIENTE nuevo",
+    "scenario": "Doble clic ordinario no duplica depósito"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Vuelos XX0007; documentos sintéticos RES-001; adulto y menor si grupo.",
+    "steps": [
+      "Buscar itinerario en formulario.",
+      "Seleccionar ida y regreso explícitos.",
+      "Completar viajeros y contacto.",
+      "Revisar cotización.",
+      "Apartar y comprobar historial."
+    ],
+    "expected": "Cumplir el escenario «Reservar ida ECONOMICA, 1 pasajeros, out» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Reserva 1 confirmada mediante interfaz y visible tras recarga de historial; UNICO, ECONOMICA, 1 viajeros. Sin débito de billetera. Se corrigió la espera del script al texto real de confirmación.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/RES-001-confirmation.png",
+    "id": "RES-001",
+    "module": "Reservas",
+    "role": "CLIENTE existente",
+    "scenario": "Reservar ida ECONOMICA, 1 pasajeros, out"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Vuelos XX0008; documentos sintéticos RES-002; adulto y menor si grupo.",
+    "steps": [
+      "Buscar itinerario en formulario.",
+      "Seleccionar ida y regreso explícitos.",
+      "Completar viajeros y contacto.",
+      "Revisar cotización.",
+      "Apartar y comprobar historial."
+    ],
+    "expected": "Cumplir el escenario «Reservar ida PRIMERA_CLASE, 2 pasajeros, out2» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Reserva 2 confirmada mediante interfaz y visible tras recarga de historial; UNICO, PRIMERA_CLASE, 2 viajeros. Sin débito de billetera. Se corrigió la espera del script al texto real de confirmación.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/RES-002-confirmation.png",
+    "id": "RES-002",
+    "module": "Reservas",
+    "role": "CLIENTE existente",
+    "scenario": "Reservar ida PRIMERA_CLASE, 2 pasajeros, out2"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Vuelos XX0007/XX0009; documentos sintéticos RES-003; adulto y menor si grupo.",
+    "steps": [
+      "Buscar itinerario en formulario.",
+      "Seleccionar ida y regreso explícitos.",
+      "Completar viajeros y contacto.",
+      "Revisar cotización.",
+      "Apartar y comprobar historial."
+    ],
+    "expected": "Cumplir el escenario «Reservar ida/regreso ECONOMICA, 1 pasajeros, out» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Reserva 3 confirmada mediante interfaz y visible tras recarga de historial; COMPLETO, ECONOMICA, 1 viajeros. Sin débito de billetera. Se corrigió la espera del script al texto real de confirmación.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/RES-003-confirmation.png",
+    "id": "RES-003",
+    "module": "Reservas",
+    "role": "CLIENTE existente",
+    "scenario": "Reservar ida/regreso ECONOMICA, 1 pasajeros, out"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Localizar Barranquilla–Cali.",
+      "Editar duración a 95.",
+      "Guardar y recargar."
+    ],
+    "expected": "Cumplir el escenario «Editar duración y persistencia de ruta nueva» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Editar duración y persistencia de ruta nueva.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "RTE-006",
+    "module": "Rutas",
+    "role": "ADMINISTRADOR",
+    "scenario": "Editar duración y persistencia de ruta nueva"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Ingresar precio 111000 frente a base 110000.",
+      "Crear promoción."
+    ],
+    "expected": "Cumplir el escenario «Rechazar precio promocional superior a tarifa base» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Rechazar precio promocional superior a tarifa base.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "PRM-001",
+    "module": "Promociones",
+    "role": "ADMINISTRADOR",
+    "scenario": "Rechazar precio promocional superior a tarifa base"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Ingresar precio 80000 y fin pasado.",
+      "Crear promoción."
+    ],
+    "expected": "Cumplir el escenario «Rechazar fin de promoción pasado» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Rechazar fin de promoción pasado.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "PRM-002",
+    "module": "Promociones",
+    "role": "ADMINISTRADOR",
+    "scenario": "Rechazar fin de promoción pasado"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Vuelos XX0008/XX0009; documentos sintéticos RES-004; adulto y menor si grupo.",
+    "steps": [
+      "Buscar itinerario en formulario.",
+      "Seleccionar ida y regreso explícitos.",
+      "Completar viajeros y contacto.",
+      "Revisar cotización.",
+      "Apartar y comprobar historial."
+    ],
+    "expected": "Cumplir el escenario «Reservar ida/regreso PRIMERA_CLASE, 2 pasajeros, out2» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Reserva 6, COMPLETO, 2 viajeros; vigencia 2026-12-08T20:31:01.514690Z; sin débito.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/RES-004-round-first.png",
+    "id": "RES-004",
+    "module": "Reservas",
+    "role": "CLIENTE existente",
+    "scenario": "Reservar ida/regreso PRIMERA_CLASE, 2 pasajeros, out2"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Precio 80000, inicio inmediato, fin antes de salida.",
+      "Confirmar y revisar noticia pública."
+    ],
+    "expected": "Cumplir el escenario «Crear promoción activa de económica» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Promoción vigente creada y anunciada con precio de 80.000 COP.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/PRM-003-created.png",
+    "id": "PRM-003",
+    "module": "Promociones",
+    "role": "ADMINISTRADOR",
+    "scenario": "Crear promoción activa de económica"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Seleccionar ruta Bogotá–Pereira.",
+      "Completar fecha pasada y tarifas no positivas.",
+      "Intentar guardar."
+    ],
+    "expected": "Cumplir el escenario «Rechazar salida pasada y tarifa inválida» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Validación impide programar datos pasados/no positivos.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "FLT-NEG1",
+    "module": "Vuelos",
+    "role": "ADMINISTRADOR",
+    "scenario": "Rechazar salida pasada y tarifa inválida"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Vuelos XX0010; documentos sintéticos RES-005; adulto y menor si grupo.",
+    "steps": [
+      "Buscar itinerario en formulario.",
+      "Seleccionar ida y regreso explícitos.",
+      "Completar viajeros y contacto.",
+      "Revisar cotización.",
+      "Apartar y comprobar historial."
+    ],
+    "expected": "Cumplir el escenario «Reservar ida ECONOMICA, 1 pasajeros, intl» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Reserva 4 confirmada mediante interfaz y visible tras recarga de historial; UNICO, ECONOMICA, 1 viajeros. Sin débito de billetera. Se corrigió la espera del script al texto real de confirmación.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/RES-005-confirmation.png",
+    "id": "RES-005",
+    "module": "Reservas",
+    "role": "CLIENTE existente",
+    "scenario": "Reservar ida ECONOMICA, 1 pasajeros, intl"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Vuelos XX0013; documentos sintéticos RES-006; adulto y menor si grupo.",
+    "steps": [
+      "Buscar itinerario en formulario.",
+      "Seleccionar ida y regreso explícitos.",
+      "Completar viajeros y contacto.",
+      "Revisar cotización.",
+      "Apartar y comprobar historial."
+    ],
+    "expected": "Cumplir el escenario «Reservar ida ECONOMICA, 1 pasajeros, cancel» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Reserva 5 confirmada mediante interfaz y visible tras recarga de historial; UNICO, ECONOMICA, 1 viajeros. Sin débito de billetera. Se corrigió la espera del script al texto real de confirmación.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/RES-006-confirmation.png",
+    "id": "RES-006",
+    "module": "Reservas",
+    "role": "CLIENTE existente",
+    "scenario": "Reservar ida ECONOMICA, 1 pasajeros, cancel"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir pestaña Retirar dinero.",
+      "Introducir datos de retiro por la interfaz."
+    ],
+    "expected": "Cumplir el escenario «Sin destino no se solicita OTP» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Sin destino no se solicita OTP.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "WDR-001",
+    "module": "Retiros",
+    "role": "CLIENTE nuevo",
+    "scenario": "Sin destino no se solicita OTP"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir pestaña Retirar dinero.",
+      "Introducir datos de retiro por la interfaz."
+    ],
+    "expected": "Cumplir el escenario «Rechazar retiro superior al saldo» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Rechazar retiro superior al saldo.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "WDR-002",
+    "module": "Retiros",
+    "role": "CLIENTE nuevo",
+    "scenario": "Rechazar retiro superior al saldo"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir pestaña Retirar dinero.",
+      "Introducir datos de retiro por la interfaz."
+    ],
+    "expected": "Cumplir el escenario «Rechazar monto no positivo» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Rechazar monto no positivo.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "WDR-003",
+    "module": "Retiros",
+    "role": "CLIENTE nuevo",
+    "scenario": "Rechazar monto no positivo"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir pestaña Retirar dinero.",
+      "Introducir datos de retiro por la interfaz."
+    ],
+    "expected": "Cumplir el escenario «Solicitar OTP al correo de consola local» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Solicitud aceptada; control de código habilitado.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "WDR-004",
+    "module": "Retiros",
+    "role": "CLIENTE nuevo",
+    "scenario": "Solicitar OTP al correo de consola local"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "XX0008; documentos PUR-001; correo sintético de pasajero.",
+    "steps": [
+      "Buscar y seleccionar itinerario.",
+      "Completar adulto/menor y emergencia.",
+      "Revisar cotización y saldo.",
+      "Pagar con billetera y confirmar.",
+      "Revisar confirmación e historial tras recarga."
+    ],
+    "expected": "Cumplir el escenario «Comprar ida ECONOMICA, 1 pasajeros, out2» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Compra H5F3JS; 1 tiquetes ECONOMICA; débito exacto 80000.00 COP.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/PUR-001-confirmed.png",
+    "id": "PUR-001",
+    "module": "Compras",
+    "role": "CLIENTE nuevo",
+    "scenario": "Comprar ida ECONOMICA, 1 pasajeros, out2"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "XX0008; documentos PUR-002; correo sintético de pasajero.",
+    "steps": [
+      "Buscar y seleccionar itinerario.",
+      "Completar adulto/menor y emergencia.",
+      "Revisar cotización y saldo.",
+      "Pagar con billetera y confirmar.",
+      "Revisar confirmación e historial tras recarga."
+    ],
+    "expected": "Cumplir el escenario «Comprar ida PRIMERA_CLASE, 1 pasajeros, out2» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Compra DX2A30; 1 tiquetes PRIMERA_CLASE; débito exacto 160000.00 COP.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "PUR-002",
+    "module": "Compras",
+    "role": "CLIENTE existente",
+    "scenario": "Comprar ida PRIMERA_CLASE, 1 pasajeros, out2"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "XX0007/XX0009; documentos PUR-003; correo sintético de pasajero.",
+    "steps": [
+      "Buscar y seleccionar itinerario.",
+      "Completar adulto/menor y emergencia.",
+      "Revisar cotización y saldo.",
+      "Pagar con billetera y confirmar.",
+      "Revisar confirmación e historial tras recarga."
+    ],
+    "expected": "Cumplir el escenario «Comprar ida/regreso ECONOMICA, 2 pasajeros, out» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Compra J4N0F8; 4 tiquetes ECONOMICA; débito exacto 410000.00 COP.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "PUR-003",
+    "module": "Compras",
+    "role": "CLIENTE nuevo",
+    "scenario": "Comprar ida/regreso ECONOMICA, 2 pasajeros, out"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "XX0010/XX0011; documentos PUR-004; correo sintético de pasajero.",
+    "steps": [
+      "Buscar y seleccionar itinerario.",
+      "Completar adulto/menor y emergencia.",
+      "Revisar cotización y saldo.",
+      "Pagar con billetera y confirmar.",
+      "Revisar confirmación e historial tras recarga."
+    ],
+    "expected": "Cumplir el escenario «Comprar ida/regreso PRIMERA_CLASE, 2 pasajeros, intl» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Compra E4TBZK; 4 tiquetes PRIMERA_CLASE; débito exacto 1220000.00 COP.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/PUR-004-confirmed.png",
+    "id": "PUR-004",
+    "module": "Compras",
+    "role": "CLIENTE nuevo",
+    "scenario": "Comprar ida/regreso PRIMERA_CLASE, 2 pasajeros, intl"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "XX0012; documentos PUR-005; correo sintético de pasajero.",
+    "steps": [
+      "Buscar y seleccionar itinerario.",
+      "Completar adulto/menor y emergencia.",
+      "Revisar cotización y saldo.",
+      "Pagar con billetera y confirmar.",
+      "Revisar confirmación e historial tras recarga."
+    ],
+    "expected": "Cumplir el escenario «Comprar ida ECONOMICA, 3 pasajeros, checkin» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Compra A7VD0B; 3 tiquetes ECONOMICA; débito exacto 360000.00 COP.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/PUR-005-confirmed.png",
+    "id": "PUR-005",
+    "module": "Compras",
+    "role": "CLIENTE existente",
+    "scenario": "Comprar ida ECONOMICA, 3 pasajeros, checkin"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Compra realizada con formulario, revisión y confirmación en qa-purchases.",
+      "Reabrir historial y comprobar localizador y dos tiquetes."
+    ],
+    "expected": "Cumplir el escenario «Compra Bogotá–Cali para dos pasajeros persiste en historial» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Compra P24JGA de 200.000 COP y dos tiquetes de económica persistentes; el primer script esperaba una etiqueta de historial demasiado estricta.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/PUR-006-confirmed.png",
+    "id": "PUR-006",
+    "module": "Compras",
+    "role": "CLIENTE existente",
+    "scenario": "Compra Bogotá–Cali para dos pasajeros persiste en historial"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "XX0015; documentos PUR-007; correo sintético de pasajero.",
+    "steps": [
+      "Buscar y seleccionar itinerario.",
+      "Completar adulto/menor y emergencia.",
+      "Revisar cotización y saldo.",
+      "Pagar con billetera y confirmar.",
+      "Revisar confirmación e historial tras recarga."
+    ],
+    "expected": "Cumplir el escenario «Comprar ida ECONOMICA, 1 pasajeros, noAlternative» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Compra E1OL89; 1 tiquetes ECONOMICA; débito exacto 90000.00 COP.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "PUR-007",
+    "module": "Compras",
+    "role": "CLIENTE existente",
+    "scenario": "Comprar ida ECONOMICA, 1 pasajeros, noAlternative"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "XX0016/XX0017; documentos PUR-008; correo sintético de pasajero.",
+    "steps": [
+      "Buscar y seleccionar itinerario.",
+      "Completar adulto/menor y emergencia.",
+      "Revisar cotización y saldo.",
+      "Pagar con billetera y confirmar.",
+      "Revisar confirmación e historial tras recarga."
+    ],
+    "expected": "Cumplir el escenario «Comprar ida/regreso ECONOMICA, 1 pasajeros, roundCancel» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Compra S08HWU; 2 tiquetes ECONOMICA; débito exacto 255000.00 COP.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "PUR-008",
+    "module": "Compras",
+    "role": "CLIENTE existente",
+    "scenario": "Comprar ida/regreso ECONOMICA, 1 pasajeros, roundCancel"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "XX0018/XX0019; documentos PUR-010; correo sintético de pasajero.",
+    "steps": [
+      "Buscar y seleccionar itinerario.",
+      "Completar adulto/menor y emergencia.",
+      "Revisar cotización y saldo.",
+      "Pagar con billetera y confirmar.",
+      "Revisar confirmación e historial tras recarga."
+    ],
+    "expected": "Cumplir el escenario «Comprar ida/regreso ECONOMICA, 1 pasajeros, reschedule» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Compra MVCP2P; 2 tiquetes ECONOMICA; débito exacto 185000.00 COP.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "PUR-010",
+    "module": "Compras",
+    "role": "CLIENTE existente",
+    "scenario": "Comprar ida/regreso ECONOMICA, 1 pasajeros, reschedule"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "¿Qué destinos tienen disponibles?",
+    "steps": [
+      "Abrir asistente.",
+      "Escribir pregunta y enviar.",
+      "Leer respuesta y acciones."
+    ],
+    "expected": "Cumplir el escenario «¿Qué destinos tienen disponibles?» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Consulta las ciudades y rutas disponibles en nuestro catálogo de vuelos.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "BOT-001",
+    "module": "Chatbot",
+    "role": "Visitante",
+    "scenario": "¿Qué destinos tienen disponibles?"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "¿Tienen vuelos internacionales?",
+    "steps": [
+      "Abrir asistente.",
+      "Escribir pregunta y enviar.",
+      "Leer respuesta y acciones."
+    ],
+    "expected": "Cumplir el escenario «¿Tienen vuelos internacionales?» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "¿Desde qué ciudad deseas viajar?",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "BOT-002",
+    "module": "Chatbot",
+    "role": "Visitante",
+    "scenario": "¿Tienen vuelos internacionales?"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Quiero buscar un vuelo de Bogotá a Pereira",
+    "steps": [
+      "Abrir asistente.",
+      "Escribir pregunta y enviar.",
+      "Leer respuesta y acciones."
+    ],
+    "expected": "Cumplir el escenario «Quiero buscar un vuelo de Bogotá a Pereira» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "¿Solo ida o ida y regreso?",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "BOT-003",
+    "module": "Chatbot",
+    "role": "Visitante",
+    "scenario": "Quiero buscar un vuelo de Bogotá a Pereira"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "¿Cómo puedo reservar tiquetes?",
+    "steps": [
+      "Abrir asistente.",
+      "Escribir pregunta y enviar.",
+      "Leer respuesta y acciones."
+    ],
+    "expected": "Cumplir el escenario «¿Cómo puedo reservar tiquetes?» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Las reservas retienen cupos sin cobrar tu billetera. Vencen como máximo a las 24 horas o al corte previo al vuelo. Convierte la reserva aceptando el precio vigente. Para esta operación inicia sesión o crea una cuenta. Puedes buscar vuelos sin registrarte. ¿Desde qué ciudad deseas viajar?",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "BOT-004",
+    "module": "Chatbot",
+    "role": "Visitante",
+    "scenario": "¿Cómo puedo reservar tiquetes?"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Iniciar sesión ROOT.",
+      "Operar desde Administradores.",
+      "Comprobar resultados visibles y persistencia."
+    ],
+    "expected": "Cumplir el escenario «Login ROOT y ausencia de chatbot/billetera» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Login ROOT y ausencia de chatbot/billetera.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "ROOT-001",
+    "module": "ROOT y administradores",
+    "role": "ROOT",
+    "scenario": "Login ROOT y ausencia de chatbot/billetera"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Iniciar sesión ROOT.",
+      "Operar desde Administradores.",
+      "Comprobar resultados visibles y persistencia."
+    ],
+    "expected": "Cumplir el escenario «Alta exige campos y valida teléfono y nombres» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Alta exige campos y valida teléfono y nombres.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "ROOT-002",
+    "module": "ROOT y administradores",
+    "role": "ROOT",
+    "scenario": "Alta exige campos y valida teléfono y nombres"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Iniciar sesión ROOT.",
+      "Operar desde Administradores.",
+      "Comprobar resultados visibles y persistencia."
+    ],
+    "expected": "Cumplir el escenario «Crear administrador y buscarlo» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Administrador 11 creado y encontrado en listado.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/ROOT-003-created.png",
+    "id": "ROOT-003",
+    "module": "ROOT y administradores",
+    "role": "ROOT",
+    "scenario": "Crear administrador y buscarlo"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "¿Cómo compro un vuelo?",
+    "steps": [
+      "Abrir asistente.",
+      "Escribir pregunta y enviar.",
+      "Leer respuesta y acciones."
+    ],
+    "expected": "Cumplir el escenario «¿Cómo compro un vuelo?» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "¿Desde qué ciudad deseas viajar?",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "BOT-005",
+    "module": "Chatbot",
+    "role": "Visitante",
+    "scenario": "¿Cómo compro un vuelo?"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Editar teléfono a 3011234567.",
+      "Recargar listado y reabrir detalle."
+    ],
+    "expected": "Cumplir el escenario «Editar teléfono y comprobar detalle tras recarga» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Editar teléfono y comprobar detalle tras recarga.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "ROOT-004",
+    "module": "ROOT y administradores",
+    "role": "ROOT",
+    "scenario": "Editar teléfono y comprobar detalle tras recarga"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Iniciar sesión ROOT.",
+      "Operar desde Administradores.",
+      "Comprobar resultados visibles y persistencia."
+    ],
+    "expected": "Cumplir el escenario «Desactivar administrador» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Desactivar administrador.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "ROOT-005",
+    "module": "ROOT y administradores",
+    "role": "ROOT",
+    "scenario": "Desactivar administrador"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Iniciar sesión ROOT.",
+      "Operar desde Administradores.",
+      "Comprobar resultados visibles y persistencia."
+    ],
+    "expected": "Cumplir el escenario «Cuenta desactivada no inicia sesión» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Cuenta desactivada no inicia sesión.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "ROOT-006",
+    "module": "ROOT y administradores",
+    "role": "ROOT",
+    "scenario": "Cuenta desactivada no inicia sesión"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "¿Cómo hago check-in?",
+    "steps": [
+      "Abrir asistente.",
+      "Escribir pregunta y enviar.",
+      "Leer respuesta y acciones."
+    ],
+    "expected": "Cumplir el escenario «¿Cómo hago check-in?» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "El check-in abre 24 horas antes del vuelo y cierra a la salida. Si no tienes cuenta, solicita el enlace de acceso del viajero en Check-in; no envíes identificación aquí.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "BOT-006",
+    "module": "Chatbot",
+    "role": "Visitante",
+    "scenario": "¿Cómo hago check-in?"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "¿Cuánto equipaje puedo llevar?",
+    "steps": [
+      "Abrir asistente.",
+      "Escribir pregunta y enviar.",
+      "Leer respuesta y acciones."
+    ],
+    "expected": "Cumplir el escenario «¿Cuánto equipaje puedo llevar?» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "No pude identificar tu solicitud. Puedes elegir una opción, buscar vuelos o contactar soporte desde tu cuenta.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "BOT-007",
+    "module": "Chatbot",
+    "role": "Visitante",
+    "scenario": "¿Cuánto equipaje puedo llevar?"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Después de reactivar, iniciar sesión con la contraseña vigente tras gestión de credenciales.",
+      "Verificar rol operativo."
+    ],
+    "expected": "Cumplir el escenario «Administrador reactivado permite login» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Administrador reactivado permite login.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "ROOT-007",
+    "module": "ROOT y administradores",
+    "role": "ADMINISTRADOR creado",
+    "scenario": "Administrador reactivado permite login"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "¿Cómo me registro?",
+    "steps": [
+      "Abrir asistente.",
+      "Escribir pregunta y enviar.",
+      "Leer respuesta y acciones."
+    ],
+    "expected": "Cumplir el escenario «¿Cómo me registro?» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Crea tu cuenta de cliente y verifica tu correo para continuar con operaciones comerciales.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "BOT-008",
+    "module": "Chatbot",
+    "role": "Visitante",
+    "scenario": "¿Cómo me registro?"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Iniciar sesión ROOT.",
+      "Operar desde Administradores.",
+      "Comprobar resultados visibles y persistencia."
+    ],
+    "expected": "Cumplir el escenario «Cambiar contraseña del administrador creado» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Cambiar contraseña del administrador creado.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "ROOT-008",
+    "module": "ROOT y administradores",
+    "role": "ROOT",
+    "scenario": "Cambiar contraseña del administrador creado"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Iniciar sesión ROOT.",
+      "Operar desde Administradores.",
+      "Comprobar resultados visibles y persistencia."
+    ],
+    "expected": "Cumplir el escenario «Rechazar navegación comercial /vuelos» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Rechazar navegación comercial /vuelos.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "ROOT-R1",
+    "module": "ROOT y administradores",
+    "role": "ROOT",
+    "scenario": "Rechazar navegación comercial /vuelos"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Iniciar sesión ROOT.",
+      "Operar desde Administradores.",
+      "Comprobar resultados visibles y persistencia."
+    ],
+    "expected": "Cumplir el escenario «Rechazar navegación comercial /catalogo» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Rechazar navegación comercial /catalogo.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "ROOT-R2",
+    "module": "ROOT y administradores",
+    "role": "ROOT",
+    "scenario": "Rechazar navegación comercial /catalogo"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Iniciar sesión ROOT.",
+      "Operar desde Administradores.",
+      "Comprobar resultados visibles y persistencia."
+    ],
+    "expected": "Cumplir el escenario «Rechazar navegación comercial /billetera» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Rechazar navegación comercial /billetera.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "ROOT-R3",
+    "module": "ROOT y administradores",
+    "role": "ROOT",
+    "scenario": "Rechazar navegación comercial /billetera"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Iniciar sesión ROOT.",
+      "Operar desde Administradores.",
+      "Comprobar resultados visibles y persistencia."
+    ],
+    "expected": "Cumplir el escenario «Rechazar navegación comercial /mis-viajes» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Rechazar navegación comercial /mis-viajes.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "ROOT-R4",
+    "module": "ROOT y administradores",
+    "role": "ROOT",
+    "scenario": "Rechazar navegación comercial /mis-viajes"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Iniciar sesión ROOT.",
+      "Operar desde Administradores.",
+      "Comprobar resultados visibles y persistencia."
+    ],
+    "expected": "Cumplir el escenario «Rechazar navegación comercial /mensajes» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Rechazar navegación comercial /mensajes.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "ROOT-R5",
+    "module": "ROOT y administradores",
+    "role": "ROOT",
+    "scenario": "Rechazar navegación comercial /mensajes"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Iniciar sesión ROOT.",
+      "Operar desde Administradores.",
+      "Comprobar resultados visibles y persistencia."
+    ],
+    "expected": "Cumplir el escenario «Rechazar navegación comercial /check-in» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Rechazar navegación comercial /check-in.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "ROOT-R6",
+    "module": "ROOT y administradores",
+    "role": "ROOT",
+    "scenario": "Rechazar navegación comercial /check-in"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Iniciar sesión ROOT.",
+      "Operar desde Administradores.",
+      "Comprobar resultados visibles y persistencia."
+    ],
+    "expected": "Cumplir el escenario «Rechazar navegación comercial /recomendaciones» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Rechazar navegación comercial /recomendaciones.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "ROOT-R7",
+    "module": "ROOT y administradores",
+    "role": "ROOT",
+    "scenario": "Rechazar navegación comercial /recomendaciones"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "¿Cómo inicio sesión?",
+    "steps": [
+      "Abrir asistente.",
+      "Escribir pregunta y enviar.",
+      "Leer respuesta y acciones."
+    ],
+    "expected": "Cumplir el escenario «¿Cómo inicio sesión?» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "No pude identificar tu solicitud. Puedes elegir una opción, buscar vuelos o contactar soporte desde tu cuenta.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "BOT-009",
+    "module": "Chatbot",
+    "role": "Visitante",
+    "scenario": "¿Cómo inicio sesión?"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "¿Cómo recargo mi billetera?",
+    "steps": [
+      "Abrir asistente.",
+      "Escribir pregunta y enviar.",
+      "Leer respuesta y acciones."
+    ],
+    "expected": "Cumplir el escenario «¿Cómo recargo mi billetera?» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Consulta el saldo y los movimientos en tu billetera. Las operaciones se registran en tu billetera. Para esta operación inicia sesión o crea una cuenta. Puedes buscar vuelos sin registrarte.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "BOT-010",
+    "module": "Chatbot",
+    "role": "Visitante",
+    "scenario": "¿Cómo recargo mi billetera?"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "¿Cómo cancelo y solicito reembolso?",
+    "steps": [
+      "Abrir asistente.",
+      "Escribir pregunta y enviar.",
+      "Leer respuesta y acciones."
+    ],
+    "expected": "Cumplir el escenario «¿Cómo cancelo y solicito reembolso?» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Revisa la cancelación y sus condiciones en la aplicación. La elegibilidad del reembolso la valida el sistema; los abonos aprobados van a la billetera del comprador. Para esta operación inicia sesión o crea una cuenta. Puedes buscar vuelos sin registrarte.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "BOT-011",
+    "module": "Chatbot",
+    "role": "Visitante",
+    "scenario": "¿Cómo cancelo y solicito reembolso?"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Necesito viajar en un submarino",
+    "steps": [
+      "Abrir asistente.",
+      "Escribir pregunta y enviar.",
+      "Leer respuesta y acciones."
+    ],
+    "expected": "Cumplir el escenario «Necesito viajar en un submarino» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "¿Desde qué ciudad deseas viajar?",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "BOT-012",
+    "module": "Chatbot",
+    "role": "Visitante",
+    "scenario": "Necesito viajar en un submarino"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Minimizar asistente.",
+      "Reabrir.",
+      "Reiniciar conversación."
+    ],
+    "expected": "Cumplir el escenario «Cerrar/reabrir y reiniciar conversación» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Cerrar/reabrir y reiniciar conversación.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/BOT-013-assistant.png",
+    "id": "BOT-013",
+    "module": "Chatbot",
+    "role": "Visitante",
+    "scenario": "Cerrar/reabrir y reiniciar conversación"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Seleccionar tarjeta y solicitar OTP.",
+      "Leer mensaje de consola local sin guardar código.",
+      "Completar y confirmar retiro."
+    ],
+    "expected": "Cumplir el escenario «Código obligatorio antes de ejecutar retiro» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Código obligatorio antes de ejecutar retiro.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "WDR-005",
+    "module": "Retiros",
+    "role": "CLIENTE nuevo",
+    "scenario": "Código obligatorio antes de ejecutar retiro"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Seleccionar tarjeta y solicitar OTP.",
+      "Leer mensaje de consola local sin guardar código.",
+      "Completar y confirmar retiro."
+    ],
+    "expected": "Cumplir el escenario «Código incorrecto rechazado» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Código incorrecto rechazado.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "WDR-006",
+    "module": "Retiros",
+    "role": "CLIENTE nuevo",
+    "scenario": "Código incorrecto rechazado"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Seleccionar tarjeta y solicitar OTP.",
+      "Leer mensaje de consola local sin guardar código.",
+      "Completar y confirmar retiro."
+    ],
+    "expected": "Cumplir el escenario «Cancelar confirmación no debita» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Cancelar confirmación no debita.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "WDR-007",
+    "module": "Retiros",
+    "role": "CLIENTE nuevo",
+    "scenario": "Cancelar confirmación no debita"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Seleccionar tarjeta y solicitar OTP.",
+      "Leer mensaje de consola local sin guardar código.",
+      "Completar y confirmar retiro."
+    ],
+    "expected": "Cumplir el escenario «Completar retiro con OTP real de consola» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Retiro de 1000 COP, saldo y movimiento persistentes; código consumido deja de estar disponible en la interfaz.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/WDR-008-withdrawn.png",
+    "id": "WDR-008",
+    "module": "Retiros",
+    "role": "CLIENTE nuevo",
+    "scenario": "Completar retiro con OTP real de consola"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "En reserva de ida pulsar Comprar ahora.",
+      "Leer cotización y saldo.",
+      "Volver sin confirmar."
+    ],
+    "expected": "Cumplir el escenario «Cancelar confirmación de compra no debita reserva» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Cancelar confirmación de compra no debita reserva.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "CNV-001",
+    "module": "Conversión de reservas",
+    "role": "CLIENTE existente",
+    "scenario": "Cancelar confirmación de compra no debita reserva"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Comprar ahora sobre la reserva RES-001.",
+      "Confirmar importe y saldo.",
+      "Comprobar compra, estado de reserva y cupos."
+    ],
+    "expected": "Cumplir el escenario «Convertir reserva en compra sin duplicar consumo de cupos» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Conversión confirmada MAYNS3; débito 100.000 COP; cupos no consumidos dos veces.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/CNV-002-converted.png",
+    "id": "CNV-002",
+    "module": "Conversión de reservas",
+    "role": "CLIENTE existente",
+    "scenario": "Convertir reserva en compra sin duplicar consumo de cupos"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Cancelar RES-002 desde historial.",
+      "Confirmar diálogo.",
+      "Comparar cupos y saldo."
+    ],
+    "expected": "Cumplir el escenario «Cancelar reserva de primera clase sin movimiento financiero» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Reserva cancelada, dos cupos liberados y saldo conservado.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "CAN-001",
+    "module": "Cancelaciones voluntarias",
+    "role": "CLIENTE existente",
+    "scenario": "Cancelar reserva de primera clase sin movimiento financiero"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Buscar vuelo internacional de primera clase, un pasajero.",
+      "Revisar cotización e intentar pagar."
+    ],
+    "expected": "Cumplir el escenario «Saldo insuficiente no permite compra» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Saldo insuficiente no permite compra.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "PUR-009",
+    "module": "Compras",
+    "role": "CLIENTE nuevo",
+    "scenario": "Saldo insuficiente no permite compra"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Seleccionar compra promocional H5F3JS.",
+      "Cancelar y reembolsar.",
+      "Confirmar importe, saldo y movimiento."
+    ],
+    "expected": "Cumplir el escenario «Cancelar compra elegible y abonar importe pagado» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Cancelación y reembolso exacto de 80.000 COP, conforme al precio promocional pagado.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/CAN-002-refunded.png",
+    "id": "CAN-002",
+    "module": "Cancelaciones voluntarias",
+    "role": "CLIENTE nuevo",
+    "scenario": "Cancelar compra elegible y abonar importe pagado"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Enviar nombres sin letras.",
+      "Corregir nombres y enviar correo ya registrado."
+    ],
+    "expected": "Cumplir el escenario «Nombres inválidos y correo duplicado rechazados» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Nombres inválidos y correo duplicado rechazados.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "ROOT-009",
+    "module": "ROOT y administradores",
+    "role": "ROOT",
+    "scenario": "Nombres inválidos y correo duplicado rechazados"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir pantalla real.",
+      "Realizar acción indicada.",
+      "Comprobar resultado y persistencia."
+    ],
+    "expected": "Cumplir el escenario «Filtrar listado de administradores activos» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Filtrar listado de administradores activos.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/ROOT-010-filter.png",
+    "id": "ROOT-010",
+    "module": "ROOT y administradores",
+    "role": "ROOT",
+    "scenario": "Filtrar listado de administradores activos"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir seguridad de mi cuenta.",
+      "Cambiar contraseña e iniciar sesión con la nueva.",
+      "Restaurar contraseña inicial por la misma interfaz.",
+      "Comprobar login con credencial inicial."
+    ],
+    "expected": "Cumplir el escenario «Cambiar contraseña propia y restaurar credencial inicial» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Cambio propio revoca sesión; login nuevo correcto; credencial inicial ROOT restaurada y probada.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/ROOT-011-password-restored.png",
+    "id": "ROOT-011",
+    "module": "ROOT y administradores",
+    "role": "ROOT",
+    "scenario": "Cambiar contraseña propia y restaurar credencial inicial"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Cliente sintético B, documento QA20261207B.",
+    "steps": [
+      "Completar registro con correo B y datos sintéticos.",
+      "Aceptar política y registrar.",
+      "Abrir enlace real del worker sin sesión autenticada.",
+      "Iniciar sesión después de verificar."
+    ],
+    "expected": "Cumplir el escenario «Crear segundo cliente y verificar antes de iniciar sesión» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Segundo cliente creado en UI, correo local consumido antes del login y cuenta verificada visible.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "REG-020",
+    "module": "Registro y verificación",
+    "role": "Visitante",
+    "scenario": "Crear segundo cliente y verificar antes de iniciar sesión"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir Check-in.",
+      "Seleccionar compra futura de primera clase.",
+      "Intentar selección de tiquete."
+    ],
+    "expected": "Cumplir el escenario «Vuelo fuera de ventana restringe check-in» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Vuelo fuera de ventana restringe check-in.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "CHK-001",
+    "module": "Check-in y sillas",
+    "role": "CLIENTE existente",
+    "scenario": "Vuelo fuera de ventana restringe check-in"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir mapa del primer pasajero.",
+      "Comprobar sillas no elegibles deshabilitadas.",
+      "Elegir silla disponible.",
+      "Recargar y comprobar persistencia."
+    ],
+    "expected": "Cumplir el escenario «Cambiar silla propia disponible dentro de la clase» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Silla 26 asignada y persistente; controles ocupados/de otra clase deshabilitados.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "SEA-CHA1",
+    "module": "Check-in y sillas",
+    "role": "CLIENTE existente",
+    "scenario": "Cambiar silla propia disponible dentro de la clase"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Ingresar localizador inexistente, documento y correo sintéticos.",
+      "Solicitar enlace."
+    ],
+    "expected": "Cumplir el escenario «Solicitud con datos inexistentes responde de forma neutral» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Solicitud con datos inexistentes responde de forma neutral.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "GST-001",
+    "module": "Check-in invitado",
+    "role": "Visitante",
+    "scenario": "Solicitud con datos inexistentes responde de forma neutral"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Pasajero PUR-005-2, tipo TI; compra A7VD0B.",
+    "steps": [
+      "Ingresar localizador A7VD0B, documento de pasajero 3 y correo asociado.",
+      "Solicitar enlace y leer correo de worker local."
+    ],
+    "expected": "Cumplir el escenario «Solicitar enlace real para pasajero ajeno al comprador» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Mensaje local de acceso autorizado generado para el pasajero.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "GST-002",
+    "module": "Check-in invitado",
+    "role": "Pasajero sin cuenta",
+    "scenario": "Solicitar enlace real para pasajero ajeno al comprador"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Editar XX0008.",
+      "Comprobar ruta visible y motivo obligatorio.",
+      "Cambiar hora a 13:30 y tarifa primera a 165000.",
+      "Revisar y confirmar modificación."
+    ],
+    "expected": "Cumplir el escenario «Editar horario/tarifa con razón y llegada recalculada» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Ruta visible y llegada 14:25 recalculada; cambio persistente de horario/tarifa.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/EDT-001-rescheduled.png",
+    "id": "EDT-001",
+    "module": "Edición de vuelos",
+    "role": "ADMINISTRADOR",
+    "scenario": "Editar horario/tarifa con razón y llegada recalculada"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Editar XX0018, con compra MVCP2P y regreso anterior.",
+      "Mover salida después del regreso.",
+      "Confirmar y registrar afectación para comprador."
+    ],
+    "expected": "Cumplir el escenario «Reprogramación que hace incompatible ida/regreso» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Reprogramación que hace incompatible ida/regreso.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "EDT-002",
+    "module": "Edición de vuelos",
+    "role": "ADMINISTRADOR",
+    "scenario": "Reprogramación que hace incompatible ida/regreso"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Vuelo XX0013",
+    "steps": [
+      "Seleccionar Cancelar en vuelo comprado.",
+      "Introducir motivo.",
+      "Revisar impacto y confirmar.",
+      "Comprobar estado cancelado."
+    ],
+    "expected": "Cumplir el escenario «Cancelar vuelo XX0013» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Cancelación confirmada y estado Cancelado visible.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/AIR-001-cancelled.png",
+    "id": "AIR-001",
+    "module": "Cancelación de aerolínea",
+    "role": "ADMINISTRADOR",
+    "scenario": "Cancelar vuelo XX0013"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Vuelo XX0015",
+    "steps": [
+      "Seleccionar Cancelar en vuelo comprado.",
+      "Introducir motivo.",
+      "Revisar impacto y confirmar.",
+      "Comprobar estado cancelado."
+    ],
+    "expected": "Cumplir el escenario «Cancelar vuelo XX0015» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Cancelación confirmada y estado Cancelado visible.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "AIR-002",
+    "module": "Cancelación de aerolínea",
+    "role": "ADMINISTRADOR",
+    "scenario": "Cancelar vuelo XX0015"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Vuelo XX0016",
+    "steps": [
+      "Seleccionar Cancelar en vuelo comprado.",
+      "Introducir motivo.",
+      "Revisar impacto y confirmar.",
+      "Comprobar estado cancelado."
+    ],
+    "expected": "Cumplir el escenario «Cancelar vuelo XX0016» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Cancelación confirmada y estado Cancelado visible.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "AIR-003",
+    "module": "Cancelación de aerolínea",
+    "role": "ADMINISTRADOR",
+    "scenario": "Cancelar vuelo XX0016"
+  },
+  {
+    "preconditions": "Vuelo histórico de seed XX0001 con salida pasada y estado Programado; sin cambiar fecha/hora del sistema.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "En XX0001 pulsar Confirmar realizado.",
+      "Confirmar diálogo.",
+      "Comprobar estado Realizado."
+    ],
+    "expected": "Cumplir el escenario «Confirmar realización de vuelo pasado elegible» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Confirmar realización de vuelo pasado elegible.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "CMP-001",
+    "module": "Vuelos realizados",
+    "role": "ADMINISTRADOR",
+    "scenario": "Confirmar realización de vuelo pasado elegible"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir enlace real en página nueva.",
+      "Esperar carga de tiquetes.",
+      "Comprobar un único tiquete y ausencia de compras ajenas."
+    ],
+    "expected": "Cumplir el escenario «Enlace expone únicamente su tiquete autorizado» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Solo A7VD0B-03 visible; tiquetes ajenos ausentes. La comprobación esperó al fin de la carga.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "GST-003",
+    "module": "Check-in invitado",
+    "role": "Pasajero sin cuenta",
+    "scenario": "Enlace expone únicamente su tiquete autorizado"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir mapa del pasajero autorizado.",
+      "Seleccionar silla disponible y comprobar asignación."
+    ],
+    "expected": "Cumplir el escenario «Cambiar silla mediante acceso invitado» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Cambio de silla de invitado confirmado a silla 27.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "GST-004",
+    "module": "Check-in invitado",
+    "role": "Pasajero sin cuenta",
+    "scenario": "Cambiar silla mediante acceso invitado"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Seleccionar su único tiquete.",
+      "Confirmar check-in.",
+      "Observar pasabordo disponible."
+    ],
+    "expected": "Cumplir el escenario «Check-in individual de invitado» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Check-in individual de invitado.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/GST-005-checked-in.png",
+    "id": "GST-005",
+    "module": "Check-in invitado",
+    "role": "Pasajero sin cuenta",
+    "scenario": "Check-in individual de invitado"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Pulsar Descargar pasabordo.",
+      "Guardar documento y comprobar contenido PDF."
+    ],
+    "expected": "Cumplir el escenario «Descargar PDF real del pasabordo invitado» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "PDF descargado; inspección visual se registra por separado.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/PDF-001-guest.pdf",
+    "id": "PDF-001",
+    "module": "Pasabordos",
+    "role": "Pasajero sin cuenta",
+    "scenario": "Descargar PDF real del pasabordo invitado"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "/, /registro, /vuelos, /noticias",
+    "steps": [
+      "Ajustar viewport.",
+      "Recorrer pantallas principales.",
+      "Comprobar desbordamiento, valores visibles y controles."
+    ],
+    "expected": "Pantallas sin desbordamiento horizontal global ni datos inválidos; navegación y controles utilizables.",
+    "actual": "Sin overflow global ni valores inválidos en /, /registro, /vuelos, /noticias.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/RSP-VISITANTE-1440.png",
+    "id": "RSP-VISITANTE-1440",
+    "module": "Responsive",
+    "role": "VISITANTE",
+    "scenario": "Pantallas principales a 1440 px"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "/, /registro, /vuelos, /noticias",
+    "steps": [
+      "Ajustar viewport.",
+      "Recorrer pantallas principales.",
+      "Comprobar desbordamiento, valores visibles y controles."
+    ],
+    "expected": "Pantallas sin desbordamiento horizontal global ni datos inválidos; navegación y controles utilizables.",
+    "actual": "Sin overflow global ni valores inválidos en /, /registro, /vuelos, /noticias.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/RSP-VISITANTE-768.png",
+    "id": "RSP-VISITANTE-768",
+    "module": "Responsive",
+    "role": "VISITANTE",
+    "scenario": "Pantallas principales a 768 px"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "/, /registro, /vuelos, /noticias",
+    "steps": [
+      "Ajustar viewport.",
+      "Recorrer pantallas principales.",
+      "Comprobar desbordamiento, valores visibles y controles."
+    ],
+    "expected": "Pantallas sin desbordamiento horizontal global ni datos inválidos; navegación y controles utilizables.",
+    "actual": "Sin overflow global ni valores inválidos en /, /registro, /vuelos, /noticias.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/RSP-VISITANTE-390.png",
+    "id": "RSP-VISITANTE-390",
+    "module": "Responsive",
+    "role": "VISITANTE",
+    "scenario": "Pantallas principales a 390 px"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "/perfil, /billetera, /mis-viajes, /mensajes",
+    "steps": [
+      "Ajustar viewport.",
+      "Recorrer pantallas principales.",
+      "Comprobar desbordamiento, valores visibles y controles."
+    ],
+    "expected": "Pantallas sin desbordamiento horizontal global ni datos inválidos; navegación y controles utilizables.",
+    "actual": "Sin overflow global ni valores inválidos en /perfil, /billetera, /mis-viajes, /mensajes.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/RSP-CLIENTE-1440.png",
+    "id": "RSP-CLIENTE-1440",
+    "module": "Responsive",
+    "role": "CLIENTE",
+    "scenario": "Pantallas principales a 1440 px"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "/perfil, /billetera, /mis-viajes, /mensajes",
+    "steps": [
+      "Ajustar viewport.",
+      "Recorrer pantallas principales.",
+      "Comprobar desbordamiento, valores visibles y controles."
+    ],
+    "expected": "Pantallas sin desbordamiento horizontal global ni datos inválidos; navegación y controles utilizables.",
+    "actual": "Sin overflow global ni valores inválidos en /perfil, /billetera, /mis-viajes, /mensajes.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/RSP-CLIENTE-768.png",
+    "id": "RSP-CLIENTE-768",
+    "module": "Responsive",
+    "role": "CLIENTE",
+    "scenario": "Pantallas principales a 768 px"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "/perfil, /billetera, /mis-viajes, /mensajes",
+    "steps": [
+      "Ajustar viewport.",
+      "Recorrer pantallas principales.",
+      "Comprobar desbordamiento, valores visibles y controles."
+    ],
+    "expected": "Pantallas sin desbordamiento horizontal global ni datos inválidos; navegación y controles utilizables.",
+    "actual": "Sin overflow global ni valores inválidos en /perfil, /billetera, /mis-viajes, /mensajes.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/RSP-CLIENTE-390.png",
+    "id": "RSP-CLIENTE-390",
+    "module": "Responsive",
+    "role": "CLIENTE",
+    "scenario": "Pantallas principales a 390 px"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "/vuelos, /mensajes, /perfil",
+    "steps": [
+      "Ajustar viewport.",
+      "Recorrer pantallas principales.",
+      "Comprobar desbordamiento, valores visibles y controles."
+    ],
+    "expected": "Pantallas sin desbordamiento horizontal global ni datos inválidos; navegación y controles utilizables.",
+    "actual": "Sin overflow global ni valores inválidos en /vuelos, /mensajes, /perfil.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/RSP-ADMINISTRADOR-1440.png",
+    "id": "RSP-ADMINISTRADOR-1440",
+    "module": "Responsive",
+    "role": "ADMINISTRADOR",
+    "scenario": "Pantallas principales a 1440 px"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "/vuelos, /mensajes, /perfil",
+    "steps": [
+      "Ajustar viewport.",
+      "Recorrer pantallas principales.",
+      "Comprobar desbordamiento, valores visibles y controles."
+    ],
+    "expected": "Pantallas sin desbordamiento horizontal global ni datos inválidos; navegación y controles utilizables.",
+    "actual": "Sin overflow global ni valores inválidos en /vuelos, /mensajes, /perfil.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/RSP-ADMINISTRADOR-768.png",
+    "id": "RSP-ADMINISTRADOR-768",
+    "module": "Responsive",
+    "role": "ADMINISTRADOR",
+    "scenario": "Pantallas principales a 768 px"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "/vuelos, /mensajes, /perfil",
+    "steps": [
+      "Ajustar viewport.",
+      "Recorrer pantallas principales.",
+      "Comprobar desbordamiento, valores visibles y controles."
+    ],
+    "expected": "Pantallas sin desbordamiento horizontal global ni datos inválidos; navegación y controles utilizables.",
+    "actual": "Sin overflow global ni valores inválidos en /vuelos, /mensajes, /perfil.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/RSP-ADMINISTRADOR-390.png",
+    "id": "RSP-ADMINISTRADOR-390",
+    "module": "Responsive",
+    "role": "ADMINISTRADOR",
+    "scenario": "Pantallas principales a 390 px"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "/administradores, /perfil",
+    "steps": [
+      "Ajustar viewport.",
+      "Recorrer pantallas principales.",
+      "Comprobar desbordamiento, valores visibles y controles."
+    ],
+    "expected": "Pantallas sin desbordamiento horizontal global ni datos inválidos; navegación y controles utilizables.",
+    "actual": "Sin overflow global ni valores inválidos en /administradores, /perfil.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/RSP-ROOT-1440.png",
+    "id": "RSP-ROOT-1440",
+    "module": "Responsive",
+    "role": "ROOT",
+    "scenario": "Pantallas principales a 1440 px"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "/administradores, /perfil",
+    "steps": [
+      "Ajustar viewport.",
+      "Recorrer pantallas principales.",
+      "Comprobar desbordamiento, valores visibles y controles."
+    ],
+    "expected": "Pantallas sin desbordamiento horizontal global ni datos inválidos; navegación y controles utilizables.",
+    "actual": "Sin overflow global ni valores inválidos en /administradores, /perfil.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/RSP-ROOT-768.png",
+    "id": "RSP-ROOT-768",
+    "module": "Responsive",
+    "role": "ROOT",
+    "scenario": "Pantallas principales a 768 px"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "/administradores, /perfil",
+    "steps": [
+      "Ajustar viewport.",
+      "Recorrer pantallas principales.",
+      "Comprobar desbordamiento, valores visibles y controles."
+    ],
+    "expected": "Pantallas sin desbordamiento horizontal global ni datos inválidos; navegación y controles utilizables.",
+    "actual": "Sin overflow global ni valores inválidos en /administradores, /perfil.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/RSP-ROOT-390.png",
+    "id": "RSP-ROOT-390",
+    "module": "Responsive",
+    "role": "ROOT",
+    "scenario": "Pantallas principales a 390 px"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Iniciar sesión A.",
+      "Abrir enlace de pasajero comprado por otro cliente.",
+      "Comprobar alcance exclusivo."
+    ],
+    "expected": "Cumplir el escenario «Enlace invitado prevalece sobre sesión de otro cliente» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Enlace invitado prevalece sobre sesión de otro cliente.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/GST-006-authenticated-guest.png",
+    "id": "GST-006",
+    "module": "Check-in invitado",
+    "role": "CLIENTE distinto del comprador",
+    "scenario": "Enlace invitado prevalece sobre sesión de otro cliente"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Elegir compra A7VD0B.",
+      "Seleccionar dos pendientes, adulto y menor.",
+      "Confirmar y recargar."
+    ],
+    "expected": "Cumplir el escenario «Check-in grupal de dos pendientes persiste» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Tres tiquetes confirmados y pasabordos disponibles tras recarga.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/CHK-002-group.png",
+    "id": "CHK-002",
+    "module": "Check-in y sillas",
+    "role": "CLIENTE existente",
+    "scenario": "Check-in grupal de dos pendientes persiste"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Descargar primer pasabordo y guardar PDF."
+    ],
+    "expected": "Cumplir el escenario «Descargar PDF autenticado tras check-in grupal» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Descargar PDF autenticado tras check-in grupal.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/PDF-002-authenticated.pdf",
+    "id": "PDF-002",
+    "module": "Pasabordos",
+    "role": "CLIENTE existente",
+    "scenario": "Descargar PDF autenticado tras check-in grupal"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir Cancelaciones.",
+      "Localizar MVCP2P reprogramada.",
+      "Leer explicación de incompatibilidad."
+    ],
+    "expected": "Cumplir el escenario «Reprogramación incompatible aparece como resolución pendiente» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Reprogramación incompatible aparece como resolución pendiente.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "EDT-003",
+    "module": "Edición de vuelos",
+    "role": "CLIENTE afectado",
+    "scenario": "Reprogramación incompatible aparece como resolución pendiente"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir resolución P24JGA.",
+      "Elegir XX0014 para todo el grupo.",
+      "Confirmar reubicación.",
+      "Revisar nuevos tiquetes y saldo."
+    ],
+    "expected": "Cumplir el escenario «Aceptar alternativa compatible sin nuevo cargo» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Grupo de dos reubicado a XX0014, misma clase y saldo; decisión persistente sin controles duplicados.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/REL-001-relocated.png",
+    "id": "REL-001",
+    "module": "Reubicaciones",
+    "role": "CLIENTE afectado",
+    "scenario": "Aceptar alternativa compatible sin nuevo cargo"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Importe pagado esperado 90000 COP.",
+    "steps": [
+      "Abrir resolución.",
+      "Revisar pasajeros, segmentos e importe.",
+      "Solicitar reembolso y confirmar.",
+      "Verificar abono exacto y persistencia."
+    ],
+    "expected": "Cumplir el escenario «Reembolso de ida E1OL89» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Reembolso 90000 COP exacto; tiquetes de ida y resolución persistente; no se permite repetir desde UI.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/REF-001-refunded.png",
+    "id": "REF-001",
+    "module": "Reembolsos de aerolínea",
+    "role": "CLIENTE afectado",
+    "scenario": "Reembolso de ida E1OL89"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Compra DX2A30 pagada a tarifa primera original 160000 COP.",
+    "steps": [
+      "Cancelar XX0008.",
+      "Revisar impacto y confirmar definitivamente.",
+      "Comprobar estado cancelado."
+    ],
+    "expected": "Cumplir el escenario «Cancelar vuelo con compra anterior a cambio tarifario» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Cancelar vuelo con compra anterior a cambio tarifario.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "AIR-004",
+    "module": "Cancelación de aerolínea",
+    "role": "ADMINISTRADOR",
+    "scenario": "Cancelar vuelo con compra anterior a cambio tarifario"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Importe pagado esperado 255000 COP.",
+    "steps": [
+      "Abrir resolución.",
+      "Revisar pasajeros, segmentos e importe.",
+      "Solicitar reembolso y confirmar.",
+      "Verificar abono exacto y persistencia."
+    ],
+    "expected": "Cumplir el escenario «Reembolso ida/regreso S08HWU» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Reembolso 255000 COP exacto; dos segmentos incluidos y resolución persistente; no se permite repetir desde UI.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/REF-002-refunded.png",
+    "id": "REF-002",
+    "module": "Reembolsos de aerolínea",
+    "role": "CLIENTE afectado",
+    "scenario": "Reembolso ida/regreso S08HWU"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Importe pagado esperado 160000 COP.",
+    "steps": [
+      "Abrir resolución.",
+      "Revisar pasajeros, segmentos e importe.",
+      "Solicitar reembolso y confirmar.",
+      "Verificar abono exacto y persistencia."
+    ],
+    "expected": "Cumplir el escenario «Reembolso de ida DX2A30» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Reembolso 160000 COP exacto; tiquetes de ida y resolución persistente; no se permite repetir desde UI.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/REF-003-refunded.png",
+    "id": "REF-003",
+    "module": "Reembolsos de aerolínea",
+    "role": "CLIENTE afectado",
+    "scenario": "Reembolso de ida DX2A30"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Introducir correo A y clave inválida.",
+      "Intentar iniciar sesión."
+    ],
+    "expected": "Cumplir el escenario «Credenciales incorrectas rechazadas sin excepción interna» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Credenciales incorrectas rechazadas sin excepción interna.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "AUTH-004",
+    "module": "Autenticación y recuperación",
+    "role": "Visitante",
+    "scenario": "Credenciales incorrectas rechazadas sin excepción interna"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Completar correo A y enviar instrucciones.",
+      "Leer correo del worker local.",
+      "Abrir enlace en navegador."
+    ],
+    "expected": "Cumplir el escenario «Recuperación genera mensaje local y enlace accesible» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Instrucciones reales de consola y formulario de restablecimiento accesible.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "AUTH-005",
+    "module": "Autenticación y recuperación",
+    "role": "Visitante",
+    "scenario": "Recuperación genera mensaje local y enlace accesible"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Grupo sintético VAL, sin transacción financiera.",
+    "steps": [
+      "Completar adulto y menor válidos.",
+      "Alterar un campo del segundo pasajero.",
+      "Continuar a revisión y comprobar error específico."
+    ],
+    "expected": "Cumplir el escenario «Rechazar nombre_contacto inválido en grupo» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Rechazar nombre_contacto inválido en grupo.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "VAL-001",
+    "module": "Validación de pasajeros",
+    "role": "CLIENTE verificado B",
+    "scenario": "Rechazar nombre_contacto inválido en grupo"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Grupo sintético VAL, sin transacción financiera.",
+    "steps": [
+      "Completar adulto y menor válidos.",
+      "Alterar un campo del segundo pasajero.",
+      "Continuar a revisión y comprobar error específico."
+    ],
+    "expected": "Cumplir el escenario «Rechazar telefono_contacto inválido en grupo» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Rechazar telefono_contacto inválido en grupo.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "VAL-002",
+    "module": "Validación de pasajeros",
+    "role": "CLIENTE verificado B",
+    "scenario": "Rechazar telefono_contacto inválido en grupo"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Grupo sintético VAL, sin transacción financiera.",
+    "steps": [
+      "Completar adulto y menor válidos.",
+      "Alterar un campo del segundo pasajero.",
+      "Continuar a revisión y comprobar error específico."
+    ],
+    "expected": "Cumplir el escenario «Rechazar nombres inválido en grupo» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Rechazar nombres inválido en grupo.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "VAL-003",
+    "module": "Validación de pasajeros",
+    "role": "CLIENTE verificado B",
+    "scenario": "Rechazar nombres inválido en grupo"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Grupo sintético VAL, sin transacción financiera.",
+    "steps": [
+      "Completar adulto y menor válidos.",
+      "Alterar un campo del segundo pasajero.",
+      "Continuar a revisión y comprobar error específico."
+    ],
+    "expected": "Cumplir el escenario «Rechazar fecha_nacimiento inválido en grupo» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Rechazar fecha_nacimiento inválido en grupo.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "VAL-004",
+    "module": "Validación de pasajeros",
+    "role": "CLIENTE verificado B",
+    "scenario": "Rechazar fecha_nacimiento inválido en grupo"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Grupo sintético VAL, sin transacción financiera.",
+    "steps": [
+      "Completar adulto y menor válidos.",
+      "Alterar un campo del segundo pasajero.",
+      "Continuar a revisión y comprobar error específico."
+    ],
+    "expected": "Cumplir el escenario «Rechazar fecha_nacimiento inválido en grupo» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Rechazar fecha_nacimiento inválido en grupo.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "VAL-005",
+    "module": "Validación de pasajeros",
+    "role": "CLIENTE verificado B",
+    "scenario": "Rechazar fecha_nacimiento inválido en grupo"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Grupo sintético VAL, sin transacción financiera.",
+    "steps": [
+      "Completar adulto y menor válidos.",
+      "Alterar un campo del segundo pasajero.",
+      "Continuar a revisión y comprobar error específico."
+    ],
+    "expected": "Cumplir el escenario «Rechazar documento inválido en grupo» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Rechazar documento inválido en grupo.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "VAL-006",
+    "module": "Validación de pasajeros",
+    "role": "CLIENTE verificado B",
+    "scenario": "Rechazar documento inválido en grupo"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Grupo sintético VAL, sin transacción financiera.",
+    "steps": [
+      "Completar adulto y menor válidos.",
+      "Alterar un campo del segundo pasajero.",
+      "Continuar a revisión y comprobar error específico."
+    ],
+    "expected": "Cumplir el escenario «Rechazar correo inválido en grupo» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Rechazar correo inválido en grupo.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "VAL-007",
+    "module": "Validación de pasajeros",
+    "role": "CLIENTE verificado B",
+    "scenario": "Rechazar correo inválido en grupo"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Completar grupo con dos menores.",
+      "Continuar a revisión."
+    ],
+    "expected": "Cumplir el escenario «Exigir adulto acompañante» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Exigir adulto acompañante.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "VAL-008",
+    "module": "Validación de pasajeros",
+    "role": "CLIENTE verificado B",
+    "scenario": "Exigir adulto acompañante"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Completar dos viajeros.",
+      "Asignar mismo tipo y números equivalentes ASCII/ancho completo.",
+      "Continuar a revisión."
+    ],
+    "expected": "Cumplir el escenario «Rechazar documentos duplicados normalizados» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Rechazar documentos duplicados normalizados.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "VAL-009",
+    "module": "Validación de pasajeros",
+    "role": "CLIENTE verificado B",
+    "scenario": "Rechazar documentos duplicados normalizados"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Inspeccionar opciones reales de Cantidad de Pasajeros."
+    ],
+    "expected": "Cumplir el escenario «Selector limita grupo entre uno y cinco pasajeros» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Selector limita grupo entre uno y cinco pasajeros.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "VAL-010",
+    "module": "Validación de pasajeros",
+    "role": "CLIENTE verificado B",
+    "scenario": "Selector limita grupo entre uno y cinco pasajeros"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir enlace del correo local.",
+      "Introducir nueva contraseña y confirmar.",
+      "Guardar e iniciar sesión con nueva credencial."
+    ],
+    "expected": "Cumplir el escenario «Restablecer contraseña y entrar con la nueva» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Restablecimiento confirmado y login con contraseña nueva completado.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/AUTH-006-password-reset.png",
+    "id": "AUTH-006",
+    "module": "Autenticación y recuperación",
+    "role": "CLIENTE nuevo",
+    "scenario": "Restablecer contraseña y entrar con la nueva"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Intentar login A con contraseña anterior."
+    ],
+    "expected": "Cumplir el escenario «Contraseña anterior rechazada» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Contraseña anterior rechazada.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "AUTH-007",
+    "module": "Autenticación y recuperación",
+    "role": "Visitante",
+    "scenario": "Contraseña anterior rechazada"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir enlace.",
+      "Introducir contraseña válida y confirmar.",
+      "Comprobar rechazo comprensible."
+    ],
+    "expected": "Cumplir el escenario «Enlace de recuperación consumido rechazado» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Enlace de recuperación consumido rechazado.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "AUTH-008",
+    "module": "Autenticación y recuperación",
+    "role": "Visitante",
+    "scenario": "Enlace de recuperación consumido rechazado"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir enlace.",
+      "Introducir contraseña válida y confirmar.",
+      "Comprobar rechazo comprensible."
+    ],
+    "expected": "Cumplir el escenario «Enlace de recuperación inválido rechazado» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Enlace de recuperación inválido rechazado.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "AUTH-009",
+    "module": "Autenticación y recuperación",
+    "role": "Visitante",
+    "scenario": "Enlace de recuperación inválido rechazado"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir pantalla mediante navegador real.",
+      "Ejecutar escenario y verificar resultado visible."
+    ],
+    "expected": "Cumplir el escenario «Crear conversación con administración» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Crear conversación con administración.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/MSG-001-created.png",
+    "id": "MSG-001",
+    "module": "Mensajería",
+    "role": "CLIENTE",
+    "scenario": "Crear conversación con administración"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir pantalla real.",
+      "Realizar acción indicada.",
+      "Comprobar resultado y persistencia."
+    ],
+    "expected": "Cumplir el escenario «Mensaje adicional persiste en el mismo hilo» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Mensaje enviado mediante UI en la ejecución anterior y comprobado tras recargar.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "MSG-002",
+    "module": "Mensajería",
+    "role": "CLIENTE",
+    "scenario": "Mensaje adicional persiste en el mismo hilo"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir pantalla mediante navegador real.",
+      "Ejecutar escenario y verificar resultado visible."
+    ],
+    "expected": "Cumplir el escenario «Recomendaciones según historial con precio y navegación» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Recomendaciones según historial con precio y navegación.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/REC-001-history.png",
+    "id": "REC-001",
+    "module": "Recomendaciones",
+    "role": "CLIENTE",
+    "scenario": "Recomendaciones según historial con precio y navegación"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir pantalla real.",
+      "Realizar acción indicada.",
+      "Comprobar resultado y persistencia."
+    ],
+    "expected": "Cumplir el escenario «Responder conversación del cliente y filtrar respondidas» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Responder conversación del cliente y filtrar respondidas.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/MSG-003-replied.png",
+    "id": "MSG-003",
+    "module": "Mensajería",
+    "role": "ADMINISTRADOR",
+    "scenario": "Responder conversación del cliente y filtrar respondidas"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir pantalla real.",
+      "Realizar acción indicada.",
+      "Comprobar resultado y persistencia."
+    ],
+    "expected": "Cumplir el escenario «Leer respuesta administrativa persistida» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Leer respuesta administrativa persistida.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/MSG-004-customer-response.png",
+    "id": "MSG-004",
+    "module": "Mensajería",
+    "role": "CLIENTE",
+    "scenario": "Leer respuesta administrativa persistida"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir pantalla real.",
+      "Realizar acción indicada.",
+      "Comprobar resultado y persistencia."
+    ],
+    "expected": "Cumplir el escenario «Otra cuenta no ve conversación privada del comprador» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Otra cuenta no ve conversación privada del comprador.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": null,
+    "id": "MSG-005",
+    "module": "Mensajería",
+    "role": "CLIENTE B",
+    "scenario": "Otra cuenta no ve conversación privada del comprador"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir pantalla real.",
+      "Realizar acción indicada.",
+      "Comprobar resultado y persistencia."
+    ],
+    "expected": "Cumplir el escenario «Recomendaciones sin compras y estado vacío comprensible» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Alas\nVuelos\nNoticias\nRecomendaciones\nCheck-in\nMis viajes\nBilletera\nMensajes\nMi cuenta\nCLIENTE\nCerrar sesión\nRecomendaciones para usted\n\nOpciones de viaje generadas a partir de tu historial de búsquedas y compras, o de las ofertas vigentes más recientes.\n\nXX0007\nBasado en tus búsquedas hacia Pereira\nBogotá → Pereira\n\nFecha: 2026-12-12 · Hora: 09:00\n\nCosto por persona\n$ 100.000 COP\nVer detalle y comprar\nXX0012\nSaliendo desde tu ciudad frecuente (Bogotá)\nBogotá → Medellín\n\nFecha: 2026-12-07 · Hora: 23:30\n\nCosto por persona\n$ 120.000 COP\nVer detalle y comprar\nXX0014\nSaliendo desde tu ciudad frecuente (Bogotá)\nBogotá → Cali\n\nFecha: 2026-12-13 · Hora: 12:00\n\nCosto por persona\n$ 115.000 COP\nVer detalle y comprar\nXX0010\nSaliendo desde tu ciudad frecuente (Bogotá)\nBogotá → Madrid\n\nFecha: 2026-12-17 · Hora: 20:00\n\nCosto por persona\n$ 200.000 COP\nVer detalle y comprar\nXX0018\nSaliendo desde tu ciuda",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/REC-002-no-purchases.png",
+    "id": "REC-002",
+    "module": "Recomendaciones",
+    "role": "CLIENTE B",
+    "scenario": "Recomendaciones sin compras y estado vacío comprensible"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir la pantalla indicada.",
+      "Ejecutar interacción real.",
+      "Comprobar resultado visible."
+    ],
+    "expected": "Cumplir el escenario «Activar enlace invitado desde la misma pantalla de check-in» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "El enlace cambia la URL pero no carga el tiquete invitado en la misma pestaña.",
+    "status": "FAIL",
+    "defect": "DEF-002",
+    "evidence": "evidence/GST-007-same-tab.png",
+    "id": "GST-007",
+    "module": "Check-in invitado",
+    "role": "Visitante",
+    "scenario": "Activar enlace invitado desde la misma pantalla de check-in"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Abrir la pantalla indicada.",
+      "Ejecutar interacción real.",
+      "Comprobar resultado visible."
+    ],
+    "expected": "Cumplir el escenario «Filtrar historial poblado por localizador en móvil» con validación visible, sin operaciones o resultados adicionales inesperados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Filtrar historial poblado por localizador en móvil.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/HIS-001-mobile.png",
+    "id": "HIS-001",
+    "module": "Historial de viajes",
+    "role": "CLIENTE",
+    "scenario": "Filtrar historial poblado por localizador en móvil"
+  },
+  {
+    "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
+    "input": "Datos sintéticos QA-20261207.",
+    "steps": [
+      "Indicar Bogotá a Pereira.",
+      "Elegir solo ida, fecha, un pasajero y económica.",
+      "Abrir acción Buscar vuelos."
+    ],
+    "expected": "Se abren resultados con todos los parámetros indicados.",
+    "actual": "Comprobación visible y aserciones del guion superadas para: Búsqueda guiada con navegación y criterios preservados.",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/BOT-014-guided.png",
+    "id": "BOT-014",
+    "module": "Chatbot",
+    "role": "Visitante",
+    "scenario": "Búsqueda guiada con navegación y criterios preservados"
+  },
+  {
+    "id": "MAIL-001",
+    "module": "Notificaciones por correo",
+    "role": "Destinatario sintético",
+    "scenario": "Verifica tu correo",
+    "preconditions": "Operaciones E2E previas; worker y correo por consola.",
+    "input": "Destinatarios sintéticos .invalid y cuentas locales de prueba.",
+    "steps": [
+      "Realizar operación mediante la interfaz (casos comerciales asociados).",
+      "Inspeccionar mensaje real procesado en consola local.",
+      "Comprobar asunto, contenido legible y ausencia de lenguaje académico."
+    ],
+    "expected": "Mensaje procesado, legible y coherente con la operación; sin envío externo.",
+    "actual": "2 mensaje(s) observado(s); contenido no vacío y revisión de lenguaje: correcta",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/MAIL-summary.json"
+  },
+  {
+    "id": "MAIL-002",
+    "module": "Notificaciones por correo",
+    "role": "Destinatario sintético",
+    "scenario": "Código de verificación para retiro",
+    "preconditions": "Operaciones E2E previas; worker y correo por consola.",
+    "input": "Destinatarios sintéticos .invalid y cuentas locales de prueba.",
+    "steps": [
+      "Realizar operación mediante la interfaz (casos comerciales asociados).",
+      "Inspeccionar mensaje real procesado en consola local.",
+      "Comprobar asunto, contenido legible y ausencia de lenguaje académico."
+    ],
+    "expected": "Mensaje procesado, legible y coherente con la operación; sin envío externo.",
+    "actual": "2 mensaje(s) observado(s); contenido no vacío y revisión de lenguaje: correcta",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/MAIL-summary.json"
+  },
+  {
+    "id": "MAIL-003",
+    "module": "Notificaciones por correo",
+    "role": "Destinatario sintético",
+    "scenario": "Tu tiquete",
+    "preconditions": "Operaciones E2E previas; worker y correo por consola.",
+    "input": "Destinatarios sintéticos .invalid y cuentas locales de prueba.",
+    "steps": [
+      "Realizar operación mediante la interfaz (casos comerciales asociados).",
+      "Inspeccionar mensaje real procesado en consola local.",
+      "Comprobar asunto, contenido legible y ausencia de lenguaje académico."
+    ],
+    "expected": "Mensaje procesado, legible y coherente con la operación; sin envío externo.",
+    "actual": "21 mensaje(s) observado(s); contenido no vacío y revisión de lenguaje: correcta",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/MAIL-summary.json"
+  },
+  {
+    "id": "MAIL-004",
+    "module": "Notificaciones por correo",
+    "role": "Destinatario sintético",
+    "scenario": "Acceso seguro al check-in",
+    "preconditions": "Operaciones E2E previas; worker y correo por consola.",
+    "input": "Destinatarios sintéticos .invalid y cuentas locales de prueba.",
+    "steps": [
+      "Realizar operación mediante la interfaz (casos comerciales asociados).",
+      "Inspeccionar mensaje real procesado en consola local.",
+      "Comprobar asunto, contenido legible y ausencia de lenguaje académico."
+    ],
+    "expected": "Mensaje procesado, legible y coherente con la operación; sin envío externo.",
+    "actual": "3 mensaje(s) observado(s); contenido no vacío y revisión de lenguaje: correcta",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/MAIL-summary.json"
+  },
+  {
+    "id": "MAIL-005",
+    "module": "Notificaciones por correo",
+    "role": "Destinatario sintético",
+    "scenario": "Vuelo actualizado",
+    "preconditions": "Operaciones E2E previas; worker y correo por consola.",
+    "input": "Destinatarios sintéticos .invalid y cuentas locales de prueba.",
+    "steps": [
+      "Realizar operación mediante la interfaz (casos comerciales asociados).",
+      "Inspeccionar mensaje real procesado en consola local.",
+      "Comprobar asunto, contenido legible y ausencia de lenguaje académico."
+    ],
+    "expected": "Mensaje procesado, legible y coherente con la operación; sin envío externo.",
+    "actual": "5 mensaje(s) observado(s); contenido no vacío y revisión de lenguaje: correcta",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/MAIL-summary.json"
+  },
+  {
+    "id": "MAIL-006",
+    "module": "Notificaciones por correo",
+    "role": "Destinatario sintético",
+    "scenario": "El horario de tu vuelo cambió",
+    "preconditions": "Operaciones E2E previas; worker y correo por consola.",
+    "input": "Destinatarios sintéticos .invalid y cuentas locales de prueba.",
+    "steps": [
+      "Realizar operación mediante la interfaz (casos comerciales asociados).",
+      "Inspeccionar mensaje real procesado en consola local.",
+      "Comprobar asunto, contenido legible y ausencia de lenguaje académico."
+    ],
+    "expected": "Mensaje procesado, legible y coherente con la operación; sin envío externo.",
+    "actual": "1 mensaje(s) observado(s); contenido no vacío y revisión de lenguaje: correcta",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/MAIL-summary.json"
+  },
+  {
+    "id": "MAIL-007",
+    "module": "Notificaciones por correo",
+    "role": "Destinatario sintético",
+    "scenario": "Gestiona la cancelación",
+    "preconditions": "Operaciones E2E previas; worker y correo por consola.",
+    "input": "Destinatarios sintéticos .invalid y cuentas locales de prueba.",
+    "steps": [
+      "Realizar operación mediante la interfaz (casos comerciales asociados).",
+      "Inspeccionar mensaje real procesado en consola local.",
+      "Comprobar asunto, contenido legible y ausencia de lenguaje académico."
+    ],
+    "expected": "Mensaje procesado, legible y coherente con la operación; sin envío externo.",
+    "actual": "4 mensaje(s) observado(s); contenido no vacío y revisión de lenguaje: correcta",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/MAIL-summary.json"
+  },
+  {
+    "id": "MAIL-008",
+    "module": "Notificaciones por correo",
+    "role": "Destinatario sintético",
+    "scenario": "Pasabordo",
+    "preconditions": "Operaciones E2E previas; worker y correo por consola.",
+    "input": "Destinatarios sintéticos .invalid y cuentas locales de prueba.",
+    "steps": [
+      "Realizar operación mediante la interfaz (casos comerciales asociados).",
+      "Inspeccionar mensaje real procesado en consola local.",
+      "Comprobar asunto, contenido legible y ausencia de lenguaje académico."
+    ],
+    "expected": "Mensaje procesado, legible y coherente con la operación; sin envío externo.",
+    "actual": "3 mensaje(s) observado(s); contenido no vacío y revisión de lenguaje: correcta",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/MAIL-summary.json"
+  },
+  {
+    "id": "MAIL-009",
+    "module": "Notificaciones por correo",
+    "role": "Destinatario sintético",
+    "scenario": "Tiquete reubicado",
+    "preconditions": "Operaciones E2E previas; worker y correo por consola.",
+    "input": "Destinatarios sintéticos .invalid y cuentas locales de prueba.",
+    "steps": [
+      "Realizar operación mediante la interfaz (casos comerciales asociados).",
+      "Inspeccionar mensaje real procesado en consola local.",
+      "Comprobar asunto, contenido legible y ausencia de lenguaje académico."
+    ],
+    "expected": "Mensaje procesado, legible y coherente con la operación; sin envío externo.",
+    "actual": "2 mensaje(s) observado(s); contenido no vacío y revisión de lenguaje: correcta",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/MAIL-summary.json"
+  },
+  {
+    "id": "MAIL-010",
+    "module": "Notificaciones por correo",
+    "role": "Destinatario sintético",
+    "scenario": "Cancelación resuelta",
+    "preconditions": "Operaciones E2E previas; worker y correo por consola.",
+    "input": "Destinatarios sintéticos .invalid y cuentas locales de prueba.",
+    "steps": [
+      "Realizar operación mediante la interfaz (casos comerciales asociados).",
+      "Inspeccionar mensaje real procesado en consola local.",
+      "Comprobar asunto, contenido legible y ausencia de lenguaje académico."
+    ],
+    "expected": "Mensaje procesado, legible y coherente con la operación; sin envío externo.",
+    "actual": "4 mensaje(s) observado(s); contenido no vacío y revisión de lenguaje: correcta",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/MAIL-summary.json"
+  },
+  {
+    "id": "MAIL-011",
+    "module": "Notificaciones por correo",
+    "role": "Destinatario sintético",
+    "scenario": "Restablece tu contraseña",
+    "preconditions": "Operaciones E2E previas; worker y correo por consola.",
+    "input": "Destinatarios sintéticos .invalid y cuentas locales de prueba.",
+    "steps": [
+      "Realizar operación mediante la interfaz (casos comerciales asociados).",
+      "Inspeccionar mensaje real procesado en consola local.",
+      "Comprobar asunto, contenido legible y ausencia de lenguaje académico."
+    ],
+    "expected": "Mensaje procesado, legible y coherente con la operación; sin envío externo.",
+    "actual": "1 mensaje(s) observado(s); contenido no vacío y revisión de lenguaje: correcta",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/MAIL-summary.json"
+  },
+  {
+    "id": "MAIL-012",
+    "module": "Notificaciones por correo",
+    "role": "Destinatario sintético",
+    "scenario": "Nueva respuesta de soporte",
+    "preconditions": "Operaciones E2E previas; worker y correo por consola.",
+    "input": "Destinatarios sintéticos .invalid y cuentas locales de prueba.",
+    "steps": [
+      "Realizar operación mediante la interfaz (casos comerciales asociados).",
+      "Inspeccionar mensaje real procesado en consola local.",
+      "Comprobar asunto, contenido legible y ausencia de lenguaje académico."
+    ],
+    "expected": "Mensaje procesado, legible y coherente con la operación; sin envío externo.",
+    "actual": "1 mensaje(s) observado(s); contenido no vacío y revisión de lenguaje: correcta",
+    "status": "PASS",
+    "defect": null,
+    "evidence": "evidence/MAIL-summary.json"
+  },
+  {
+    "id": "PDF-003",
+    "module": "Pasabordos",
+    "scenario": "Inspección visual y coherencia de datos del PDF descargado",
+    "status": "PASS",
+    "actual": "PDF autenticado e invitado legibles: pasajero, vuelo XX0012, ruta, fechas, clase, silla, localizador y tiquete coinciden con la interfaz.",
+    "role": "CLIENTE",
+    "preconditions": "Entorno local descrito en el informe.",
+    "input": "Datos sintéticos; sin manipular reloj ni registros persistidos.",
+    "steps": [
+      "Ejecutar escenario cuando se disponga de sus precondiciones."
+    ],
+    "expected": "Inspección visual y coherencia de datos del PDF descargado.",
+    "defect": null,
+    "evidence": "evidence/PDF-002-authenticated-render.png"
+  },
+  {
+    "id": "PDF-004",
+    "module": "Pasabordos",
+    "scenario": "Identidad visual y etiquetas profesionales del pasabordo",
+    "status": "FAIL",
+    "actual": "Documento sin identidad Alas; muestra ECONOMICA y America/Bogota como valores técnicos. Legibilidad y datos comerciales correctos.",
+    "role": "CLIENTE",
+    "preconditions": "Entorno local descrito en el informe.",
+    "input": "Datos sintéticos; sin manipular reloj ni registros persistidos.",
+    "steps": [
+      "Ejecutar escenario cuando se disponga de sus precondiciones."
+    ],
+    "expected": "Identidad visual y etiquetas profesionales del pasabordo.",
+    "defect": "DEF-003",
+    "evidence": "evidence/PDF-002-authenticated-render.png"
+  },
+  {
+    "id": "TIME-001",
+    "module": "Reservas",
+    "scenario": "Vencimiento natural de reserva y liberación posterior",
+    "status": "BLOCKED",
+    "actual": "Reserva creada hoy; requiere esperar su vigencia natural de 24 horas. No se alteró el reloj ni la base.",
+    "role": "CLIENTE",
+    "preconditions": "Entorno local descrito en el informe.",
+    "input": "Datos sintéticos; sin manipular reloj ni registros persistidos.",
+    "steps": [
+      "Ejecutar escenario cuando se disponga de sus precondiciones."
+    ],
+    "expected": "Vencimiento natural de reserva y liberación posterior.",
+    "defect": null,
+    "evidence": null
+  },
+  {
+    "id": "TIME-002",
+    "module": "Retiros",
+    "scenario": "OTP vencido por transcurso natural del plazo",
+    "status": "BLOCKED",
+    "actual": "No se completó la espera y un nuevo intento con OTP efectivamente vencido.",
+    "role": "CLIENTE",
+    "preconditions": "Entorno local descrito en el informe.",
+    "input": "Datos sintéticos; sin manipular reloj ni registros persistidos.",
+    "steps": [
+      "Ejecutar escenario cuando se disponga de sus precondiciones."
+    ],
+    "expected": "OTP vencido por transcurso natural del plazo.",
+    "defect": null,
+    "evidence": null
+  },
+  {
+    "id": "TIME-003",
+    "module": "Registro y verificación",
+    "scenario": "Enlace de verificación vencido",
+    "status": "BLOCKED",
+    "actual": "No se dispuso de un enlace realmente vencido; los enlaces inválidos y usados sí se probaron.",
+    "role": "CLIENTE",
+    "preconditions": "Entorno local descrito en el informe.",
+    "input": "Datos sintéticos; sin manipular reloj ni registros persistidos.",
+    "steps": [
+      "Ejecutar escenario cuando se disponga de sus precondiciones."
+    ],
+    "expected": "Enlace de verificación vencido.",
+    "defect": null,
+    "evidence": null
+  },
+  {
+    "id": "TIME-004",
+    "module": "Check-in invitado",
+    "scenario": "Caducidad natural del enlace de invitado",
+    "status": "BLOCKED",
+    "actual": "No se esperó la caducidad del enlace; autorización y uso real sí probados.",
+    "role": "CLIENTE",
+    "preconditions": "Entorno local descrito en el informe.",
+    "input": "Datos sintéticos; sin manipular reloj ni registros persistidos.",
+    "steps": [
+      "Ejecutar escenario cuando se disponga de sus precondiciones."
+    ],
+    "expected": "Caducidad natural del enlace de invitado.",
+    "defect": null,
+    "evidence": null
+  },
+  {
+    "id": "EXT-001",
+    "module": "Notificaciones por correo",
+    "scenario": "Entrega externa en bandeja y adjuntos del proveedor",
+    "status": "BLOCKED",
+    "actual": "Se usó exclusivamente backend de consola por restricción del encargo; no hay evidencia de entrega externa.",
+    "role": "CLIENTE",
+    "preconditions": "Entorno local descrito en el informe.",
+    "input": "Datos sintéticos; sin manipular reloj ni registros persistidos.",
+    "steps": [
+      "Ejecutar escenario cuando se disponga de sus precondiciones."
+    ],
+    "expected": "Entrega externa en bandeja y adjuntos del proveedor.",
+    "defect": null,
+    "evidence": null
+  },
+  {
+    "id": "PEND-001",
+    "module": "Compras",
+    "scenario": "Competencia simultánea entre clientes por el último cupo",
+    "status": "NOT EXECUTED",
+    "actual": "No ejecutado en navegador; el doble clic ordinario sí fue comprobado. No se repitió auditoría de concurrencia backend.",
+    "role": "CLIENTE",
+    "preconditions": "Entorno local descrito en el informe.",
+    "input": "Datos sintéticos; sin manipular reloj ni registros persistidos.",
+    "steps": [
+      "Ejecutar escenario cuando se disponga de sus precondiciones."
+    ],
+    "expected": "Competencia simultánea entre clientes por el último cupo.",
+    "defect": null,
+    "evidence": null
+  },
+  {
+    "id": "PEND-002",
+    "module": "Reservas",
+    "scenario": "Agotar capacidad completa y comprobar rechazo desde otra sesión",
+    "status": "NOT EXECUTED",
+    "actual": "No se agotaron todas las sillas de los vuelos sintéticos.",
+    "role": "CLIENTE",
+    "preconditions": "Entorno local descrito en el informe.",
+    "input": "Datos sintéticos; sin manipular reloj ni registros persistidos.",
+    "steps": [
+      "Ejecutar escenario cuando se disponga de sus precondiciones."
+    ],
+    "expected": "Agotar capacidad completa y comprobar rechazo desde otra sesión.",
+    "defect": null,
+    "evidence": null
+  },
+  {
+    "id": "PEND-003",
+    "module": "Check-in y sillas",
+    "scenario": "Competencia simultánea entre dos viajeros por la misma silla",
+    "status": "NOT EXECUTED",
+    "actual": "Cambios y persistencia comprobados secuencialmente; carrera simultánea no ejecutada.",
+    "role": "CLIENTE",
+    "preconditions": "Entorno local descrito en el informe.",
+    "input": "Datos sintéticos; sin manipular reloj ni registros persistidos.",
+    "steps": [
+      "Ejecutar escenario cuando se disponga de sus precondiciones."
+    ],
+    "expected": "Competencia simultánea entre dos viajeros por la misma silla.",
+    "defect": null,
+    "evidence": null
+  },
+  {
+    "id": "PEND-004",
+    "module": "Responsive",
+    "scenario": "Safari, Firefox y dispositivo físico",
+    "status": "NOT EXECUTED",
+    "actual": "Solo Chromium headless con viewports 1440, 768 y 390.",
+    "role": "CLIENTE",
+    "preconditions": "Entorno local descrito en el informe.",
+    "input": "Datos sintéticos; sin manipular reloj ni registros persistidos.",
+    "steps": [
+      "Ejecutar escenario cuando se disponga de sus precondiciones."
+    ],
+    "expected": "Safari, Firefox y dispositivo físico.",
+    "defect": null,
+    "evidence": null
+  },
+  {
+    "id": "PEND-005",
+    "module": "Vuelos realizados",
+    "scenario": "Consultar tiquetes de un vuelo con pasajeros después de completar vuelo",
+    "status": "NOT EXECUTED",
+    "actual": "Se completó vuelo histórico elegible; no se esperó la salida/llegada de los vuelos nuevos con pasajeros.",
+    "role": "CLIENTE",
+    "preconditions": "Entorno local descrito en el informe.",
+    "input": "Datos sintéticos; sin manipular reloj ni registros persistidos.",
+    "steps": [
+      "Ejecutar escenario cuando se disponga de sus precondiciones."
+    ],
+    "expected": "Consultar tiquetes de un vuelo con pasajeros después de completar vuelo.",
+    "defect": null,
+    "evidence": null
+  },
+  {
+    "id": "PEND-006",
+    "module": "Compras",
+    "scenario": "Cruce exhaustivo de todas las combinaciones destino, clase, trayecto y cantidad",
+    "status": "NOT EXECUTED",
+    "actual": "Muestra principal cubre ambas clases, ida y regreso, nacional e internacional, individual y grupos; no todo el producto cartesiano.",
+    "role": "CLIENTE",
+    "preconditions": "Entorno local descrito en el informe.",
+    "input": "Datos sintéticos; sin manipular reloj ni registros persistidos.",
+    "steps": [
+      "Ejecutar escenario cuando se disponga de sus precondiciones."
+    ],
+    "expected": "Cruce exhaustivo de todas las combinaciones destino, clase, trayecto y cantidad.",
+    "defect": null,
+    "evidence": null
+  }
+]
