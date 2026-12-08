@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { api, ApiError } from '../api'
 import SeatManager from '../components/SeatManager'
 import CatalogueSelect from '../components/CatalogueSelect'
@@ -34,7 +34,9 @@ export default function CheckInPage({ session }: CheckInPageProps) {
   const [group, setGroup] = useState('')
   const [tickets, setTickets] = useState<CheckInTicket[]>([])
   const [selectedIds, setSelectedIds] = useState<number[]>([])
-  const [guestToken] = useState(() => new URLSearchParams(window.location.hash.slice(1)).get('token') || '')
+  const location = useLocation()
+  const [guestToken, setGuestToken] = useState(() => new URLSearchParams(window.location.hash.slice(1)).get('token') || '')
+  const activeToken = useRef(guestToken)
   const generation = useRef(0)
   const [loading, setLoading] = useState(false)
   const [submitting, setSubmitting] = useState(false)
@@ -50,6 +52,41 @@ export default function CheckInPage({ session }: CheckInPageProps) {
   })
   const [requestingLink, setRequestingLink] = useState(false)
 
+  const captureGuestToken = useCallback((hash: string) => {
+    const token = new URLSearchParams(hash.slice(1)).get('token') || ''
+    // Sanitizing our own fragment must not revoke the captured access context.
+    if (!token) return
+    if (new URLSearchParams(window.location.hash.slice(1)).has('token')) {
+      window.history.replaceState(window.history.state, document.title,
+        `${window.location.pathname}${window.location.search}`)
+    }
+    if (token === activeToken.current) return
+    activeToken.current = token
+    ++generation.current
+    setTickets([])
+    setSelectedIds([])
+    setGroup('')
+    setNotification(null)
+    setSubmitting(false)
+    setRequestingLink(false)
+    setGuestToken(token)
+  }, [])
+
+  useEffect(() => {
+    // Read the current URL, never a fragment from an older router render.
+    captureGuestToken(window.location.hash)
+  }, [captureGuestToken, location.hash])
+
+  useEffect(() => {
+    const capture = () => captureGuestToken(window.location.hash)
+    window.addEventListener('hashchange', capture)
+    window.addEventListener('popstate', capture)
+    return () => {
+      window.removeEventListener('hashchange', capture)
+      window.removeEventListener('popstate', capture)
+    }
+  }, [captureGuestToken])
+
   const loadTickets = useCallback(async (token?: string) => {
     const current = ++generation.current
     setLoading(true)
@@ -61,6 +98,7 @@ export default function CheckInPage({ session }: CheckInPageProps) {
         const data = token
           ? await api.getWithHeaders(path, { 'X-Checkin-Token': token })
           : await api.get(path)
+        if (current !== generation.current) return
         const results = Array.isArray(data) ? data : data.results
         if (Array.isArray(results)) allTickets.push(...results)
 
@@ -89,13 +127,19 @@ export default function CheckInPage({ session }: CheckInPageProps) {
   }, [])
 
   useEffect(() => {
+    // A navigation effect may already have captured a newer token this render.
+    if (guestToken !== activeToken.current) return
+    ++generation.current
+    setSubmitting(false)
+    setRequestingLink(false)
+    setLoading(false)
     setTickets([])
     setSelectedIds([])
     setGroup('')
     setNotification(null)
     if (session.role !== 'ROOT') {
       if (guestToken) {
-        window.history.replaceState(null, document.title, `${window.location.pathname}${window.location.search}`)
+        window.history.replaceState(window.history.state, document.title, `${window.location.pathname}${window.location.search}`)
         void loadTickets(guestToken)
       } else if (session.authenticated && session.role === 'CLIENTE') void loadTickets()
     }
@@ -110,6 +154,7 @@ export default function CheckInPage({ session }: CheckInPageProps) {
 
   async function handleCheckIn() {
     if (selectedIds.length === 0) return
+    const current = generation.current
     setSubmitting(true)
     setNotification(null)
     try {
@@ -117,21 +162,25 @@ export default function CheckInPage({ session }: CheckInPageProps) {
         ? { 'X-Checkin-Token': guestToken }
         : {}
       await api.postWithHeaders('/sales/check-in/', { ticket_ids: selectedIds }, headers)
+      if (current !== generation.current) return
+      setSubmitting(false)
       setNotification({
         type: 'success',
         message: 'Check-in confirmado. Ya puedes descargar el pasabordo de cada tiquete.',
       })
       await loadTickets(guestToken || undefined)
     } catch (error) {
+      if (current !== generation.current) return
       const message =
         error instanceof ApiError ? error.message : 'No fue posible confirmar el check-in.'
       setNotification({ type: 'error', message })
     } finally {
-      setSubmitting(false)
+      if (current === generation.current) setSubmitting(false)
     }
   }
 
   async function handleDownload(ticket: CheckInTicket) {
+    const current = generation.current
     setNotification(null)
     try {
       const headers: Record<string, string> = guestToken
@@ -141,6 +190,7 @@ export default function CheckInPage({ session }: CheckInPageProps) {
         `/sales/tickets/${ticket.id}/boarding-pass/`,
         headers,
       )
+      if (current !== generation.current) return
       const url = URL.createObjectURL(pdf)
       const link = document.createElement('a')
       link.href = url
@@ -150,6 +200,7 @@ export default function CheckInPage({ session }: CheckInPageProps) {
       link.remove()
       window.setTimeout(() => URL.revokeObjectURL(url), 1000)
     } catch (error) {
+      if (current !== generation.current) return
       const message =
         error instanceof ApiError ? error.message : 'No fue posible descargar el pasabordo.'
       setNotification({ type: 'error', message })
@@ -158,6 +209,7 @@ export default function CheckInPage({ session }: CheckInPageProps) {
 
   async function handleRequestLink(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    const current = generation.current
     setRequestingLink(true)
     setNotification(null)
     try {
@@ -168,6 +220,7 @@ export default function CheckInPage({ session }: CheckInPageProps) {
         document: guestForm.document.trim(),
         email: guestForm.email.trim().toLowerCase(),
       })
+      if (current !== generation.current) return
       setNotification({
         type: 'success',
         message:
@@ -175,16 +228,18 @@ export default function CheckInPage({ session }: CheckInPageProps) {
           'Si los datos corresponden a un tiquete habilitado, recibirás un enlace de acceso.',
       })
     } catch (error) {
+      if (current !== generation.current) return
       const message =
         error instanceof ApiError
           ? error.message
           : 'No fue posible solicitar el enlace de check-in.'
       setNotification({ type: 'error', message })
     } finally {
-      setRequestingLink(false)
+      if (current === generation.current) setRequestingLink(false)
     }
   }
 
+  const displayedGeneration = generation.current
   const canLoadSessionTickets =
     session.authenticated && session.role === 'CLIENTE' && !guestToken
 
@@ -244,7 +299,7 @@ export default function CheckInPage({ session }: CheckInPageProps) {
                 const confirmed = ticket.estado === 'ACTIVO' && ticket.vuelo.estado !== 'CANCELADO' && ticket.estado_checkin === 'CONFIRMADO'
                 const selectable = ticket.estado === 'ACTIVO' && checkInOpen && !confirmed
                 return (
-                  <article className="journey-ticket" key={ticket.id}>
+                  <article className="journey-ticket" key={`${displayedGeneration}:${ticket.id}`}>
                     <div className="journey-ticket__select">
                       <input
                         id={`ticket-${ticket.id}`}
@@ -283,7 +338,7 @@ export default function CheckInPage({ session }: CheckInPageProps) {
                           {ticket.viajero.nombres} {ticket.viajero.apellidos}
                         </span>
                         <span>
-                          Silla {ticket.silla.numero_silla} ·{' '}
+                          Silla {ticket.silla.codigo_silla} ·{' '}
                           {ticket.clase === 'PRIMERA_CLASE' ? 'Primera clase' : 'Económica'}
                         </span>
                       </div>
@@ -292,7 +347,7 @@ export default function CheckInPage({ session }: CheckInPageProps) {
                           El check-in se habilita 24 horas antes de la salida.
                         </p>
                       )}
-                      <SeatManager ticket={ticket} token={guestToken || undefined} onChanged={() => { loadTickets(guestToken || undefined) }} />
+                      <SeatManager ticket={ticket} token={guestToken || undefined} onChanged={() => { if (displayedGeneration === generation.current) void loadTickets(guestToken || undefined) }} />
                       {confirmed && (
                         <button
                           type="button"

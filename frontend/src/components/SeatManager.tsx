@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api, ApiError } from '../api'
-import CabinSeatMap, { formatSeatCode } from './CabinSeatMap'
+import CabinSeatMap from './CabinSeatMap'
 import type { Silla, CheckInTicket } from '../types/flight'
 
 export default function SeatManager({
@@ -75,7 +75,7 @@ export default function SeatManager({
       <p style={{ margin: '0 0 0.45rem', fontSize: '0.9rem' }}>
         Silla actual:{' '}
         <strong>
-          #{ticket.silla.numero_silla} ({formatSeatCode(ticket.silla.numero_silla)})
+          {ticket.silla.codigo_silla}
         </strong>{' '}
         · {ticket.clase === 'PRIMERA_CLASE' ? 'Primera Clase' : 'Económica'}.{' '}
         {ticket.estado_checkin === 'CONFIRMADO'
@@ -105,6 +105,7 @@ export default function SeatManager({
           ) : (
             <CabinSeatMap
               seats={seats}
+              flightType={ticket.vuelo.tipo_vuelo}
               ticketClass={ticket.clase}
               currentSeatId={ticket.silla.id}
               groupSeatIds={groupSeatIds}

@@ -213,7 +213,9 @@ class SeatMapView(APIView):
 
     @extend_schema(responses={200: SillaSerializer(many=True)})
     def get(self, request, vuelo_id):
-        sillas = Silla.objects.filter(vuelo_id=vuelo_id).order_by("numero_silla")
+        sillas = (
+            Silla.objects.filter(vuelo_id=vuelo_id).select_related("vuelo").order_by("numero_silla")
+        )
         return Response(SillaSerializer(sillas, many=True).data)
 
 

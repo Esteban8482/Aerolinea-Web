@@ -1,5 +1,53 @@
 # Informe de aceptación funcional
 
+## Actualización posterior — cabinas e identidad de sillas
+
+Cabina nacional **150 (25/125)** con primera 2-2 y económica 3-3; internacional **250 (50/200)** con primera 2-2-2 y económica 3-3-3. Identidad única calculada en backend, campo aditivo readOnly `codigo_silla`, reutilizado en mapa, confirmación, historial, check-in y PDF. Sin renumeración ni migraciones; se preservan los cambios previos del pasabordo y acceso invitado.
+
+**24 escenarios focalizados PASS; 85 pruebas backend PASS; Ruff, build y OpenAPI PASS.** Cambios reales 8B, 10A y 8C; PDF y adjunto de primera con 3F comprobados. Ambas cabinas revisadas en 1440/768/390 px. Los resultados históricos que siguen no fueron sustituidos ni se ejecutaron de nuevo como auditoría completa.
+
+[Informe de cabinas, alcance, límites y evidencia](CABIN_SEAT_MAP_REGRESSION.md). Limitaciones: Chromium local, sin dispositivo físico o correo externo; el estado numerado RESERVADA se probó en base aislada y el cupo retenido sin número en navegador. Sin cambios a DEF-001, lógica comercial o autorización. Sin commit/push/despliegue.
+
+
+## Actualización de DEF-002 y DEF-003 — regresión focalizada sobre be8b607
+
+**DEF-002 RESUELTO y DEF-003 RESUELTO** en el árbol local, sin commit ni despliegue. DEF-001 conserva su estado pendiente y no recibió cambios. La auditoría de 226 casos que sigue es histórica; sus resultados originales permanecen intactos.
+
+Regresión nueva: **24 planificados; 23 ejecutados/PASS; 0 FAIL; 1 BLOCKED** (caducidad natural del enlace). No se ejecutaron nuevamente los 226 casos. [Detalle por caso](FUNCTIONAL_TEST_MATRIX.md#regresión-focalizada-posterior--def-002-y-def-003).
+
+### Cambios implementados
+
+- `frontend/src/pages/CheckInPage.tsx`: captura inicial síncrona más estado actualizable; observa cambios de React Router, `hashchange` y `popstate`, leyendo siempre el fragmento vigente del navegador. Elimina el token visible con `replaceState`, conserva el estado de historial y no interpreta esa limpieza como revocación. No introduce almacenamiento persistente.
+- El cambio de acceso invalida la generación anterior y limpia tiquetes, selección, agrupación, avisos y estados de envío. La clave de los tiquetes desmonta el mapa anterior; su callback y las respuestas de check-in, descarga y solicitud de enlace comprueban la generación antes de modificar el acceso vigente. La paginación y `X-Checkin-Token` se conservan. Un token inválido no cae al listado propio del cliente.
+- `backend/apps/sales/checkin.py`: mantiene firma, bytes PDF y reglas de elegibilidad. Una sola página horizontal de 200×90 mm, margen de 6 mm, cabecera de marca, ruta destacada, pasajero, fechas/horas locales, panel de vuelo/silla/clase/localizador y pie de tiquete. Ajuste y salto de línea preservan texto largo, incluso los máximos del modelo, sin recortes ni superposición en las pruebas.
+- Marca reutilizada: avión Lucide Plane, palabra Alas y punto rosa de `Header.tsx`, capturados fielmente a PNG local en `backend/apps/sales/assets/alas-logo.png`. Disponible dentro del contexto `./backend`, sin red. Púrpura `#500099`, rosa `#ff4988`, lavanda `#f0e7fa`, tinta `#191524`, texto secundario `#625c70` y borde `#ded5e6`. Helvetica incorporada de ReportLab como sans-serif del documento, sin fuentes/dependencias nuevas.
+- Clase: «Económica» / «Primera clase»; fechas `dd/mm/aaaa`; horas `HH:MM`, con «Salida · Hora local» y «Llegada · Hora local». Se muestran los valores locales ya calculados por el vuelo, sin recalcular cronología ni exponer identificadores IANA. No se inventan IATA, puertas, equipaje, QR ni datos operativos.
+
+### Verificaciones realmente ejecutadas
+
+- **59 pruebas backend PASS** sobre PostgreSQL de pruebas aislado: `apps/sales/tests/test_boarding_pass.py` y `apps/sales/tests/test_iteration03.py` (43,25 s en la ejecución final). Diez casos nuevos cubren formato, información completa, marca embebida, límites/superposición de texto, máximos de campos, elegibilidad y adjunto real mediante el correo en memoria. Las otras pruebas focalizadas preservan propiedad, permisos, check-in y acceso invitado. No se ejecutó la suite backend completa.
+- **Ruff check y format** de los dos Python modificados: PASS. **`npm run build`: PASS**, con el aviso ya existente de bundle mayor a 500 kB.
+- **15 escenarios de navegador PASS**, incluidas misma pestaña sin refresh, pestaña nueva, acceso desde otra cuenta, sustitución de enlaces, fragmento directo/historial, token inválido, respuestas tardías de listado/silla/check-in, grupo autenticado y restricción ROOT. La limpieza de URL en la página ya montada produjo una sola consulta con token, sin consulta accidental al listado propio.
+- **8 comprobaciones PDF PASS**: siete documentos reales de descarga/adjunto y un fixture aislado de nombres/ciudades largos. Inspección de página única y tamaño, datos comparados (pasajero, código, ciudades, cuatro componentes fecha/hora, clase, silla actual, localizador y tiquete), marca embebida y ausencia de valores técnicos. Los PNG se abrieron para inspección visual de composición, contraste, acentos y legibilidad. El caso internacional llega al día siguiente en la hora local de Madrid; el de invitado refleja la silla cambiada a 26.
+- El correo conserva el generador compartido. Se reinició únicamente el proceso worker para cargar el código nuevo, sin cambiar Docker ni configuración. Un check-in real de menor invitado produjo un adjunto con la marca nueva en la consola; se extrajo solo ese PDF, sin exportar el correo ni sus credenciales. La prueba automatizada confirma además la entrega del adjunto con el renderizador actual.
+
+### Muestras y archivos
+
+[PDF nacional invitado](evidence/boarding-domestic-guest.pdf), [nacional primera](evidence/boarding-domestic-first.pdf), [internacional](evidence/boarding-international.pdf), [menor](evidence/boarding-domestic-minor.pdf), [adjunto de correo](evidence/boarding-email.pdf), [vista final](evidence/boarding-international.png), [texto largo](evidence/boarding-long.png), [misma pestaña](evidence/boarding-guest-same-tab.png) y [invitado autenticado](evidence/boarding-guest-authenticated.png).
+
+Archivos de producto modificados: `CheckInPage.tsx`, `checkin.py`, logo local y su nota de procedencia. Pruebas nuevas: `backend/apps/sales/tests/test_boarding_pass.py`; guiones `docs/design/verification/boarding-*`; actualizados los cuatro documentos/resultados QA y evidencias representativas. Sin migraciones, cambios de dependencias, endpoints, contratos, reglas de negocio, configuración Docker/Render ni rediseños adicionales.
+
+### Límites y cierre
+
+Token vencido: **BLOCKED**, porque los vuelos aún no salieron; no se manipuló reloj ni vigencia para aparentar evidencia. Navegador Chromium local; no se acredita otro navegador o equipo físico. Correos exclusivamente consola y memoria, sin entrega SMTP externa. El fixture de texto largo es aislado, no una compra persistida. Las muestras y enlaces de ejecución corresponden a vuelos reales de prueba cuya ventana termina al salir el vuelo.
+
+Los enlaces funcionan sin refrescar, el acceso invitado sigue aislado del listado propio, los cambios de silla y el check-in siguen operativos y el pasabordo presenta la identidad Alas con datos precisos en las muestras examinadas. Descargas autenticadas, invitadas y adjuntos utilizan el mismo generador. Los dos defectos aprobados quedan cerrados para los escenarios ejecutados; la comprobación natural de caducidad queda explícitamente pendiente. Aplicación local en ejecución; sin commit, push o despliegue.
+
+---
+
+## Auditoría histórica original (resultados preservados)
+
+
 Fecha: 7 de diciembre de 2026, America/Bogota. Rama `main`; commit auditado `381965731613ae7d6e63c843a5aab061d34f67e6`. Auditoría funcional local con observaciones pendientes; no equivale a certificación de producción.
 
 ## Resultado ejecutivo

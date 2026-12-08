@@ -396,3 +396,17 @@ See [the catalogue/ROOT addendum](catalogues-and-root.md) for approved scope, mi
 new selectors, registration contract changes, dataset provenance and frontend handoff.
 The user's final ROOT clarification removes wallet access only; retain existing authentication,
 password and administrator-account security operations.
+
+### Actualización aditiva de silla — cabinas fijas Alas
+
+`SillaSerializer` añade `codigo_silla: string` de solo lectura, sin quitar ni cambiar
+`id`, `numero_silla`, `clase`, `estado` o `espacio_extra`. El campo también está presente
+en las sillas anidadas de tiquetes, historial y check-in invitado. Ejemplo: la silla
+nacional `numero_silla=26` conserva su PK y ahora se presenta como `codigo_silla="8A"`.
+El código lo calcula `apps/flights/seat_codes.py` por tipo de vuelo y sección; no se
+persiste. Se usa el mismo helper en el pasabordo. Las solicitudes de cambio siguen
+usando `nueva_silla_id` o `seat_id` con la PK existente, nunca el código alfanumérico.
+
+Las cabinas conservan 150 sillas nacionales (25/125) y 250 internacionales (50/200).
+No hay modelo de aeronave, migración, renumeración ni cambio de cupos o asignación.
+[Configuraciones, evidencia y regresión focalizada](../qa/CABIN_SEAT_MAP_REGRESSION.md).

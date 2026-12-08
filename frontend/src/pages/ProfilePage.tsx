@@ -13,7 +13,7 @@ import {
   Wallet,
 } from 'lucide-react'
 import { api, ApiError } from '../api'
-import CabinSeatMap, { formatSeatCode } from '../components/CabinSeatMap'
+import CabinSeatMap from '../components/CabinSeatMap'
 import CatalogueSelect from '../components/CatalogueSelect'
 import LocationFields from '../components/LocationFields'
 import WalletPanel from '../components/WalletPanel'
@@ -440,7 +440,7 @@ export default function ProfilePage({
       })
       setNotification({
         type: 'success',
-        message: `¡Silla actualizada a #${seat.numero_silla} (${formatSeatCode(seat.numero_silla)})!`,
+        message: `¡Silla actualizada a ${seat.codigo_silla}!`,
       })
       setSelectedTicket(null)
       await loadData()
@@ -1332,8 +1332,7 @@ export default function ProfilePage({
                               }}
                             >
                               <span className="ticket-seat-label">
-                                <Armchair aria-hidden="true" size={16} /> Silla #{t.silla.numero_silla}{' '}
-                                ({formatSeatCode(t.silla.numero_silla)})
+                                <Armchair aria-hidden="true" size={16} /> Silla {t.silla.codigo_silla}
                               </span>
                               <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap' }}>
                                 {t.can_change_seat && (
@@ -1390,6 +1389,7 @@ export default function ProfilePage({
               </p>
               <CabinSeatMap
                 seats={seatMap}
+                flightType={selectedTicket.ticket.vuelo.tipo_vuelo}
                 ticketClass={selectedTicket.ticket.clase}
                 currentSeatId={selectedTicket.ticket.silla.id}
                 groupSeatIds={selectedTicket.groupSeatIds}

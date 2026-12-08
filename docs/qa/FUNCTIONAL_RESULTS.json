@@ -3527,7 +3527,19 @@
     "id": "GST-007",
     "module": "Check-in invitado",
     "role": "Visitante",
-    "scenario": "Activar enlace invitado desde la misma pantalla de check-in"
+    "scenario": "Activar enlace invitado desde la misma pantalla de check-in",
+    "targeted_resolution": {
+      "defect": "DEF-002",
+      "status": "RESOLVED",
+      "cases": [
+        "GUEST-R02",
+        "GUEST-R03",
+        "GUEST-R04",
+        "GUEST-R06",
+        "GUEST-R10",
+        "GUEST-R11"
+      ]
+    }
   },
   {
     "preconditions": "Aplicación local, PostgreSQL y datos sintéticos.",
@@ -3811,7 +3823,21 @@
     ],
     "expected": "Identidad visual y etiquetas profesionales del pasabordo.",
     "defect": "DEF-003",
-    "evidence": "evidence/PDF-002-authenticated-render.png"
+    "evidence": "evidence/PDF-002-authenticated-render.png",
+    "targeted_resolution": {
+      "defect": "DEF-003",
+      "status": "RESOLVED",
+      "cases": [
+        "PDF-R01",
+        "PDF-R02",
+        "PDF-R03",
+        "PDF-R04",
+        "PDF-R05",
+        "PDF-R06",
+        "PDF-R07",
+        "PDF-R08"
+      ]
+    }
   },
   {
     "id": "TIME-001",
@@ -3988,5 +4014,965 @@
     "expected": "Cruce exhaustivo de todas las combinaciones destino, clase, trayecto y cantidad.",
     "defect": null,
     "evidence": null
+  },
+  {
+    "id": "GUEST-R01",
+    "scenario": "Enlace válido en pestaña nueva (GST-003)",
+    "status": "PASS",
+    "evidence": null,
+    "actual": "UI y respuesta real comprobadas.",
+    "phase": "targeted-boarding-guest",
+    "base_commit": "be8b607",
+    "preconditions": "Docker, PostgreSQL y Vite locales; fixtures sintéticos creados mediante UI; correo por consola.",
+    "input": "Compras CWJ610, L0IYE7, M7PIWC, GS7CNJ; vuelos XX0020/XX0021. Tokens solo en memoria y archivos temporales externos al repositorio.",
+    "module": "Regresión de acceso invitado",
+    "role": "CLIENTE / viajero invitado según escenario",
+    "steps": [
+      "Abrir pantalla o documento con el acceso indicado.",
+      "Ejecutar el escenario descrito en el guion focalizado.",
+      "Comprobar resultado, alcance y datos observados."
+    ],
+    "expected": "Enlace válido en pestaña nueva (GST-003) con alcance autorizado y datos vigentes.",
+    "defect": "DEF-002"
+  },
+  {
+    "id": "GUEST-R02",
+    "scenario": "Enlace en /check-in ya montado sin refrescar (GST-007)",
+    "status": "PASS",
+    "actual": "Comprobación mediante UI y respuestas reales superada.",
+    "evidence": "evidence/boarding-guest-same-tab.png",
+    "phase": "targeted-boarding-guest",
+    "base_commit": "be8b607",
+    "preconditions": "Docker, PostgreSQL y Vite locales; fixtures sintéticos creados mediante UI; correo por consola.",
+    "input": "Compras CWJ610, L0IYE7, M7PIWC, GS7CNJ; vuelos XX0020/XX0021. Tokens solo en memoria y archivos temporales externos al repositorio.",
+    "module": "Regresión de acceso invitado",
+    "role": "CLIENTE / viajero invitado según escenario",
+    "steps": [
+      "Abrir pantalla o documento con el acceso indicado.",
+      "Ejecutar el escenario descrito en el guion focalizado.",
+      "Comprobar resultado, alcance y datos observados."
+    ],
+    "expected": "Enlace en /check-in ya montado sin refrescar (GST-007) con alcance autorizado y datos vigentes.",
+    "defect": "DEF-002"
+  },
+  {
+    "id": "GUEST-R04",
+    "scenario": "Otro enlace reemplaza el acceso anterior",
+    "status": "PASS",
+    "actual": "Comprobación mediante UI y respuestas reales superada.",
+    "evidence": null,
+    "phase": "targeted-boarding-guest",
+    "base_commit": "be8b607",
+    "preconditions": "Docker, PostgreSQL y Vite locales; fixtures sintéticos creados mediante UI; correo por consola.",
+    "input": "Compras CWJ610, L0IYE7, M7PIWC, GS7CNJ; vuelos XX0020/XX0021. Tokens solo en memoria y archivos temporales externos al repositorio.",
+    "module": "Regresión de acceso invitado",
+    "role": "CLIENTE / viajero invitado según escenario",
+    "steps": [
+      "Abrir pantalla o documento con el acceso indicado.",
+      "Ejecutar el escenario descrito en el guion focalizado.",
+      "Comprobar resultado, alcance y datos observados."
+    ],
+    "expected": "Otro enlace reemplaza el acceso anterior con alcance autorizado y datos vigentes.",
+    "defect": "DEF-002"
+  },
+  {
+    "id": "GUEST-R05",
+    "scenario": "Token inválido no expone tiquetes",
+    "status": "PASS",
+    "actual": "Comprobación mediante UI y respuestas reales superada.",
+    "evidence": null,
+    "phase": "targeted-boarding-guest",
+    "base_commit": "be8b607",
+    "preconditions": "Docker, PostgreSQL y Vite locales; fixtures sintéticos creados mediante UI; correo por consola.",
+    "input": "Compras CWJ610, L0IYE7, M7PIWC, GS7CNJ; vuelos XX0020/XX0021. Tokens solo en memoria y archivos temporales externos al repositorio.",
+    "module": "Regresión de acceso invitado",
+    "role": "CLIENTE / viajero invitado según escenario",
+    "steps": [
+      "Abrir pantalla o documento con el acceso indicado.",
+      "Ejecutar el escenario descrito en el guion focalizado.",
+      "Comprobar resultado, alcance y datos observados."
+    ],
+    "expected": "Token inválido no expone tiquetes con alcance autorizado y datos vigentes.",
+    "defect": "DEF-002"
+  },
+  {
+    "id": "GUEST-R06",
+    "scenario": "Cambios rápidos con respuesta real anterior retenida",
+    "status": "PASS",
+    "actual": "Comprobación mediante UI y respuestas reales superada.",
+    "evidence": null,
+    "phase": "targeted-boarding-guest",
+    "base_commit": "be8b607",
+    "preconditions": "Docker, PostgreSQL y Vite locales; fixtures sintéticos creados mediante UI; correo por consola.",
+    "input": "Compras CWJ610, L0IYE7, M7PIWC, GS7CNJ; vuelos XX0020/XX0021. Tokens solo en memoria y archivos temporales externos al repositorio.",
+    "module": "Regresión de acceso invitado",
+    "role": "CLIENTE / viajero invitado según escenario",
+    "steps": [
+      "Abrir pantalla o documento con el acceso indicado.",
+      "Ejecutar el escenario descrito en el guion focalizado.",
+      "Comprobar resultado, alcance y datos observados."
+    ],
+    "expected": "Cambios rápidos con respuesta real anterior retenida con alcance autorizado y datos vigentes.",
+    "defect": "DEF-002"
+  },
+  {
+    "id": "GUEST-R10",
+    "scenario": "Cambio de silla tardío no restaura el contexto invitado anterior",
+    "status": "PASS",
+    "actual": "Comprobación mediante UI y respuestas reales superada.",
+    "evidence": null,
+    "phase": "targeted-boarding-guest",
+    "base_commit": "be8b607",
+    "preconditions": "Docker, PostgreSQL y Vite locales; fixtures sintéticos creados mediante UI; correo por consola.",
+    "input": "Compras CWJ610, L0IYE7, M7PIWC, GS7CNJ; vuelos XX0020/XX0021. Tokens solo en memoria y archivos temporales externos al repositorio.",
+    "module": "Regresión de acceso invitado",
+    "role": "CLIENTE / viajero invitado según escenario",
+    "steps": [
+      "Abrir pantalla o documento con el acceso indicado.",
+      "Ejecutar el escenario descrito en el guion focalizado.",
+      "Comprobar resultado, alcance y datos observados."
+    ],
+    "expected": "Cambio de silla tardío no restaura el contexto invitado anterior con alcance autorizado y datos vigentes.",
+    "defect": "DEF-002"
+  },
+  {
+    "id": "GUEST-R11",
+    "scenario": "Respuesta tardía de check-in no carga datos del acceso anterior (GST-005)",
+    "status": "PASS",
+    "actual": "Comprobación mediante UI y respuestas reales superada.",
+    "evidence": null,
+    "phase": "targeted-boarding-guest",
+    "base_commit": "be8b607",
+    "preconditions": "Docker, PostgreSQL y Vite locales; fixtures sintéticos creados mediante UI; correo por consola.",
+    "input": "Compras CWJ610, L0IYE7, M7PIWC, GS7CNJ; vuelos XX0020/XX0021. Tokens solo en memoria y archivos temporales externos al repositorio.",
+    "module": "Regresión de acceso invitado",
+    "role": "CLIENTE / viajero invitado según escenario",
+    "steps": [
+      "Abrir pantalla o documento con el acceso indicado.",
+      "Ejecutar el escenario descrito en el guion focalizado.",
+      "Comprobar resultado, alcance y datos observados."
+    ],
+    "expected": "Respuesta tardía de check-in no carga datos del acceso anterior (GST-005) con alcance autorizado y datos vigentes.",
+    "defect": "DEF-002"
+  },
+  {
+    "id": "GUEST-R07",
+    "scenario": "Silla actualizada, check-in y PDF invitado (PDF-001)",
+    "status": "PASS",
+    "actual": "Silla autorizada actual: 26; PDF real descargado.",
+    "evidence": "evidence/boarding-domestic-guest.pdf",
+    "phase": "targeted-boarding-guest",
+    "base_commit": "be8b607",
+    "preconditions": "Docker, PostgreSQL y Vite locales; fixtures sintéticos creados mediante UI; correo por consola.",
+    "input": "Compras CWJ610, L0IYE7, M7PIWC, GS7CNJ; vuelos XX0020/XX0021. Tokens solo en memoria y archivos temporales externos al repositorio.",
+    "module": "Regresión de acceso invitado",
+    "role": "CLIENTE / viajero invitado según escenario",
+    "steps": [
+      "Abrir pantalla o documento con el acceso indicado.",
+      "Ejecutar el escenario descrito en el guion focalizado.",
+      "Comprobar resultado, alcance y datos observados."
+    ],
+    "expected": "Silla actualizada, check-in y PDF invitado (PDF-001) con alcance autorizado y datos vigentes.",
+    "defect": "DEF-002"
+  },
+  {
+    "id": "GUEST-R08",
+    "scenario": "Check-in autenticado de grupo, primera e internacional (CHK-002/PDF-002)",
+    "status": "PASS",
+    "actual": "Grupo de dos, primera clase e internacional confirmados; tres PDF descargados por UI.",
+    "evidence": "evidence/boarding-international.pdf",
+    "phase": "targeted-boarding-guest",
+    "base_commit": "be8b607",
+    "preconditions": "Docker, PostgreSQL y Vite locales; fixtures sintéticos creados mediante UI; correo por consola.",
+    "input": "Compras CWJ610, L0IYE7, M7PIWC, GS7CNJ; vuelos XX0020/XX0021. Tokens solo en memoria y archivos temporales externos al repositorio.",
+    "module": "Regresión de acceso invitado",
+    "role": "CLIENTE / viajero invitado según escenario",
+    "steps": [
+      "Abrir pantalla o documento con el acceso indicado.",
+      "Ejecutar el escenario descrito en el guion focalizado.",
+      "Comprobar resultado, alcance y datos observados."
+    ],
+    "expected": "Check-in autenticado de grupo, primera e internacional (CHK-002/PDF-002) con alcance autorizado y datos vigentes.",
+    "defect": "DEF-002"
+  },
+  {
+    "id": "GUEST-R03",
+    "scenario": "Sesión de otro cliente mantiene acceso exclusivamente invitado (GST-006)",
+    "status": "PASS",
+    "actual": "Comprobación mediante UI y respuestas reales superada.",
+    "evidence": "evidence/boarding-guest-authenticated.png",
+    "phase": "targeted-boarding-guest",
+    "base_commit": "be8b607",
+    "preconditions": "Docker, PostgreSQL y Vite locales; fixtures sintéticos creados mediante UI; correo por consola.",
+    "input": "Compras CWJ610, L0IYE7, M7PIWC, GS7CNJ; vuelos XX0020/XX0021. Tokens solo en memoria y archivos temporales externos al repositorio.",
+    "module": "Regresión de acceso invitado",
+    "role": "CLIENTE / viajero invitado según escenario",
+    "steps": [
+      "Abrir pantalla o documento con el acceso indicado.",
+      "Ejecutar el escenario descrito en el guion focalizado.",
+      "Comprobar resultado, alcance y datos observados."
+    ],
+    "expected": "Sesión de otro cliente mantiene acceso exclusivamente invitado (GST-006) con alcance autorizado y datos vigentes.",
+    "defect": "DEF-002"
+  },
+  {
+    "id": "GUEST-R12",
+    "scenario": "Token inválido dentro de sesión cliente no cae al listado propio",
+    "status": "PASS",
+    "actual": "Comprobación mediante UI y respuestas reales superada.",
+    "evidence": null,
+    "phase": "targeted-boarding-guest",
+    "base_commit": "be8b607",
+    "preconditions": "Docker, PostgreSQL y Vite locales; fixtures sintéticos creados mediante UI; correo por consola.",
+    "input": "Compras CWJ610, L0IYE7, M7PIWC, GS7CNJ; vuelos XX0020/XX0021. Tokens solo en memoria y archivos temporales externos al repositorio.",
+    "module": "Regresión de acceso invitado",
+    "role": "CLIENTE / viajero invitado según escenario",
+    "steps": [
+      "Abrir pantalla o documento con el acceso indicado.",
+      "Ejecutar el escenario descrito en el guion focalizado.",
+      "Comprobar resultado, alcance y datos observados."
+    ],
+    "expected": "Token inválido dentro de sesión cliente no cae al listado propio con alcance autorizado y datos vigentes.",
+    "defect": "DEF-002"
+  },
+  {
+    "id": "GUEST-R13",
+    "scenario": "Historial del navegador captura un token diferente",
+    "status": "PASS",
+    "actual": "Comprobación mediante UI y respuestas reales superada.",
+    "evidence": null,
+    "phase": "targeted-boarding-guest",
+    "base_commit": "be8b607",
+    "preconditions": "Docker, PostgreSQL y Vite locales; fixtures sintéticos creados mediante UI; correo por consola.",
+    "input": "Compras CWJ610, L0IYE7, M7PIWC, GS7CNJ; vuelos XX0020/XX0021. Tokens solo en memoria y archivos temporales externos al repositorio.",
+    "module": "Regresión de acceso invitado",
+    "role": "CLIENTE / viajero invitado según escenario",
+    "steps": [
+      "Abrir pantalla o documento con el acceso indicado.",
+      "Ejecutar el escenario descrito en el guion focalizado.",
+      "Comprobar resultado, alcance y datos observados."
+    ],
+    "expected": "Historial del navegador captura un token diferente con alcance autorizado y datos vigentes.",
+    "defect": "DEF-002"
+  },
+  {
+    "id": "GUEST-R09",
+    "scenario": "ROOT no obtiene tiquetes y conserva redirección administrativa",
+    "status": "PASS",
+    "evidence": null,
+    "actual": "Redirección a administradores; sin tiquetes; consultas de check-in observadas rechazadas con HTTP 403.",
+    "phase": "targeted-boarding-guest",
+    "base_commit": "be8b607",
+    "preconditions": "Docker, PostgreSQL y Vite locales; fixtures sintéticos creados mediante UI; correo por consola.",
+    "input": "Compras CWJ610, L0IYE7, M7PIWC, GS7CNJ; vuelos XX0020/XX0021. Tokens solo en memoria y archivos temporales externos al repositorio.",
+    "module": "Regresión de acceso invitado",
+    "role": "ROOT",
+    "steps": [
+      "Abrir pantalla o documento con el acceso indicado.",
+      "Ejecutar el escenario descrito en el guion focalizado.",
+      "Comprobar resultado, alcance y datos observados."
+    ],
+    "expected": "ROOT no obtiene tiquetes y conserva redirección administrativa con alcance autorizado y datos vigentes.",
+    "defect": "DEF-002"
+  },
+  {
+    "id": "GUEST-R14",
+    "scenario": "Confirmación invitada y correo con renderer actualizado",
+    "status": "PASS",
+    "evidence": null,
+    "actual": "Menor invitado confirmado por UI; notificación de pasabordo generada con el worker recargado.",
+    "phase": "targeted-boarding-guest",
+    "base_commit": "be8b607",
+    "preconditions": "Docker, PostgreSQL y Vite locales; fixtures sintéticos creados mediante UI; correo por consola.",
+    "input": "Compras CWJ610, L0IYE7, M7PIWC, GS7CNJ; vuelos XX0020/XX0021. Tokens solo en memoria y archivos temporales externos al repositorio.",
+    "module": "Regresión de acceso invitado",
+    "role": "CLIENTE / viajero invitado según escenario",
+    "steps": [
+      "Abrir pantalla o documento con el acceso indicado.",
+      "Ejecutar el escenario descrito en el guion focalizado.",
+      "Comprobar resultado, alcance y datos observados."
+    ],
+    "expected": "Confirmación invitada y correo con renderer actualizado con alcance autorizado y datos vigentes.",
+    "defect": "DEF-002"
+  },
+  {
+    "id": "GUEST-R16",
+    "scenario": "Fragmento directo y navegación atrás/adelante mantienen el acceso capturado",
+    "status": "PASS",
+    "actual": "Comprobación mediante UI y respuestas reales superada.",
+    "evidence": null,
+    "phase": "targeted-boarding-guest",
+    "base_commit": "be8b607",
+    "preconditions": "Docker, PostgreSQL y Vite locales; fixtures sintéticos creados mediante UI; correo por consola.",
+    "input": "Compras CWJ610, L0IYE7, M7PIWC, GS7CNJ; vuelos XX0020/XX0021. Tokens solo en memoria y archivos temporales externos al repositorio.",
+    "module": "Regresión de acceso invitado",
+    "role": "CLIENTE / viajero invitado según escenario",
+    "steps": [
+      "Abrir pantalla o documento con el acceso indicado.",
+      "Ejecutar el escenario descrito en el guion focalizado.",
+      "Comprobar resultado, alcance y datos observados."
+    ],
+    "expected": "Fragmento directo y navegación atrás/adelante mantienen el acceso capturado con alcance autorizado y datos vigentes.",
+    "defect": "DEF-002"
+  },
+  {
+    "id": "PDF-R01",
+    "scenario": "boarding-domestic-authenticated.pdf",
+    "status": "PASS",
+    "actual": "Una página 200×90 mm; marca embebida; doce campos comparados con datos reales de compra/vuelo y silla actual; sin valores técnicos ni texto fuera de página.",
+    "evidence": "evidence/boarding-domestic-authenticated.pdf",
+    "phase": "targeted-boarding-guest",
+    "base_commit": "be8b607",
+    "preconditions": "Docker, PostgreSQL y Vite locales; fixtures sintéticos creados mediante UI; correo por consola.",
+    "input": "Compras CWJ610, L0IYE7, M7PIWC, GS7CNJ; vuelos XX0020/XX0021. Tokens solo en memoria y archivos temporales externos al repositorio.",
+    "module": "Regresión de pasabordo",
+    "role": "CLIENTE / viajero invitado según escenario",
+    "steps": [
+      "Abrir pantalla o documento con el acceso indicado.",
+      "Ejecutar el escenario descrito en el guion focalizado.",
+      "Comprobar resultado, alcance y datos observados."
+    ],
+    "expected": "boarding-domestic-authenticated.pdf con alcance autorizado y datos vigentes.",
+    "defect": "DEF-003"
+  },
+  {
+    "id": "PDF-R02",
+    "scenario": "boarding-domestic-first.pdf",
+    "status": "PASS",
+    "actual": "Una página 200×90 mm; marca embebida; doce campos comparados con datos reales de compra/vuelo y silla actual; sin valores técnicos ni texto fuera de página.",
+    "evidence": "evidence/boarding-domestic-first.pdf",
+    "phase": "targeted-boarding-guest",
+    "base_commit": "be8b607",
+    "preconditions": "Docker, PostgreSQL y Vite locales; fixtures sintéticos creados mediante UI; correo por consola.",
+    "input": "Compras CWJ610, L0IYE7, M7PIWC, GS7CNJ; vuelos XX0020/XX0021. Tokens solo en memoria y archivos temporales externos al repositorio.",
+    "module": "Regresión de pasabordo",
+    "role": "CLIENTE / viajero invitado según escenario",
+    "steps": [
+      "Abrir pantalla o documento con el acceso indicado.",
+      "Ejecutar el escenario descrito en el guion focalizado.",
+      "Comprobar resultado, alcance y datos observados."
+    ],
+    "expected": "boarding-domestic-first.pdf con alcance autorizado y datos vigentes.",
+    "defect": "DEF-003"
+  },
+  {
+    "id": "PDF-R03",
+    "scenario": "boarding-international.pdf",
+    "status": "PASS",
+    "actual": "Una página 200×90 mm; marca embebida; doce campos comparados con datos reales de compra/vuelo y silla actual; sin valores técnicos ni texto fuera de página.",
+    "evidence": "evidence/boarding-international.pdf",
+    "phase": "targeted-boarding-guest",
+    "base_commit": "be8b607",
+    "preconditions": "Docker, PostgreSQL y Vite locales; fixtures sintéticos creados mediante UI; correo por consola.",
+    "input": "Compras CWJ610, L0IYE7, M7PIWC, GS7CNJ; vuelos XX0020/XX0021. Tokens solo en memoria y archivos temporales externos al repositorio.",
+    "module": "Regresión de pasabordo",
+    "role": "CLIENTE / viajero invitado según escenario",
+    "steps": [
+      "Abrir pantalla o documento con el acceso indicado.",
+      "Ejecutar el escenario descrito en el guion focalizado.",
+      "Comprobar resultado, alcance y datos observados."
+    ],
+    "expected": "boarding-international.pdf con alcance autorizado y datos vigentes.",
+    "defect": "DEF-003"
+  },
+  {
+    "id": "PDF-R04",
+    "scenario": "boarding-domestic-guest.pdf",
+    "status": "PASS",
+    "actual": "Una página 200×90 mm; marca embebida; doce campos comparados con datos reales de compra/vuelo y silla actual; sin valores técnicos ni texto fuera de página.",
+    "evidence": "evidence/boarding-domestic-guest.pdf",
+    "phase": "targeted-boarding-guest",
+    "base_commit": "be8b607",
+    "preconditions": "Docker, PostgreSQL y Vite locales; fixtures sintéticos creados mediante UI; correo por consola.",
+    "input": "Compras CWJ610, L0IYE7, M7PIWC, GS7CNJ; vuelos XX0020/XX0021. Tokens solo en memoria y archivos temporales externos al repositorio.",
+    "module": "Regresión de pasabordo",
+    "role": "CLIENTE / viajero invitado según escenario",
+    "steps": [
+      "Abrir pantalla o documento con el acceso indicado.",
+      "Ejecutar el escenario descrito en el guion focalizado.",
+      "Comprobar resultado, alcance y datos observados."
+    ],
+    "expected": "boarding-domestic-guest.pdf con alcance autorizado y datos vigentes.",
+    "defect": "DEF-003"
+  },
+  {
+    "id": "PDF-R05",
+    "scenario": "boarding-domestic-minor.pdf",
+    "status": "PASS",
+    "actual": "Una página 200×90 mm; marca embebida; doce campos comparados con datos reales de compra/vuelo y silla actual; sin valores técnicos ni texto fuera de página.",
+    "evidence": "evidence/boarding-domestic-minor.pdf",
+    "phase": "targeted-boarding-guest",
+    "base_commit": "be8b607",
+    "preconditions": "Docker, PostgreSQL y Vite locales; fixtures sintéticos creados mediante UI; correo por consola.",
+    "input": "Compras CWJ610, L0IYE7, M7PIWC, GS7CNJ; vuelos XX0020/XX0021. Tokens solo en memoria y archivos temporales externos al repositorio.",
+    "module": "Regresión de pasabordo",
+    "role": "CLIENTE / viajero invitado según escenario",
+    "steps": [
+      "Abrir pantalla o documento con el acceso indicado.",
+      "Ejecutar el escenario descrito en el guion focalizado.",
+      "Comprobar resultado, alcance y datos observados."
+    ],
+    "expected": "boarding-domestic-minor.pdf con alcance autorizado y datos vigentes.",
+    "defect": "DEF-003"
+  },
+  {
+    "id": "PDF-R06",
+    "scenario": "boarding-authenticated-guest.pdf",
+    "status": "PASS",
+    "actual": "Una página 200×90 mm; marca embebida; doce campos comparados con datos reales de compra/vuelo y silla actual; sin valores técnicos ni texto fuera de página.",
+    "evidence": "evidence/boarding-authenticated-guest.pdf",
+    "phase": "targeted-boarding-guest",
+    "base_commit": "be8b607",
+    "preconditions": "Docker, PostgreSQL y Vite locales; fixtures sintéticos creados mediante UI; correo por consola.",
+    "input": "Compras CWJ610, L0IYE7, M7PIWC, GS7CNJ; vuelos XX0020/XX0021. Tokens solo en memoria y archivos temporales externos al repositorio.",
+    "module": "Regresión de pasabordo",
+    "role": "CLIENTE / viajero invitado según escenario",
+    "steps": [
+      "Abrir pantalla o documento con el acceso indicado.",
+      "Ejecutar el escenario descrito en el guion focalizado.",
+      "Comprobar resultado, alcance y datos observados."
+    ],
+    "expected": "boarding-authenticated-guest.pdf con alcance autorizado y datos vigentes.",
+    "defect": "DEF-003"
+  },
+  {
+    "id": "PDF-R07",
+    "scenario": "boarding-email.pdf",
+    "status": "PASS",
+    "actual": "Una página 200×90 mm; marca embebida; doce campos comparados con datos reales de compra/vuelo y silla actual; sin valores técnicos ni texto fuera de página.",
+    "evidence": "evidence/boarding-email.pdf",
+    "phase": "targeted-boarding-guest",
+    "base_commit": "be8b607",
+    "preconditions": "Docker, PostgreSQL y Vite locales; fixtures sintéticos creados mediante UI; correo por consola.",
+    "input": "Compras CWJ610, L0IYE7, M7PIWC, GS7CNJ; vuelos XX0020/XX0021. Tokens solo en memoria y archivos temporales externos al repositorio.",
+    "module": "Regresión de pasabordo",
+    "role": "CLIENTE / viajero invitado según escenario",
+    "steps": [
+      "Abrir pantalla o documento con el acceso indicado.",
+      "Ejecutar el escenario descrito en el guion focalizado.",
+      "Comprobar resultado, alcance y datos observados."
+    ],
+    "expected": "boarding-email.pdf con alcance autorizado y datos vigentes.",
+    "defect": "DEF-003"
+  },
+  {
+    "id": "PDF-R08",
+    "scenario": "Nombres y ciudades largos con acentos y llegada al día siguiente",
+    "status": "PASS",
+    "actual": "Fixture aislado renderizado e inspeccionado: información completa y legible, una página, sin recortes. No es una descarga de compra persistida.",
+    "evidence": "evidence/boarding-long.png",
+    "phase": "targeted-boarding-guest",
+    "base_commit": "be8b607",
+    "preconditions": "Docker, PostgreSQL y Vite locales; fixtures sintéticos creados mediante UI; correo por consola.",
+    "input": "Compras CWJ610, L0IYE7, M7PIWC, GS7CNJ; vuelos XX0020/XX0021. Tokens solo en memoria y archivos temporales externos al repositorio.",
+    "module": "Regresión de pasabordo",
+    "role": "CLIENTE / viajero invitado según escenario",
+    "steps": [
+      "Abrir pantalla o documento con el acceso indicado.",
+      "Ejecutar el escenario descrito en el guion focalizado.",
+      "Comprobar resultado, alcance y datos observados."
+    ],
+    "expected": "Nombres y ciudades largos con acentos y llegada al día siguiente con alcance autorizado y datos vigentes.",
+    "defect": "DEF-003"
+  },
+  {
+    "id": "GUEST-R15",
+    "scenario": "Token vencido por caducidad natural",
+    "status": "BLOCKED",
+    "actual": "Los vuelos de prueba aún no han salido. No se alteró reloj, vigencia ni datos para simular caducidad; token inválido y propiedad sí probados.",
+    "evidence": null,
+    "phase": "targeted-boarding-guest",
+    "base_commit": "be8b607",
+    "preconditions": "Docker, PostgreSQL y Vite locales; fixtures sintéticos creados mediante UI; correo por consola.",
+    "input": "Compras CWJ610, L0IYE7, M7PIWC, GS7CNJ; vuelos XX0020/XX0021. Tokens solo en memoria y archivos temporales externos al repositorio.",
+    "module": "Regresión de acceso invitado",
+    "role": "CLIENTE / viajero invitado según escenario",
+    "steps": [
+      "Abrir pantalla o documento con el acceso indicado.",
+      "Ejecutar el escenario descrito en el guion focalizado.",
+      "Comprobar resultado, alcance y datos observados."
+    ],
+    "expected": "Token vencido por caducidad natural con alcance autorizado y datos vigentes.",
+    "defect": "DEF-002"
+  },
+  {
+    "id": "CAB-001",
+    "scenario": "Abrir mapa nacional desde un tiquete existente",
+    "status": "PASS",
+    "actual": "Comprobado mediante interfaz y respuestas reales.",
+    "evidence": "evidence/cabin-domestic.png",
+    "phase": "targeted-cabin-seat-map",
+    "base_commit": "be8b607",
+    "module": "Cabina y consistencia de sillas",
+    "role": "Cliente / contexto indicado",
+    "preconditions": "Django/PostgreSQL y Vite locales; compras sintéticas elegibles, previas al check-in, con cambios disponibles.",
+    "input": "Vuelos XX0020/XX0021; compras 5IGAKK y 2XFKG1; reserva de un cupo sin silla numerada; inventario real de 150/250 posiciones.",
+    "steps": [
+      "Abrir la pantalla o documento indicado.",
+      "Ejecutar escenario con la interfaz o verificación focalizada descrita.",
+      "Contrastar códigos, estados y datos observados."
+    ],
+    "expected": "Abrir mapa nacional desde un tiquete existente con identidad alfanumérica única, alcance autorizado y sin cambiar reglas comerciales.",
+    "defect": null
+  },
+  {
+    "id": "CAB-002",
+    "scenario": "Primera nacional 2-2, 25 sillas y fila parcial 7A",
+    "status": "PASS",
+    "actual": "Comprobado mediante interfaz y respuestas reales.",
+    "evidence": null,
+    "phase": "targeted-cabin-seat-map",
+    "base_commit": "be8b607",
+    "module": "Cabina y consistencia de sillas",
+    "role": "Cliente / contexto indicado",
+    "preconditions": "Django/PostgreSQL y Vite locales; compras sintéticas elegibles, previas al check-in, con cambios disponibles.",
+    "input": "Vuelos XX0020/XX0021; compras 5IGAKK y 2XFKG1; reserva de un cupo sin silla numerada; inventario real de 150/250 posiciones.",
+    "steps": [
+      "Abrir la pantalla o documento indicado.",
+      "Ejecutar escenario con la interfaz o verificación focalizada descrita.",
+      "Contrastar códigos, estados y datos observados."
+    ],
+    "expected": "Primera nacional 2-2, 25 sillas y fila parcial 7A con identidad alfanumérica única, alcance autorizado y sin cambiar reglas comerciales.",
+    "defect": null
+  },
+  {
+    "id": "CAB-003",
+    "scenario": "Económica nacional 3-3, 125 sillas y última 28E",
+    "status": "PASS",
+    "actual": "Comprobado mediante interfaz y respuestas reales.",
+    "evidence": "evidence/cabin-domestic-economy.png",
+    "phase": "targeted-cabin-seat-map",
+    "base_commit": "be8b607",
+    "module": "Cabina y consistencia de sillas",
+    "role": "Cliente / contexto indicado",
+    "preconditions": "Django/PostgreSQL y Vite locales; compras sintéticas elegibles, previas al check-in, con cambios disponibles.",
+    "input": "Vuelos XX0020/XX0021; compras 5IGAKK y 2XFKG1; reserva de un cupo sin silla numerada; inventario real de 150/250 posiciones.",
+    "steps": [
+      "Abrir la pantalla o documento indicado.",
+      "Ejecutar escenario con la interfaz o verificación focalizada descrita.",
+      "Contrastar códigos, estados y datos observados."
+    ],
+    "expected": "Económica nacional 3-3, 125 sillas y última 28E con identidad alfanumérica única, alcance autorizado y sin cambiar reglas comerciales.",
+    "defect": null
+  },
+  {
+    "id": "CAB-004",
+    "scenario": "150 posiciones nacionales únicas, sin sillas inventadas",
+    "status": "PASS",
+    "actual": "Comprobado mediante interfaz y respuestas reales.",
+    "evidence": null,
+    "phase": "targeted-cabin-seat-map",
+    "base_commit": "be8b607",
+    "module": "Cabina y consistencia de sillas",
+    "role": "Cliente / contexto indicado",
+    "preconditions": "Django/PostgreSQL y Vite locales; compras sintéticas elegibles, previas al check-in, con cambios disponibles.",
+    "input": "Vuelos XX0020/XX0021; compras 5IGAKK y 2XFKG1; reserva de un cupo sin silla numerada; inventario real de 150/250 posiciones.",
+    "steps": [
+      "Abrir la pantalla o documento indicado.",
+      "Ejecutar escenario con la interfaz o verificación focalizada descrita.",
+      "Contrastar códigos, estados y datos observados."
+    ],
+    "expected": "150 posiciones nacionales únicas, sin sillas inventadas con identidad alfanumérica única, alcance autorizado y sin cambiar reglas comerciales.",
+    "defect": null
+  },
+  {
+    "id": "CAB-009",
+    "scenario": "Silla actual y sillas del grupo identificadas y deshabilitadas",
+    "status": "PASS",
+    "actual": "Comprobado mediante interfaz y respuestas reales.",
+    "evidence": null,
+    "phase": "targeted-cabin-seat-map",
+    "base_commit": "be8b607",
+    "module": "Cabina y consistencia de sillas",
+    "role": "Cliente / contexto indicado",
+    "preconditions": "Django/PostgreSQL y Vite locales; compras sintéticas elegibles, previas al check-in, con cambios disponibles.",
+    "input": "Vuelos XX0020/XX0021; compras 5IGAKK y 2XFKG1; reserva de un cupo sin silla numerada; inventario real de 150/250 posiciones.",
+    "steps": [
+      "Abrir la pantalla o documento indicado.",
+      "Ejecutar escenario con la interfaz o verificación focalizada descrita.",
+      "Contrastar códigos, estados y datos observados."
+    ],
+    "expected": "Silla actual y sillas del grupo identificadas y deshabilitadas con identidad alfanumérica única, alcance autorizado y sin cambiar reglas comerciales.",
+    "defect": null
+  },
+  {
+    "id": "CAB-010",
+    "scenario": "Ocupadas deshabilitadas y cupo retenido sin silla numerada",
+    "status": "PASS",
+    "actual": "Ocupadas no seleccionables y reserva real retiene un cupo sin silla asignada. Estado numerado RESERVADA cubierto adicionalmente en pruebas aisladas; no se inventaron sillas para la reserva.",
+    "evidence": null,
+    "phase": "targeted-cabin-seat-map",
+    "base_commit": "be8b607",
+    "module": "Cabina y consistencia de sillas",
+    "role": "Cliente / contexto indicado",
+    "preconditions": "Django/PostgreSQL y Vite locales; compras sintéticas elegibles, previas al check-in, con cambios disponibles.",
+    "input": "Vuelos XX0020/XX0021; compras 5IGAKK y 2XFKG1; reserva de un cupo sin silla numerada; inventario real de 150/250 posiciones.",
+    "steps": [
+      "Abrir la pantalla o documento indicado.",
+      "Ejecutar escenario con la interfaz o verificación focalizada descrita.",
+      "Contrastar códigos, estados y datos observados."
+    ],
+    "expected": "Ocupadas deshabilitadas y cupo retenido sin silla numerada con identidad alfanumérica única, alcance autorizado y sin cambiar reglas comerciales.",
+    "defect": null
+  },
+  {
+    "id": "CAB-011",
+    "scenario": "Otra clase no seleccionable",
+    "status": "PASS",
+    "actual": "Comprobado mediante interfaz y respuestas reales.",
+    "evidence": null,
+    "phase": "targeted-cabin-seat-map",
+    "base_commit": "be8b607",
+    "module": "Cabina y consistencia de sillas",
+    "role": "Cliente / contexto indicado",
+    "preconditions": "Django/PostgreSQL y Vite locales; compras sintéticas elegibles, previas al check-in, con cambios disponibles.",
+    "input": "Vuelos XX0020/XX0021; compras 5IGAKK y 2XFKG1; reserva de un cupo sin silla numerada; inventario real de 150/250 posiciones.",
+    "steps": [
+      "Abrir la pantalla o documento indicado.",
+      "Ejecutar escenario con la interfaz o verificación focalizada descrita.",
+      "Contrastar códigos, estados y datos observados."
+    ],
+    "expected": "Otra clase no seleccionable con identidad alfanumérica única, alcance autorizado y sin cambiar reglas comerciales.",
+    "defect": null
+  },
+  {
+    "id": "CAB-005",
+    "scenario": "Abrir mapa internacional con fuselaje ancho y dos pasillos",
+    "status": "PASS",
+    "actual": "Comprobado mediante interfaz y respuestas reales.",
+    "evidence": "evidence/cabin-international.png",
+    "phase": "targeted-cabin-seat-map",
+    "base_commit": "be8b607",
+    "module": "Cabina y consistencia de sillas",
+    "role": "Cliente / contexto indicado",
+    "preconditions": "Django/PostgreSQL y Vite locales; compras sintéticas elegibles, previas al check-in, con cambios disponibles.",
+    "input": "Vuelos XX0020/XX0021; compras 5IGAKK y 2XFKG1; reserva de un cupo sin silla numerada; inventario real de 150/250 posiciones.",
+    "steps": [
+      "Abrir la pantalla o documento indicado.",
+      "Ejecutar escenario con la interfaz o verificación focalizada descrita.",
+      "Contrastar códigos, estados y datos observados."
+    ],
+    "expected": "Abrir mapa internacional con fuselaje ancho y dos pasillos con identidad alfanumérica única, alcance autorizado y sin cambiar reglas comerciales.",
+    "defect": null
+  },
+  {
+    "id": "CAB-006",
+    "scenario": "Primera internacional 2-2-2 y 50 posiciones",
+    "status": "PASS",
+    "actual": "Comprobado mediante interfaz y respuestas reales.",
+    "evidence": null,
+    "phase": "targeted-cabin-seat-map",
+    "base_commit": "be8b607",
+    "module": "Cabina y consistencia de sillas",
+    "role": "Cliente / contexto indicado",
+    "preconditions": "Django/PostgreSQL y Vite locales; compras sintéticas elegibles, previas al check-in, con cambios disponibles.",
+    "input": "Vuelos XX0020/XX0021; compras 5IGAKK y 2XFKG1; reserva de un cupo sin silla numerada; inventario real de 150/250 posiciones.",
+    "steps": [
+      "Abrir la pantalla o documento indicado.",
+      "Ejecutar escenario con la interfaz o verificación focalizada descrita.",
+      "Contrastar códigos, estados y datos observados."
+    ],
+    "expected": "Primera internacional 2-2-2 y 50 posiciones con identidad alfanumérica única, alcance autorizado y sin cambiar reglas comerciales.",
+    "defect": null
+  },
+  {
+    "id": "CAB-007",
+    "scenario": "Económica internacional 3-3-3 y 200 posiciones",
+    "status": "PASS",
+    "actual": "Comprobado mediante interfaz y respuestas reales.",
+    "evidence": "evidence/cabin-international-economy.png",
+    "phase": "targeted-cabin-seat-map",
+    "base_commit": "be8b607",
+    "module": "Cabina y consistencia de sillas",
+    "role": "Cliente / contexto indicado",
+    "preconditions": "Django/PostgreSQL y Vite locales; compras sintéticas elegibles, previas al check-in, con cambios disponibles.",
+    "input": "Vuelos XX0020/XX0021; compras 5IGAKK y 2XFKG1; reserva de un cupo sin silla numerada; inventario real de 150/250 posiciones.",
+    "steps": [
+      "Abrir la pantalla o documento indicado.",
+      "Ejecutar escenario con la interfaz o verificación focalizada descrita.",
+      "Contrastar códigos, estados y datos observados."
+    ],
+    "expected": "Económica internacional 3-3-3 y 200 posiciones con identidad alfanumérica única, alcance autorizado y sin cambiar reglas comerciales.",
+    "defect": null
+  },
+  {
+    "id": "CAB-008",
+    "scenario": "250 posiciones internacionales únicas",
+    "status": "PASS",
+    "actual": "Comprobado mediante interfaz y respuestas reales.",
+    "evidence": null,
+    "phase": "targeted-cabin-seat-map",
+    "base_commit": "be8b607",
+    "module": "Cabina y consistencia de sillas",
+    "role": "Cliente / contexto indicado",
+    "preconditions": "Django/PostgreSQL y Vite locales; compras sintéticas elegibles, previas al check-in, con cambios disponibles.",
+    "input": "Vuelos XX0020/XX0021; compras 5IGAKK y 2XFKG1; reserva de un cupo sin silla numerada; inventario real de 150/250 posiciones.",
+    "steps": [
+      "Abrir la pantalla o documento indicado.",
+      "Ejecutar escenario con la interfaz o verificación focalizada descrita.",
+      "Contrastar códigos, estados y datos observados."
+    ],
+    "expected": "250 posiciones internacionales únicas con identidad alfanumérica única, alcance autorizado y sin cambiar reglas comerciales.",
+    "defect": null
+  },
+  {
+    "id": "CAB-020",
+    "scenario": "Ambas cabinas utilizables a 1440, 768 y 390 px",
+    "status": "PASS",
+    "actual": "Nacional 1440,768,390; internacional 1440,768,390; sin overflow global, botones ≥44×48 px, etiquetas completas y última fila accesible. Scroll lateral limitado al mapa. También se verificaron ambas cabinas incrustadas en check-in con compras anteriores a los tres anchos.",
+    "evidence": "evidence/cabin-international-mobile.png",
+    "phase": "targeted-cabin-seat-map",
+    "base_commit": "be8b607",
+    "module": "Cabina y consistencia de sillas",
+    "role": "Cliente / contexto indicado",
+    "preconditions": "Django/PostgreSQL y Vite locales; compras sintéticas elegibles, previas al check-in, con cambios disponibles.",
+    "input": "Vuelos XX0020/XX0021; compras 5IGAKK y 2XFKG1; reserva de un cupo sin silla numerada; inventario real de 150/250 posiciones.",
+    "steps": [
+      "Abrir la pantalla o documento indicado.",
+      "Ejecutar escenario con la interfaz o verificación focalizada descrita.",
+      "Contrastar códigos, estados y datos observados."
+    ],
+    "expected": "Ambas cabinas utilizables a 1440, 768 y 390 px con identidad alfanumérica única, alcance autorizado y sin cambiar reglas comerciales.",
+    "defect": null
+  },
+  {
+    "id": "CAB-013",
+    "scenario": "Cambio autenticado international con PK real y código coherente",
+    "status": "PASS",
+    "actual": "25B → 10A; petición por PK 3451, código devuelto por backend y confirmado en UI.",
+    "evidence": null,
+    "phase": "targeted-cabin-seat-map",
+    "base_commit": "be8b607",
+    "module": "Cabina y consistencia de sillas",
+    "role": "Cliente / contexto indicado",
+    "preconditions": "Django/PostgreSQL y Vite locales; compras sintéticas elegibles, previas al check-in, con cambios disponibles.",
+    "input": "Vuelos XX0020/XX0021; compras 5IGAKK y 2XFKG1; reserva de un cupo sin silla numerada; inventario real de 150/250 posiciones.",
+    "steps": [
+      "Abrir la pantalla o documento indicado.",
+      "Ejecutar escenario con la interfaz o verificación focalizada descrita.",
+      "Contrastar códigos, estados y datos observados."
+    ],
+    "expected": "Cambio autenticado international con PK real y código coherente con identidad alfanumérica única, alcance autorizado y sin cambiar reglas comerciales.",
+    "defect": null
+  },
+  {
+    "id": "CAB-012",
+    "scenario": "Cambio autenticado domestic con PK real y código coherente",
+    "status": "PASS",
+    "actual": "18C → 8B; petición por PK 3277, código devuelto por backend y confirmado en UI.",
+    "evidence": null,
+    "phase": "targeted-cabin-seat-map",
+    "base_commit": "be8b607",
+    "module": "Cabina y consistencia de sillas",
+    "role": "Cliente / contexto indicado",
+    "preconditions": "Django/PostgreSQL y Vite locales; compras sintéticas elegibles, previas al check-in, con cambios disponibles.",
+    "input": "Vuelos XX0020/XX0021; compras 5IGAKK y 2XFKG1; reserva de un cupo sin silla numerada; inventario real de 150/250 posiciones.",
+    "steps": [
+      "Abrir la pantalla o documento indicado.",
+      "Ejecutar escenario con la interfaz o verificación focalizada descrita.",
+      "Contrastar códigos, estados y datos observados."
+    ],
+    "expected": "Cambio autenticado domestic con PK real y código coherente con identidad alfanumérica única, alcance autorizado y sin cambiar reglas comerciales.",
+    "defect": null
+  },
+  {
+    "id": "CAB-015",
+    "scenario": "Historial muestra los códigos devueltos por backend",
+    "status": "PASS",
+    "actual": "Historial persistente: 8B y 10A",
+    "evidence": "evidence/cabin-updated-history.png",
+    "phase": "targeted-cabin-seat-map",
+    "base_commit": "be8b607",
+    "module": "Cabina y consistencia de sillas",
+    "role": "Cliente / contexto indicado",
+    "preconditions": "Django/PostgreSQL y Vite locales; compras sintéticas elegibles, previas al check-in, con cambios disponibles.",
+    "input": "Vuelos XX0020/XX0021; compras 5IGAKK y 2XFKG1; reserva de un cupo sin silla numerada; inventario real de 150/250 posiciones.",
+    "steps": [
+      "Abrir la pantalla o documento indicado.",
+      "Ejecutar escenario con la interfaz o verificación focalizada descrita.",
+      "Contrastar códigos, estados y datos observados."
+    ],
+    "expected": "Historial muestra los códigos devueltos por backend con identidad alfanumérica única, alcance autorizado y sin cambiar reglas comerciales.",
+    "defect": null
+  },
+  {
+    "id": "CAB-016",
+    "scenario": "Check-in autenticado muestra la misma silla vigente",
+    "status": "PASS",
+    "actual": "Comprobado mediante interfaz y respuestas reales.",
+    "evidence": null,
+    "phase": "targeted-cabin-seat-map",
+    "base_commit": "be8b607",
+    "module": "Cabina y consistencia de sillas",
+    "role": "Cliente / contexto indicado",
+    "preconditions": "Django/PostgreSQL y Vite locales; compras sintéticas elegibles, previas al check-in, con cambios disponibles.",
+    "input": "Vuelos XX0020/XX0021; compras 5IGAKK y 2XFKG1; reserva de un cupo sin silla numerada; inventario real de 150/250 posiciones.",
+    "steps": [
+      "Abrir la pantalla o documento indicado.",
+      "Ejecutar escenario con la interfaz o verificación focalizada descrita.",
+      "Contrastar códigos, estados y datos observados."
+    ],
+    "expected": "Check-in autenticado muestra la misma silla vigente con identidad alfanumérica única, alcance autorizado y sin cambiar reglas comerciales.",
+    "defect": null
+  },
+  {
+    "id": "CAB-018",
+    "scenario": "Un cambio voluntario consumido impide otro",
+    "status": "PASS",
+    "actual": "Comprobado mediante interfaz y respuestas reales.",
+    "evidence": null,
+    "phase": "targeted-cabin-seat-map",
+    "base_commit": "be8b607",
+    "module": "Cabina y consistencia de sillas",
+    "role": "Cliente / contexto indicado",
+    "preconditions": "Django/PostgreSQL y Vite locales; compras sintéticas elegibles, previas al check-in, con cambios disponibles.",
+    "input": "Vuelos XX0020/XX0021; compras 5IGAKK y 2XFKG1; reserva de un cupo sin silla numerada; inventario real de 150/250 posiciones.",
+    "steps": [
+      "Abrir la pantalla o documento indicado.",
+      "Ejecutar escenario con la interfaz o verificación focalizada descrita.",
+      "Contrastar códigos, estados y datos observados."
+    ],
+    "expected": "Un cambio voluntario consumido impide otro con identidad alfanumérica única, alcance autorizado y sin cambiar reglas comerciales.",
+    "defect": null
+  },
+  {
+    "id": "CAB-014",
+    "scenario": "Invitado cambia solo su silla y conserva código autorizado",
+    "status": "PASS",
+    "actual": "Invitado autorizado: silla 8C, petición con PK 3278.",
+    "evidence": null,
+    "phase": "targeted-cabin-seat-map",
+    "base_commit": "be8b607",
+    "module": "Cabina y consistencia de sillas",
+    "role": "Viajero invitado",
+    "preconditions": "Django/PostgreSQL y Vite locales; compras sintéticas elegibles, previas al check-in, con cambios disponibles.",
+    "input": "Vuelos XX0020/XX0021; compras 5IGAKK y 2XFKG1; reserva de un cupo sin silla numerada; inventario real de 150/250 posiciones.",
+    "steps": [
+      "Abrir la pantalla o documento indicado.",
+      "Ejecutar escenario con la interfaz o verificación focalizada descrita.",
+      "Contrastar códigos, estados y datos observados."
+    ],
+    "expected": "Invitado cambia solo su silla y conserva código autorizado con identidad alfanumérica única, alcance autorizado y sin cambiar reglas comerciales.",
+    "defect": null
+  },
+  {
+    "id": "CAB-017",
+    "scenario": "PDF reales tras cambios de silla, nacional/internacional/invitado",
+    "status": "PASS",
+    "actual": "Tres PDF descargados; comparación de texto e inspección visual se añaden en CAB-022.",
+    "evidence": "evidence/cabin-domestic-boarding.pdf",
+    "phase": "targeted-cabin-seat-map",
+    "base_commit": "be8b607",
+    "module": "Cabina y consistencia de sillas",
+    "role": "Cliente / contexto indicado",
+    "preconditions": "Django/PostgreSQL y Vite locales; compras sintéticas elegibles, previas al check-in, con cambios disponibles.",
+    "input": "Vuelos XX0020/XX0021; compras 5IGAKK y 2XFKG1; reserva de un cupo sin silla numerada; inventario real de 150/250 posiciones.",
+    "steps": [
+      "Abrir la pantalla o documento indicado.",
+      "Ejecutar escenario con la interfaz o verificación focalizada descrita.",
+      "Contrastar códigos, estados y datos observados."
+    ],
+    "expected": "PDF reales tras cambios de silla, nacional/internacional/invitado con identidad alfanumérica única, alcance autorizado y sin cambiar reglas comerciales.",
+    "defect": null
+  },
+  {
+    "id": "CAB-019",
+    "scenario": "Check-in confirmado bloquea cambios posteriores",
+    "status": "PASS",
+    "actual": "Comprobado mediante interfaz y respuestas reales.",
+    "evidence": null,
+    "phase": "targeted-cabin-seat-map",
+    "base_commit": "be8b607",
+    "module": "Cabina y consistencia de sillas",
+    "role": "Cliente / contexto indicado",
+    "preconditions": "Django/PostgreSQL y Vite locales; compras sintéticas elegibles, previas al check-in, con cambios disponibles.",
+    "input": "Vuelos XX0020/XX0021; compras 5IGAKK y 2XFKG1; reserva de un cupo sin silla numerada; inventario real de 150/250 posiciones.",
+    "steps": [
+      "Abrir la pantalla o documento indicado.",
+      "Ejecutar escenario con la interfaz o verificación focalizada descrita.",
+      "Contrastar códigos, estados y datos observados."
+    ],
+    "expected": "Check-in confirmado bloquea cambios posteriores con identidad alfanumérica única, alcance autorizado y sin cambiar reglas comerciales.",
+    "defect": null
+  },
+  {
+    "id": "CAB-021",
+    "scenario": "Compatibilidad con compra previa y números/PK conservados",
+    "status": "PASS",
+    "actual": "Compra anterior J4N0F8: mismos tiquetes, PK y números; nuevo código calculado sin recrear inventario.",
+    "evidence": null,
+    "phase": "targeted-cabin-seat-map",
+    "base_commit": "be8b607",
+    "module": "Cabina y consistencia de sillas",
+    "role": "Cliente / contexto indicado",
+    "preconditions": "Django/PostgreSQL y Vite locales; compras sintéticas elegibles, previas al check-in, con cambios disponibles.",
+    "input": "Vuelos XX0020/XX0021; compras 5IGAKK y 2XFKG1; reserva de un cupo sin silla numerada; inventario real de 150/250 posiciones.",
+    "steps": [
+      "Abrir la pantalla o documento indicado.",
+      "Ejecutar escenario con la interfaz o verificación focalizada descrita.",
+      "Contrastar códigos, estados y datos observados."
+    ],
+    "expected": "Compatibilidad con compra previa y números/PK conservados con identidad alfanumérica única, alcance autorizado y sin cambiar reglas comerciales.",
+    "defect": null
+  },
+  {
+    "id": "CAB-022",
+    "scenario": "PDF nacional, internacional e invitado: código vigente y marca preservada",
+    "status": "PASS",
+    "actual": "Tres PDF reales de una página 200×90 mm: SILLA 8B, 10A y 8C respectivamente; código igual a mapa, confirmación, historial y check-in. PNG renderizados para inspección visual.",
+    "evidence": "evidence/cabin-international-boarding.png",
+    "phase": "targeted-cabin-seat-map",
+    "base_commit": "be8b607",
+    "module": "Cabina y consistencia de sillas",
+    "role": "Cliente / contexto indicado",
+    "preconditions": "Django/PostgreSQL y Vite locales; compras sintéticas elegibles, previas al check-in, con cambios disponibles.",
+    "input": "Vuelos XX0020/XX0021; compras 5IGAKK y 2XFKG1; reserva de un cupo sin silla numerada; inventario real de 150/250 posiciones.",
+    "steps": [
+      "Abrir la pantalla o documento indicado.",
+      "Ejecutar escenario con la interfaz o verificación focalizada descrita.",
+      "Contrastar códigos, estados y datos observados."
+    ],
+    "expected": "PDF nacional, internacional e invitado: código vigente y marca preservada con identidad alfanumérica única, alcance autorizado y sin cambiar reglas comerciales.",
+    "defect": null
+  },
+  {
+    "id": "CAB-023",
+    "scenario": "Posiciones estables y rechazo explícito de inventario inconsistente",
+    "status": "PASS",
+    "actual": "Utilidad frontend real acepta inventario de ambas API en orden inverso y estados distintos; rechaza sillas faltantes, códigos/PK duplicados, clase/fila/letra inválida, prefijo cero y estado desconocido. Sin cálculo alternativo de identidad.",
+    "evidence": null,
+    "phase": "targeted-cabin-seat-map",
+    "base_commit": "be8b607",
+    "module": "Cabina y consistencia de sillas",
+    "role": "Cliente / contexto indicado",
+    "preconditions": "Django/PostgreSQL y Vite locales; compras sintéticas elegibles, previas al check-in, con cambios disponibles.",
+    "input": "Vuelos XX0020/XX0021; compras 5IGAKK y 2XFKG1; reserva de un cupo sin silla numerada; inventario real de 150/250 posiciones.",
+    "steps": [
+      "Abrir la pantalla o documento indicado.",
+      "Ejecutar escenario con la interfaz o verificación focalizada descrita.",
+      "Contrastar códigos, estados y datos observados."
+    ],
+    "expected": "Posiciones estables y rechazo explícito de inventario inconsistente con identidad alfanumérica única, alcance autorizado y sin cambiar reglas comerciales.",
+    "defect": null
+  },
+  {
+    "id": "CAB-024",
+    "scenario": "Primera clase: descarga y adjunto real comparten código y contenido",
+    "status": "PASS",
+    "actual": "Check-in por UI; PDF descargado y adjunto real de consola equivalentes: silla 3F, marca Alas y una página. Sin correo externo.",
+    "evidence": "evidence/cabin-first-boarding.pdf",
+    "phase": "targeted-cabin-seat-map",
+    "base_commit": "be8b607",
+    "module": "Cabina y consistencia de sillas",
+    "role": "Cliente / contexto indicado",
+    "preconditions": "Django/PostgreSQL y Vite locales; compras sintéticas elegibles, previas al check-in, con cambios disponibles.",
+    "input": "Vuelos XX0020/XX0021; compras 5IGAKK y 2XFKG1; reserva de un cupo sin silla numerada; inventario real de 150/250 posiciones.",
+    "steps": [
+      "Abrir la pantalla o documento indicado.",
+      "Ejecutar escenario con la interfaz o verificación focalizada descrita.",
+      "Contrastar códigos, estados y datos observados."
+    ],
+    "expected": "Primera clase: descarga y adjunto real comparten código y contenido con identidad alfanumérica única, alcance autorizado y sin cambiar reglas comerciales.",
+    "defect": null
   }
 ]

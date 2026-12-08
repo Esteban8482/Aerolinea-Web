@@ -7,12 +7,18 @@ from rest_framework import serializers
 from apps.users.serializers import StrictSerializer
 
 from .models import Ciudad, ClaseTiquete, Ruta, Silla, TipoVuelo, Vuelo
+from .seat_codes import seat_code
 
 
 class SillaSerializer(serializers.ModelSerializer):
+    codigo_silla = serializers.SerializerMethodField()
+
+    def get_codigo_silla(self, obj) -> str:
+        return seat_code(obj.vuelo.tipo_vuelo, obj.numero_silla, obj.clase)
+
     class Meta:
         model = Silla
-        fields = ["id", "numero_silla", "clase", "estado", "espacio_extra"]
+        fields = ["id", "numero_silla", "clase", "estado", "espacio_extra", "codigo_silla"]
 
 
 class CiudadSerializer(serializers.ModelSerializer):

@@ -64,6 +64,7 @@ export interface VueloDetalle extends Omit<Vuelo, 'origen' | 'destino' | 'origen
 export interface Silla {
   id: number
   numero_silla: number
+  codigo_silla: string
   clase: 'PRIMERA_CLASE' | 'ECONOMICA'
   estado: 'DISPONIBLE' | 'RESERVADA' | 'OCUPADA'
   espacio_extra: boolean

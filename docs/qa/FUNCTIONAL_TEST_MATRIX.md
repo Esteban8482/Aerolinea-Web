@@ -1,5 +1,7 @@
 # Matriz de aceptación funcional
 
+Este documento conserva tres ejecuciones separadas: auditoría histórica (226 casos), corrección de pasabordo/acceso invitado (24) y cabinas/códigos (24). Cada resumen pertenece a su fase; no indica que los casos anteriores se hayan ejecutado otra vez.
+
 Fecha: 7 de diciembre de 2026 (America/Bogota). Estados finales tras las repeticiones. PASS acredita las aserciones descritas, no todas las variantes posibles. Casos agrupados indican sus pantallas o datos en Entrada. Los fallos de selectores del arnés se repitieron; no se contabilizan como defectos del producto.
 
 Planificados: 226. Ejecutados: 215. PASS: 212. FAIL: 3. BLOCKED: 5. NOT EXECUTED: 6. NOT APPLICABLE: 0.
@@ -2580,3 +2582,75 @@ Saliendo desde tu ciuda
 - Real: Se completó vuelo histórico elegible; no se esperó la salida/llegada de los vuelos nuevos con pasajeros.
 - Estado: **NOT EXECUTED**. Defecto: —.
 - Evidencia: Registro estructurado en [FUNCTIONAL_RESULTS.json](FUNCTIONAL_RESULTS.json); guiones en [verification](../design/verification/). Sin captura individual conservada.
+
+
+## Regresión focalizada posterior — DEF-002 y DEF-003
+
+Base de esta corrección: `be8b607`, rama `main`, 7 de diciembre de 2026 (America/Bogota). **24 casos planificados, 23 ejecutados y PASS, 0 FAIL, 1 BLOCKED**. No son una repetición de los 226 casos históricos ni alteran sus totales. Quince escenarios de navegador con backend real, siete documentos de operaciones reales y un escenario aislado de texto largo. El caso vencido permanece bloqueado.
+
+Precondiciones comunes: entorno local Docker/PostgreSQL/Vite, cuentas y pasajeros sintéticos, correo de consola. Datos: XX0020 Bogotá–Pereira y XX0021 Bogotá–Madrid, con salida 23:45 local; compras CWJ610 (invitados), L0IYE7 (grupo), M7PIWC (primera) y GS7CNJ (internacional). Enlaces y credenciales no se publican. Los scripts conservan datos de ejecución en `/tmp`; no deben repetirse compras indiscriminadamente ni usarse después de vencer los vuelos.
+
+Pasos y expectativas específicos: el escenario de cada fila indica la acción y el resultado esperado; consultar las aserciones en [boarding-regression.cjs](../design/verification/boarding-regression.cjs), [recheck](../design/verification/boarding-navigation-recheck.cjs), [followup](../design/verification/boarding-followup.cjs) e [inspección PDF](../design/verification/boarding-inspect.py). Todos los campos normalizados (rol, módulo, precondiciones, entrada, pasos, esperado, real, estado, defecto y evidencia) están en [FUNCTIONAL_RESULTS.json](FUNCTIONAL_RESULTS.json), con `phase=targeted-boarding-guest`.
+
+El ensayo de carreras pausa con CDP la entrega de respuestas **reales** de GET, cambio de silla y check-in. El servidor ejecuta las operaciones normalmente; no se inventan cuerpos ni estados HTTP. Se cambia de token, se libera la respuesta anterior y se comprueba que el acceso vigente conserva exclusivamente su tiquete. Un fallo inicial del arnés exigía cero peticiones para ROOT; se corrigió la expectativa a denegación efectiva HTTP 403/redirección, preservando las restricciones existentes. No se modificó autorización para lograr el resultado.
+
+| Caso | Escenario | Estado | Resultado real | Evidencia |
+|---|---|---|---|---|
+| GUEST-R01 | Enlace válido en pestaña nueva (GST-003) | **PASS** | UI y respuesta real comprobadas. | Guion y registro JSON |
+| GUEST-R02 | Enlace en /check-in ya montado sin refrescar (GST-007) | **PASS** | Comprobación mediante UI y respuestas reales superada. | [archivo](evidence/boarding-guest-same-tab.png) |
+| GUEST-R03 | Sesión de otro cliente mantiene acceso exclusivamente invitado (GST-006) | **PASS** | Comprobación mediante UI y respuestas reales superada. | [archivo](evidence/boarding-guest-authenticated.png) |
+| GUEST-R04 | Otro enlace reemplaza el acceso anterior | **PASS** | Comprobación mediante UI y respuestas reales superada. | Guion y registro JSON |
+| GUEST-R05 | Token inválido no expone tiquetes | **PASS** | Comprobación mediante UI y respuestas reales superada. | Guion y registro JSON |
+| GUEST-R06 | Cambios rápidos con respuesta real anterior retenida | **PASS** | Comprobación mediante UI y respuestas reales superada. | Guion y registro JSON |
+| GUEST-R07 | Silla actualizada, check-in y PDF invitado (PDF-001) | **PASS** | Silla autorizada actual: 26; PDF real descargado. | [archivo](evidence/boarding-domestic-guest.pdf) |
+| GUEST-R08 | Check-in autenticado de grupo, primera e internacional (CHK-002/PDF-002) | **PASS** | Grupo de dos, primera clase e internacional confirmados; tres PDF descargados por UI. | [archivo](evidence/boarding-international.pdf) |
+| GUEST-R09 | ROOT no obtiene tiquetes y conserva redirección administrativa | **PASS** | Redirección a administradores; sin tiquetes; consultas de check-in observadas rechazadas con HTTP 403. | Guion y registro JSON |
+| GUEST-R10 | Cambio de silla tardío no restaura el contexto invitado anterior | **PASS** | Comprobación mediante UI y respuestas reales superada. | Guion y registro JSON |
+| GUEST-R11 | Respuesta tardía de check-in no carga datos del acceso anterior (GST-005) | **PASS** | Comprobación mediante UI y respuestas reales superada. | Guion y registro JSON |
+| GUEST-R12 | Token inválido dentro de sesión cliente no cae al listado propio | **PASS** | Comprobación mediante UI y respuestas reales superada. | Guion y registro JSON |
+| GUEST-R13 | Historial del navegador captura un token diferente | **PASS** | Comprobación mediante UI y respuestas reales superada. | Guion y registro JSON |
+| GUEST-R14 | Confirmación invitada y correo con renderer actualizado | **PASS** | Menor invitado confirmado por UI; notificación de pasabordo generada con el worker recargado. | Guion y registro JSON |
+| GUEST-R15 | Token vencido por caducidad natural | **BLOCKED** | Los vuelos de prueba aún no han salido. No se alteró reloj, vigencia ni datos para simular caducidad; token inválido y propiedad sí probados. | Guion y registro JSON |
+| GUEST-R16 | Fragmento directo y navegación atrás/adelante mantienen el acceso capturado | **PASS** | Comprobación mediante UI y respuestas reales superada. | Guion y registro JSON |
+| PDF-R01 | boarding-domestic-authenticated.pdf | **PASS** | Una página 200×90 mm; marca embebida; doce campos comparados con datos reales de compra/vuelo y silla actual; sin valores técnicos ni texto fuera de página. | [archivo](evidence/boarding-domestic-authenticated.pdf) |
+| PDF-R02 | boarding-domestic-first.pdf | **PASS** | Una página 200×90 mm; marca embebida; doce campos comparados con datos reales de compra/vuelo y silla actual; sin valores técnicos ni texto fuera de página. | [archivo](evidence/boarding-domestic-first.pdf) |
+| PDF-R03 | boarding-international.pdf | **PASS** | Una página 200×90 mm; marca embebida; doce campos comparados con datos reales de compra/vuelo y silla actual; sin valores técnicos ni texto fuera de página. | [archivo](evidence/boarding-international.pdf) |
+| PDF-R04 | boarding-domestic-guest.pdf | **PASS** | Una página 200×90 mm; marca embebida; doce campos comparados con datos reales de compra/vuelo y silla actual; sin valores técnicos ni texto fuera de página. | [archivo](evidence/boarding-domestic-guest.pdf) |
+| PDF-R05 | boarding-domestic-minor.pdf | **PASS** | Una página 200×90 mm; marca embebida; doce campos comparados con datos reales de compra/vuelo y silla actual; sin valores técnicos ni texto fuera de página. | [archivo](evidence/boarding-domestic-minor.pdf) |
+| PDF-R06 | boarding-authenticated-guest.pdf | **PASS** | Una página 200×90 mm; marca embebida; doce campos comparados con datos reales de compra/vuelo y silla actual; sin valores técnicos ni texto fuera de página. | [archivo](evidence/boarding-authenticated-guest.pdf) |
+| PDF-R07 | boarding-email.pdf | **PASS** | Una página 200×90 mm; marca embebida; doce campos comparados con datos reales de compra/vuelo y silla actual; sin valores técnicos ni texto fuera de página. | [archivo](evidence/boarding-email.pdf) |
+| PDF-R08 | Nombres y ciudades largos con acentos y llegada al día siguiente | **PASS** | Fixture aislado renderizado e inspeccionado: información completa y legible, una página, sin recortes. No es una descarga de compra persistida. | [archivo](evidence/boarding-long.png) |
+
+Equivalencias repetidas: GST-003→GUEST-R01; GST-005→GUEST-R11/R14; GST-006→GUEST-R03; GST-007→GUEST-R02; CHK-002→GUEST-R08; PDF-001/002→GUEST-R07/R08 y PDF-R01–07. El PDF del invitado abierto dentro de otra sesión contiene la misma información que el obtenido sin sesión. ROOT se redirige a administradores; las consultas observadas son denegadas, sin mostrar tiquetes.
+
+
+## Regresión focalizada de cabinas y códigos de silla
+
+**24 planificados / 24 ejecutados / 24 PASS / 0 FAIL / 0 BLOCKED / 0 NOT EXECUTED.** Fase `targeted-cabin-seat-map`; no modifica los totales históricos de las fases anteriores. Precondiciones, entrada, pasos y esperado están completos en los resultados JSON y el [informe de cabinas](CABIN_SEAT_MAP_REGRESSION.md). Chromium y PostgreSQL reales; CAB-023 comprueba la utilidad frontend con inventarios de API y CAB-024 compara el adjunto real de consola.
+
+| Caso | Escenario | Estado | Resultado | Evidencia |
+|---|---|---|---|---|
+| CAB-001 | Abrir mapa nacional desde un tiquete existente | PASS | Comprobado mediante interfaz y respuestas reales. | [archivo](evidence/cabin-domestic.png) |
+| CAB-002 | Primera nacional 2-2, 25 sillas y fila parcial 7A | PASS | Comprobado mediante interfaz y respuestas reales. | Registro y guion focalizado |
+| CAB-003 | Económica nacional 3-3, 125 sillas y última 28E | PASS | Comprobado mediante interfaz y respuestas reales. | [archivo](evidence/cabin-domestic-economy.png) |
+| CAB-004 | 150 posiciones nacionales únicas, sin sillas inventadas | PASS | Comprobado mediante interfaz y respuestas reales. | Registro y guion focalizado |
+| CAB-005 | Abrir mapa internacional con fuselaje ancho y dos pasillos | PASS | Comprobado mediante interfaz y respuestas reales. | [archivo](evidence/cabin-international.png) |
+| CAB-006 | Primera internacional 2-2-2 y 50 posiciones | PASS | Comprobado mediante interfaz y respuestas reales. | Registro y guion focalizado |
+| CAB-007 | Económica internacional 3-3-3 y 200 posiciones | PASS | Comprobado mediante interfaz y respuestas reales. | [archivo](evidence/cabin-international-economy.png) |
+| CAB-008 | 250 posiciones internacionales únicas | PASS | Comprobado mediante interfaz y respuestas reales. | Registro y guion focalizado |
+| CAB-009 | Silla actual y sillas del grupo identificadas y deshabilitadas | PASS | Comprobado mediante interfaz y respuestas reales. | Registro y guion focalizado |
+| CAB-010 | Ocupadas deshabilitadas y cupo retenido sin silla numerada | PASS | Ocupadas no seleccionables y reserva real retiene un cupo sin silla asignada. Estado numerado RESERVADA cubierto adicionalmente en pruebas aisladas; no se inventaron sillas para la reserva. | Registro y guion focalizado |
+| CAB-011 | Otra clase no seleccionable | PASS | Comprobado mediante interfaz y respuestas reales. | Registro y guion focalizado |
+| CAB-012 | Cambio autenticado domestic con PK real y código coherente | PASS | 18C → 8B; petición por PK 3277, código devuelto por backend y confirmado en UI. | Registro y guion focalizado |
+| CAB-013 | Cambio autenticado international con PK real y código coherente | PASS | 25B → 10A; petición por PK 3451, código devuelto por backend y confirmado en UI. | Registro y guion focalizado |
+| CAB-014 | Invitado cambia solo su silla y conserva código autorizado | PASS | Invitado autorizado: silla 8C, petición con PK 3278. | Registro y guion focalizado |
+| CAB-015 | Historial muestra los códigos devueltos por backend | PASS | Historial persistente: 8B y 10A | [archivo](evidence/cabin-updated-history.png) |
+| CAB-016 | Check-in autenticado muestra la misma silla vigente | PASS | Comprobado mediante interfaz y respuestas reales. | Registro y guion focalizado |
+| CAB-017 | PDF reales tras cambios de silla, nacional/internacional/invitado | PASS | Tres PDF descargados; comparación de texto e inspección visual se añaden en CAB-022. | [archivo](evidence/cabin-domestic-boarding.pdf) |
+| CAB-018 | Un cambio voluntario consumido impide otro | PASS | Comprobado mediante interfaz y respuestas reales. | Registro y guion focalizado |
+| CAB-019 | Check-in confirmado bloquea cambios posteriores | PASS | Comprobado mediante interfaz y respuestas reales. | Registro y guion focalizado |
+| CAB-020 | Ambas cabinas utilizables a 1440, 768 y 390 px | PASS | Nacional 1440,768,390; internacional 1440,768,390; sin overflow global, botones ≥44×48 px, etiquetas completas y última fila accesible. Scroll lateral limitado al mapa. También se verificaron ambas cabinas incrustadas en check-in con compras anteriores a los tres anchos. | [archivo](evidence/cabin-international-mobile.png) |
+| CAB-021 | Compatibilidad con compra previa y números/PK conservados | PASS | Compra anterior J4N0F8: mismos tiquetes, PK y números; nuevo código calculado sin recrear inventario. | Registro y guion focalizado |
+| CAB-022 | PDF nacional, internacional e invitado: código vigente y marca preservada | PASS | Tres PDF reales de una página 200×90 mm: SILLA 8B, 10A y 8C respectivamente; código igual a mapa, confirmación, historial y check-in. PNG renderizados para inspección visual. | [archivo](evidence/cabin-international-boarding.png) |
+| CAB-023 | Posiciones estables y rechazo explícito de inventario inconsistente | PASS | Utilidad frontend real acepta inventario de ambas API en orden inverso y estados distintos; rechaza sillas faltantes, códigos/PK duplicados, clase/fila/letra inválida, prefijo cero y estado desconocido. Sin cálculo alternativo de identidad. | Registro y guion focalizado |
+| CAB-024 | Primera clase: descarga y adjunto real comparten código y contenido | PASS | Check-in por UI; PDF descargado y adjunto real de consola equivalentes: silla 3F, marca Alas y una página. Sin correo externo. | [archivo](evidence/cabin-first-boarding.pdf) |

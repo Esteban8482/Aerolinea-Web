@@ -1,0 +1,296 @@
+/* Only the existing seat-map dialog receives room for the wide-body cabin. */
+.dialog:has(.cabin-seat-map) {
+  width: min(820px, calc(100% - 32px));
+}
+.cabin-seat-map {
+  min-width: 0;
+  width: 100%;
+  color: var(--color-text);
+}
+.aircraft-map-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.aircraft-map-heading strong {
+  font-size: 18px;
+  color: var(--color-primary);
+}
+.aircraft-map-heading p {
+  margin: 4px 0 0;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+.aircraft-map-heading > span {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+.aircraft-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  padding: 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+  font-size: 12px;
+}
+.aircraft-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.aircraft-key {
+  display: inline-block;
+  width: 15px;
+  height: 17px;
+  border: 1px solid;
+  border-bottom-width: 4px;
+  border-radius: 4px;
+}
+.aircraft-scroll-hint,
+.aircraft-holds {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+}
+.aircraft-viewport {
+  max-width: 100%;
+  max-height: 560px;
+  overflow: auto;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-surface-soft);
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.aircraft-viewport:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 3px;
+}
+.aircraft-stage {
+  position: relative;
+  isolation: isolate;
+  width: 430px;
+  margin: 24px auto;
+  padding: 0 32px;
+  box-sizing: border-box;
+}
+.aircraft-stage--internacional {
+  width: 650px;
+}
+.aircraft-fuselage {
+  position: relative;
+  z-index: 1;
+  padding: 0 10px;
+  border: 2px solid var(--color-border);
+  border-radius: 130px 130px 65px 65px;
+  background: white;
+  box-shadow:
+    inset 6px 0 0 #f0e7fa,
+    inset -6px 0 0 #f0e7fa;
+}
+.aircraft-nose {
+  height: 135px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--color-primary);
+  font-size: 18px;
+  font-weight: 800;
+}
+.aircraft-cockpit {
+  display: flex;
+  gap: 5px;
+}
+.aircraft-cockpit span {
+  width: 34px;
+  height: 18px;
+  background: var(--color-primary);
+  border-radius: 22px 3px 4px 4px;
+  transform: rotate(-12deg);
+}
+.aircraft-cockpit span + span {
+  transform: rotate(12deg);
+  border-radius: 3px 22px 4px 4px;
+}
+.aircraft-wing {
+  position: absolute;
+  z-index: 0;
+  top: 39%;
+  width: 26%;
+  height: 220px;
+  background: #e4d9ee;
+  border-bottom: 3px solid #bda5d0;
+}
+.aircraft-wing--left {
+  left: 0;
+  clip-path: polygon(100% 0, 100% 100%, 0 90%, 0 66%);
+}
+.aircraft-wing--right {
+  right: 0;
+  clip-path: polygon(0 0, 100% 66%, 100% 90%, 0 100%);
+}
+.aircraft-section {
+  --seat-width: 44px;
+  --seat-gap: 4px;
+  margin-bottom: 18px;
+}
+.aircraft-section--first {
+  --seat-width: 54px;
+  --seat-gap: 7px;
+}
+.aircraft-section + .aircraft-section {
+  border-top: 2px dashed var(--color-border);
+  padding-top: 18px;
+}
+.aircraft-section-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 12px 6px;
+  background: var(--color-primary-light);
+  border-radius: 8px;
+  margin-bottom: 12px;
+  color: var(--color-primary);
+}
+.aircraft-section-title strong {
+  font-size: 15px;
+}
+.aircraft-section-title span {
+  font-size: 11px;
+}
+.aircraft-row {
+  display: grid;
+  justify-content: center;
+  align-items: stretch;
+  gap: var(--seat-gap);
+  width: max-content;
+  margin: 0 auto 6px;
+}
+.aircraft-section--first .aircraft-row {
+  margin-bottom: 12px;
+}
+.aircraft-columns {
+  font-size: 11px;
+  text-align: center;
+  color: var(--color-text-secondary);
+  align-items: center;
+}
+.aircraft-row-number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  font-weight: 650;
+}
+.aircraft-aisle {
+  background: var(--color-surface-soft);
+  border-left: 1px dashed var(--color-border);
+  border-right: 1px dashed var(--color-border);
+  min-width: 24px;
+}
+.aircraft-seat,
+.aircraft-seat-empty {
+  width: var(--seat-width);
+  min-height: 48px;
+}
+.aircraft-section--first .aircraft-seat,
+.aircraft-section--first .aircraft-seat-empty {
+  min-height: 58px;
+}
+.aircraft-seat {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 1px 5px;
+  border: 1px solid;
+  border-bottom-width: 5px;
+  border-radius: 9px 9px 5px 5px;
+  font: inherit;
+  cursor: pointer;
+}
+.aircraft-seat svg {
+  width: 14px;
+  height: 14px;
+}
+.aircraft-seat strong {
+  font-size: 12px;
+  line-height: 1.2;
+}
+.aircraft-seat:disabled {
+  opacity: 1;
+  cursor: not-allowed;
+}
+.aircraft-seat:not(:disabled):hover {
+  transform: translateY(-2px);
+  box-shadow: 0 3px 0 #19152425;
+}
+.aircraft-seat:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+  z-index: 2;
+}
+.aircraft-seat-extra {
+  position: absolute;
+  right: 3px;
+  top: 0;
+  font-size: 13px;
+  font-weight: 800;
+}
+.aircraft-seat--available {
+  background: #edf8f0;
+  border-color: #166534;
+  color: #166534;
+}
+.aircraft-seat--occupied {
+  background: #f0ecef;
+  border-color: #796975;
+  color: #5c4656;
+}
+.aircraft-seat--reserved {
+  background: #fff7e8;
+  border-color: #92400e;
+  color: #92400e;
+}
+.aircraft-seat--current {
+  background: #cbe2fe;
+  border-color: #24568e;
+  color: #173c66;
+}
+.aircraft-seat--group {
+  background: #e8e2ff;
+  border-color: #60449d;
+  color: #493278;
+}
+.aircraft-seat--other {
+  background: #f4f1f6;
+  border-color: #a99bb4;
+  color: #625c70;
+  border-style: dashed;
+}
+.aircraft-seat--candidate {
+  background: #500099;
+  border-color: #ff4988;
+  color: white;
+  outline: 2px solid #500099;
+}
+.aircraft-tail {
+  padding: 18px 0 35px;
+  border-top: 2px solid var(--color-border);
+  text-align: center;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-secondary);
+}

@@ -1,5 +1,20 @@
 # Plan de corrección funcional
 
+## Estado posterior a la corrección autorizada sobre be8b607
+
+- **DEF-002: RESUELTO.** Navegación reactiva, limpieza segura de URL y descarte de respuestas anteriores comprobados por GUEST-R01–14/R16. El vencimiento natural GUEST-R15 sigue BLOCKED, sin afirmar una verificación no ejecutada.
+- **DEF-003: RESUELTO.** Marca Alas, composición horizontal, etiquetas y horarios profesionales; PDF-R01–08 y pruebas automatizadas aprobadas.
+- **DEF-001: PENDIENTE, sin modificaciones.** Fuera del alcance aprobado de esta corrección.
+
+Regresión focalizada: 24 planificados, 23 PASS, 0 FAIL, 1 BLOCKED; 59 pruebas backend PASS, Ruff y build PASS. [Informe actualizado](FUNCTIONAL_ACCEPTANCE_REPORT.md) y [matriz](FUNCTIONAL_TEST_MATRIX.md).
+
+Los paquetes y reproducciones siguientes se conservan como **plan histórico**. Las partes relativas a DEF-002/003 ya fueron implementadas y verificadas por el encargo posterior; no se proponen otra vez. No se ejecutó el paquete de filtros de DEF-001 ni una nueva regresión general de 226 casos. No se amplía el backlog.
+
+---
+
+## Plan histórico original
+
+
 Base: commit `381965731613ae7d6e63c843a5aab061d34f67e6`, auditoría local del 7 de diciembre de 2026. Propuesta para revisión separada: **ninguna corrección funcional fue implementada**. Evidencias y estados en la [matriz](FUNCTIONAL_TEST_MATRIX.md).
 
 ## Registro consolidado
@@ -53,3 +68,8 @@ TIME-001–004 y EXT-001 están BLOCKED por precondiciones temporales o restricc
 Para una presentación local, preparar cuentas sintéticas verificadas, saldo y vuelos vigentes; mostrar correo desde consola. Reutilizar los fixtures existentes con cuidado: los scripts mutan datos reales locales y no todos son idempotentes. No volver a crear indiscriminadamente compras, reservas o administradores. La prueba de caducidad debe respetar el transcurso real del tiempo o contar con un entorno específico autorizado; no editar la base de la demostración.
 
 El criterio de cierre es resolver los tres defectos aprobados y repetir sus casos, manteniendo explícitos los límites aún no verificados. No se requiere rediseño, cambio de arquitectura, framework, autenticación o reglas de negocio.
+
+
+## Complemento implementado — cabinas e identidad única
+
+El encargo posterior de cabinas quedó implementado y verificado: nacional 150 (25/125), internacional 250 (50/200), helper autoritativo, API aditiva y consumidores coherentes. **24 casos PASS y 85 pruebas backend PASS**, más Ruff/build/OpenAPI. No se crea un nuevo backlog ni se reabren DEF-002/003. DEF-001 sigue pendiente y fuera de alcance. [Regresión y evidencia](CABIN_SEAT_MAP_REGRESSION.md).
