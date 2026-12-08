@@ -9,6 +9,7 @@ RUN addgroup --system app && adduser --system --ingroup app app
 RUN mkdir -p /var/lib/aerolinea/private-media \
     && chown -R app:app /var/lib/aerolinea \
     && chmod 700 /var/lib/aerolinea/private-media
+RUN chown app:app /app
 ENV PRIVATE_MEDIA_ROOT=/var/lib/aerolinea/private-media
 
 FROM base AS development
